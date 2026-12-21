@@ -1,0 +1,31 @@
+{
+  "name": "proofshift",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ProofShift — AI Procurement Recovery Engine for Manufacturing",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "demo:core": "tsx src/cli/demo-core.ts"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "decimal.js": "^10.5.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.22.0",
+    "@types/node": "^22.13.10",
+    "@vitest/coverage-v8": "^3.0.9",
+    "eslint": "^9.22.0",
+    "fast-check": "^3.23.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.1",
+    "vitest": "^3.0.9"
+  }
+}
