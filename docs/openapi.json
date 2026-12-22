@@ -1,0 +1,68 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ProofShift API",
+    "version": "1.0.0",
+    "description": "AI Procurement Recovery Engine for Manufacturing"
+  },
+  "servers": [{ "url": "/api/v1" }],
+  "paths": {
+    "/health": { "get": { "summary": "Liveness check", "responses": { "200": { "description": "Healthy" } } } },
+    "/ready": { "get": { "summary": "MongoDB & Gemini readiness", "responses": { "200": { "description": "Ready" } } } },
+    "/auth/login": { "post": { "summary": "Authenticate with email & password", "responses": { "200": { "description": "Session cookie set" } } } },
+    "/auth/logout": { "post": { "summary": "Revoke active session", "responses": { "200": { "description": "Logged out" } } } },
+    "/auth/me": { "get": { "summary": "Get current authenticated user", "responses": { "200": { "description": "User profile" } } } },
+    "/cases": {
+      "get": { "summary": "List tenant recovery cases", "responses": { "200": { "description": "Paginated cases" } } },
+      "post": { "summary": "Create recovery case", "responses": { "201": { "description": "Case created" } } }
+    },
+    "/cases/{id}": {
+      "get": { "summary": "Get recovery case", "responses": { "200": { "description": "Case details" } } },
+      "patch": { "summary": "Update case metadata (optimistic version)", "responses": { "200": { "description": "Updated" } } }
+    },
+    "/cases/{id}/suppliers": {
+      "get": { "summary": "List case suppliers", "responses": { "200": { "description": "Suppliers" } } },
+      "post": { "summary": "Add or update supplier", "responses": { "201": { "description": "Saved" } } }
+    },
+    "/cases/{id}/suppliers/{supplierId}": {
+      "patch": { "summary": "Update supplier profile", "responses": { "200": { "description": "Updated" } } }
+    },
+    "/cases/{id}/evidence": {
+      "get": { "summary": "List case evidence", "responses": { "200": { "description": "Evidence list" } } },
+      "post": { "summary": "Ingest raw evidence text", "responses": { "201": { "description": "Ingested" } } }
+    },
+    "/cases/{id}/evidence/email": {
+      "post": { "summary": "Ingest supplier email", "responses": { "201": { "description": "Extracted" } } }
+    },
+    "/cases/{id}/evidence/document": {
+      "post": { "summary": "Upload PDF/CSV/EML document", "responses": { "201": { "description": "Extracted" } } }
+    },
+    "/cases/{id}/evidence/{evidenceId}": {
+      "get": { "summary": "Get evidence record", "responses": { "200": { "description": "Evidence" } } }
+    },
+    "/cases/{id}/evidence/{evidenceId}/verify": {
+      "post": { "summary": "Verify evidence & trigger revalidation", "responses": { "200": { "description": "Verified" } } }
+    },
+    "/cases/{id}/evidence/{evidenceId}/reject": {
+      "post": { "summary": "Reject evidence claim", "responses": { "200": { "description": "Rejected" } } }
+    },
+    "/cases/{id}/analyze": {
+      "post": { "summary": "Run deterministic VoI, deadline & impact analysis", "responses": { "200": { "description": "Analysis" } } }
+    },
+    "/cases/{id}/recommendation": { "get": { "summary": "Get supplier recommendation", "responses": { "200": { "description": "Recommendation" } } } },
+    "/cases/{id}/voi": { "get": { "summary": "Get VoI ranking", "responses": { "200": { "description": "VoI" } } } },
+    "/cases/{id}/deadline": { "get": { "summary": "Get inventory runway & deadline", "responses": { "200": { "description": "Deadline" } } } },
+    "/cases/{id}/impact": { "get": { "summary": "Get immediate vs fresh-approval recovery impacts", "responses": { "200": { "description": "Impacts" } } } },
+    "/cases/{id}/dependency-graph": { "get": { "summary": "Get evidence dependency graph", "responses": { "200": { "description": "Graph" } } } },
+    "/cases/{id}/evidence-request": { "post": { "summary": "Draft targeted supplier clarification email (EN/TA)", "responses": { "200": { "description": "Draft" } } } },
+    "/cases/{id}/approve": { "post": { "summary": "Record immutable human approval snapshot", "responses": { "200": { "description": "Approved" } } } },
+    "/cases/{id}/reject": { "post": { "summary": "Reject recommendation", "responses": { "200": { "description": "Rejected" } } } },
+    "/cases/{id}/execute": { "post": { "summary": "Simulated procurement execution with revalidation", "responses": { "200": { "description": "Executed" } } } },
+    "/cases/{id}/approval-history": { "get": { "summary": "Get immutable approval snapshots", "responses": { "200": { "description": "Snapshots" } } } },
+    "/cases/{id}/audit": { "get": { "summary": "Get append-only audit events", "responses": { "200": { "description": "Audit events" } } } },
+    "/cases/{id}/timeline": { "get": { "summary": "Get combined case, audit & snapshot timeline", "responses": { "200": { "description": "Timeline" } } } },
+    "/demo/seed": { "post": { "summary": "Seed isolated synthetic demo workspace", "responses": { "201": { "description": "Seeded" } } } },
+    "/demo/reset": { "post": { "summary": "Reset isolated demo workspace", "responses": { "200": { "description": "Reset" } } } },
+    "/demo/simulate-late-email": { "post": { "summary": "Submit synthetic late supplier email", "responses": { "201": { "description": "Ingested" } } } }
+  }
+}
