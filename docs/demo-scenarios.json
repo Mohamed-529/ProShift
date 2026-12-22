@@ -1,0 +1,294 @@
+{
+  "metadata": {
+    "scenarioId": "chennai-auto-ecu-brk-884",
+    "title": "Chennai Automotive Plant — ECU-BRK-884 Shortage Recovery",
+    "isFictional": true,
+    "assumptionsNotice": "Probabilities, response times, verification costs, downtime cost per hour, and revenue exposure per unit are clearly labelled SYNTHETIC assumptions for mathematical demonstration, not verified supplier facts."
+  },
+  "baseline": {
+    "component": "ECU-BRK-884",
+    "currency": "INR",
+    "availableInventoryUnits": 5000,
+    "dailyConsumptionUnits": 1000,
+    "operatingHoursPerDay": 24,
+    "hourlyConsumptionUnits": 41.6667,
+    "coverageHours": 120,
+    "requiredQuantityUnits": 5000,
+    "approvalDurationHours": 2,
+    "safetyBufferHours": 4,
+    "syntheticOperationalAssumptions": {
+      "isSyntheticAssumption": true,
+      "downtimeCostPerHour": 50000,
+      "revenueExposurePerUnit": 15000
+    },
+    "suppliers": [
+      {
+        "id": "SUP-A",
+        "name": "Apex Precision (Supplier A)",
+        "unitPrice": 500,
+        "deliveryHours": 72,
+        "procurementCost": 2500000,
+        "expeditingCost": 0,
+        "verified": false,
+        "missingEvidence": "qualityCert",
+        "note": "Missing IATF/ISO quality certification"
+      },
+      {
+        "id": "SUP-B",
+        "name": "Bharat Motors Supply (Supplier B)",
+        "unitPrice": 650,
+        "deliveryHours": 96,
+        "procurementCost": 3250000,
+        "expeditingCost": 0,
+        "verified": true,
+        "missingEvidence": null,
+        "note": "Fully verified with confirmed sufficient capacity"
+      },
+      {
+        "id": "SUP-C",
+        "name": "Coromandel Components (Supplier C)",
+        "unitPrice": 450,
+        "deliveryHours": 48,
+        "procurementCost": 2250000,
+        "expeditingCost": 0,
+        "verified": false,
+        "missingEvidence": "capacityUnits",
+        "note": "Unconfirmed production capacity"
+      }
+    ],
+    "baselineFallbackSupplierId": "SUP-B",
+    "baselineLoss": 3250000,
+    "baselineDecisionWindowHours": 18
+  },
+  "scenarios": [
+    {
+      "id": "S1",
+      "name": "Supplier C capacity evidence has highest net value",
+      "isSyntheticAssumption": true,
+      "evidenceRequests": [
+        {
+          "supplierId": "SUP-C",
+          "claimType": "capacityUnits",
+          "pConfirm": 0.7,
+          "pFail": 0.3,
+          "responseHours": 4,
+          "verificationCost": 10000,
+          "incrementalWaitingCost": 0,
+          "postEvidenceExpectedLoss": 2550000,
+          "netVoI": 690000,
+          "feasibleInWindow": true
+        },
+        {
+          "supplierId": "SUP-A",
+          "claimType": "qualityCert",
+          "pConfirm": 0.5,
+          "pFail": 0.5,
+          "responseHours": 6,
+          "verificationCost": 15000,
+          "incrementalWaitingCost": 0,
+          "postEvidenceExpectedLoss": 2875000,
+          "netVoI": 360000,
+          "feasibleInWindow": true
+        }
+      ],
+      "expectedOutcome": {
+        "topRequestSupplierId": "SUP-C",
+        "action": "REQUEST_EVIDENCE",
+        "reason": "SUP-C Net VoI (INR 690,000) exceeds SUP-A (INR 360,000) and completes within 18h window."
+      }
+    },
+    {
+      "id": "S2",
+      "name": "Supplier A quality evidence has highest net value",
+      "isSyntheticAssumption": true,
+      "evidenceRequests": [
+        {
+          "supplierId": "SUP-A",
+          "claimType": "qualityCert",
+          "pConfirm": 0.8,
+          "pFail": 0.2,
+          "responseHours": 5,
+          "verificationCost": 15000,
+          "incrementalWaitingCost": 0,
+          "postEvidenceExpectedLoss": 2650000,
+          "netVoI": 585000,
+          "feasibleInWindow": true
+        },
+        {
+          "supplierId": "SUP-C",
+          "claimType": "capacityUnits",
+          "pConfirm": 0.05,
+          "pFail": 0.95,
+          "responseHours": 4,
+          "verificationCost": 60000,
+          "incrementalWaitingCost": 0,
+          "postEvidenceExpectedLoss": 3200000,
+          "netVoI": -10000,
+          "feasibleInWindow": true
+        }
+      ],
+      "expectedOutcome": {
+        "topRequestSupplierId": "SUP-A",
+        "action": "REQUEST_EVIDENCE",
+        "reason": "SUP-A Net VoI (INR 585,000) beats SUP-C negative Net VoI (-INR 10,000)."
+      }
+    },
+    {
+      "id": "S3",
+      "name": "All evidence requests have negative net value",
+      "isSyntheticAssumption": true,
+      "evidenceRequests": [
+        {
+          "supplierId": "SUP-C",
+          "claimType": "capacityUnits",
+          "pConfirm": 0.05,
+          "pFail": 0.95,
+          "responseHours": 4,
+          "verificationCost": 75000,
+          "incrementalWaitingCost": 0,
+          "postEvidenceExpectedLoss": 3200000,
+          "netVoI": -25000,
+          "feasibleInWindow": true
+        },
+        {
+          "supplierId": "SUP-A",
+          "claimType": "qualityCert",
+          "pConfirm": 0.1,
+          "pFail": 0.9,
+          "responseHours": 6,
+          "verificationCost": 90000,
+          "incrementalWaitingCost": 0,
+          "postEvidenceExpectedLoss": 3175000,
+          "netVoI": -15000,
+          "feasibleInWindow": true
+        }
+      ],
+      "expectedOutcome": {
+        "topRequestSupplierId": null,
+        "action": "ACT_ON_BASELINE",
+        "recommendedSupplierId": "SUP-B",
+        "reason": "All requests have Net VoI <= 0; commit immediately to verified Supplier B."
+      }
+    },
+    {
+      "id": "S4",
+      "name": "No feasible fallback supplier",
+      "isSyntheticAssumption": false,
+      "suppliersVerified": [],
+      "expectedOutcome": {
+        "deadlineStatus": "NO_FEASIBLE_FALLBACK",
+        "workflowState": "ESCALATED",
+        "reason": "Cannot compute safe decision deadline without a verified eligible fallback supplier."
+      }
+    },
+    {
+      "id": "S5",
+      "name": "Evidence arrives after deadline",
+      "isSyntheticAssumption": true,
+      "baselineDecisionWindowHours": 18,
+      "evidenceArrivalHours": 28,
+      "fallbackOrderPlacedAtHours": 28,
+      "fallbackArrivalHours": 126,
+      "expectedOutcome": {
+        "deadlineStatus": "DEADLINE_EXPIRED",
+        "downtimeHours": 6,
+        "operationalLoss": 300000,
+        "action": "ESCALATE_FALLBACK_AT_DEADLINE",
+        "reason": "At t=18h deadline expired; ordering SUP-B at t=28h causes 6h downtime (INR 300,000 loss)."
+      }
+    },
+    {
+      "id": "S6",
+      "name": "Supplier B approved",
+      "isSyntheticAssumption": false,
+      "actor": {
+        "role": "PROCUREMENT_MANAGER",
+        "authenticated": true
+      },
+      "selectedSupplierId": "SUP-B",
+      "expectedOutcome": {
+        "workflowState": "APPROVED",
+        "snapshotCreated": true,
+        "dependentEvidenceFields": ["SUP-B.deliveryHours", "SUP-B.unitPrice", "SUP-B.capacityUnits", "SUP-B.qualityCert"]
+      }
+    },
+    {
+      "id": "S7",
+      "name": "Supplier B delivery changes from 4 to 7 days",
+      "isSyntheticAssumption": true,
+      "priorState": "APPROVED",
+      "updateEvent": {
+        "supplierId": "SUP-B",
+        "field": "deliveryHours",
+        "oldValue": 96,
+        "newValue": 168,
+        "receivedAtElapsedHours": 2
+      },
+      "expectedOutcome": {
+        "materialChange": true,
+        "newArrivalHours": 170,
+        "downtimeHours": 50,
+        "shortageUnits": 2083,
+        "operationalLoss": 2500000,
+        "totalActualLoss": 5750000,
+        "revenueExposureSeparate": 31245000
+      }
+    },
+    {
+      "id": "S8",
+      "name": "Approval invalidation and recovery recalculation",
+      "isSyntheticAssumption": true,
+      "triggeredByScenario": "S7",
+      "expectedOutcome": {
+        "priorApprovalStatus": "INVALIDATED",
+        "workflowState": "INVALIDATED_REOPENED",
+        "freshHumanApprovalRequired": true,
+        "auditHistoryPreserved": true
+      }
+    },
+    {
+      "id": "S9",
+      "name": "Duplicate supplier update",
+      "isSyntheticAssumption": false,
+      "idempotencyKey": "evt-sup-b-del-168-001",
+      "duplicateCount": 2,
+      "expectedOutcome": {
+        "processedCount": 1,
+        "duplicateIgnored": true,
+        "auditRowsAddedOnRetry": 0
+      }
+    },
+    {
+      "id": "S10",
+      "name": "Unrelated evidence update",
+      "isSyntheticAssumption": false,
+      "updateEvent": {
+        "supplierId": "SUP-X",
+        "field": "other",
+        "value": "Catalog brochure updated for non-critical fastener"
+      },
+      "expectedOutcome": {
+        "materialChange": false,
+        "workflowStateUnchanged": true,
+        "approvalRemainsValid": true
+      }
+    },
+    {
+      "id": "S11",
+      "name": "Executed agreement affected by revised evidence",
+      "isSyntheticAssumption": true,
+      "priorState": "EXECUTED",
+      "updateEvent": {
+        "supplierId": "SUP-B",
+        "field": "deliveryHours",
+        "oldValue": 96,
+        "newValue": 168
+      },
+      "expectedOutcome": {
+        "silentlyReverted": false,
+        "workflowState": "ESCALATED",
+        "reason": "Executed PO/agreement cannot be auto-invalidated; escalated for urgent human contractual review."
+      }
+    }
+  ]
+}
