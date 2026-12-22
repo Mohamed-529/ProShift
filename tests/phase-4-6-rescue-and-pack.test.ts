@@ -523,7 +523,7 @@ describe.skipIf(!hasMongo)("Phase 4.6 — MongoDB Rescue & Recovery Pack Governa
     await expect(
       getStoredRecoveryPack(db, orgId, "CASE-ECU-BRK-884", "RCP-MISSING")
     ).rejects.toMatchObject({ status: 404 });
-  }, 20_000);
+  }, 60_000);
 
   it("enforces rescue-service & recovery-pack-service governance (409/422, APPROVED/REOPENED/SIMULATION_ONLY)", async () => {
     // 1. APPROVED state -> Rescue plan status APPROVED

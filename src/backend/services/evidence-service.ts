@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { Db } from "mongodb";
-import { extractWithGemini } from "../../ai/gemini-adapter.js";
+import { extractWithReliableGeminiCache } from "./extraction-cache-service.js";
 import { extractEvidenceOffline } from "../../ai/offline-adapter.js";
 import { PROMPT_VERSION } from "../../ai/prompts.js";
 import type { DocumentType, ExtractionOutput } from "../../ai/schemas.js";
@@ -24,6 +24,8 @@ import {
 
 export type ExtractionModeLabel =
   | "LIVE_GEMINI"
+  | "GEMINI_FALLBACK"
+  | "VALIDATED_CACHE"
   | "OFFLINE_DETERMINISTIC"
   | "HUMAN_REVIEW_REQUIRED"
   | "PROVIDER_UNAVAILABLE";
@@ -126,24 +128,32 @@ export async function ingestDocumentOrEmail(
 
   const shouldTryLive = params.useLiveGemini === true && Boolean(cfg.geminiApiKey);
   if (shouldTryLive) {
-    const gemRes = await extractWithGemini(
+    const gemRes = await extractWithReliableGeminiCache(
+      db,
       {
-        source_id: savedDoc.documentId,
-        document_type: parsed.documentType,
-        supplier_registry: registry,
-        required_fields: [
-          "supplier_id",
-          "component_id",
-          "unit_price",
-          "confirmed_capacity_units",
-          "revised_lead_time_days",
-        ],
-        document: parsed.extractedText,
+        orgId: session.orgId,
+        input: {
+          source_id: savedDoc.documentId,
+          document_type: parsed.documentType,
+          supplier_registry: registry,
+          required_fields: [
+            "supplier_id",
+            "component_id",
+            "unit_price",
+            "confirmed_capacity_units",
+            "revised_lead_time_days",
+          ],
+          document: parsed.extractedText,
+        },
       },
-      { apiKey: cfg.geminiApiKey, model: cfg.geminiModel }
+      {
+        apiKey: cfg.geminiApiKey,
+        model: cfg.geminiModel,
+        fallbackModel: cfg.geminiFallbackModel,
+      }
     );
     if (gemRes.status === "OK" && gemRes.validation?.data) {
-      extractionMode = "LIVE_GEMINI";
+      extractionMode = gemRes.extractionMode;
       extracted = gemRes.validation.data;
     } else {
       // Never silently present offline results as live AI; label explicitly

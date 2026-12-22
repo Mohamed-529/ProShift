@@ -33,6 +33,16 @@ export default function HomePage() {
         await enterDemo({ persona: "ANALYST" });
         router.push("/cases/CASE-ECU-BRK-884");
       }}
+      onStartGuidedDemo={async () => {
+        if (typeof window !== "undefined") {
+          window.sessionStorage.setItem("proofshift_guided_active", "1");
+          window.sessionStorage.setItem("proofshift_guided_step", "0");
+        }
+        if (!user) {
+          await enterDemo({ persona: "ANALYST" });
+        }
+        router.push("/cases/CASE-ECU-BRK-884?guided=1");
+      }}
       onSignIn={async (email, password) => {
         await signIn(email, password);
         router.push("/cases/CASE-ECU-BRK-884");

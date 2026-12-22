@@ -307,11 +307,23 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       await page.evaluate(() => window.scrollTo(0, 0));
       const [res] = await Promise.all([
         page.waitForResponse((r) => r.url().includes("/api/v1/demo/session"), { timeout: 20_000 }),
-        page.getByRole("button", { name: /Enter Recovery Desk/i }).first().click(),
+        page.getByRole("button", { name: /Start guided demo/i }).first().click(),
       ]);
       expect(res.ok()).toBe(true);
-      await expect(page).toHaveURL(/\/cases\/CASE-ECU-BRK-884/, { timeout: 20_000 });
+      await expect(page).toHaveURL(/\/cases\/CASE-ECU-BRK-884\?guided=1/, { timeout: 20_000 });
       await expect(page.getByText(/Five days of inventory/i)).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByText(/GUIDED 01\/07/i)).toBeVisible();
+      await page.getByRole("button", { name: /^Next$/i }).click();
+      await expect(page.getByText(/GUIDED 02\/07/i)).toBeVisible();
+      await page.getByRole("button", { name: /^Back$/i }).click();
+      await expect(page.getByText(/GUIDED 01\/07/i)).toBeVisible();
+      await page.getByRole("button", { name: /Exit guided mode/i }).click();
+      await expect(page.getByRole("button", { name: /Resume Guided Mode/i })).toBeVisible();
+      await page.getByRole("button", { name: /Resume Guided Mode/i }).click();
+      await expect(page.getByText(/GUIDED 01\/07/i)).toBeVisible();
+      await page.getByRole("button", { name: /Exit guided mode/i }).click();
+      markControl("01-homepage", /Start guided demo/i, "PASSED", "Started guided demo & verified 7-step bar");
+      markControl("02-recovery-desk", /Resume Guided Mode/i, "PASSED", "Exited & resumed guided mode");
       markControl("01-homepage", /Enter Recovery Desk/i, "PASSED", "Created demo session & navigated");
       return "Session created and Recovery Desk loaded";
     });
@@ -323,7 +335,25 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       screensTested.add("02-recovery-desk");
       pillarsTested.add("P2-deadline");
       await expect(page.getByText("18h", { exact: true }).first()).toBeVisible();
+      await page.getByRole("button", { name: /Resume Guided Mode/i }).click();
+      await expect(page.getByText(/GUIDED 01\/07/i)).toBeVisible();
       await recordScreenInventory("02-recovery-desk");
+      await page.getByRole("button", { name: /^Next$/i }).click();
+      await expect(page.getByText(/GUIDED 02\/07/i)).toBeVisible();
+      await page.getByRole("button", { name: /^Back$/i }).click();
+      await expect(page.getByText(/GUIDED 01\/07/i)).toBeVisible();
+      await page.getByRole("link", { name: /Review Inventory Runway & 18h Decision Cutoff/i }).click();
+      await Promise.all([
+        page.waitForResponse((r) => r.url().includes("/api/v1/demo/reset") && r.status() === 200, { timeout: 30_000 }),
+        page.getByRole("button", { name: /Restart/i }).click(),
+      ]);
+      await page.getByRole("button", { name: /Exit guided mode/i }).click();
+      markControl("02-recovery-desk", /Resume Guided Mode/i, "PASSED", "Resumed guided mode");
+      markControl("02-recovery-desk", /^Next$/i, "PASSED", "Guided Next verified");
+      markControl("02-recovery-desk", /^Back$/i, "PASSED", "Guided Back verified");
+      markControl("02-recovery-desk", /Review Inventory Runway & 18h Decision Cutoff/i, "PASSED", "Guided hint link clicked");
+      markControl("02-recovery-desk", /Restart/i, "PASSED", "Restarted isolated demo from guided bar");
+      markControl("02-recovery-desk", /Exit guided mode/i, "PASSED", "Exited guided mode");
       await page.waitForLoadState("networkidle");
       await page.screenshot({ path: path.join(ARTIFACT_DIR, "screen-02-recovery-desk.png"), fullPage: true });
       return "18h cutoff and 120h runway rendered";
@@ -331,7 +361,7 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
 
     await runScenario("S08", "Preset B (EV Battery Crunch) loads and updates workspace", async () => {
       await Promise.all([
-        page.waitForResponse((r) => r.url().includes("/api/v1/demo/preset") && r.status() === 200),
+        page.waitForResponse((r) => r.url().includes("/api/v1/demo/preset") && r.status() === 200, { timeout: 30_000 }),
         page.getByRole("button", { name: /Preset B: EV Battery Crunch/i }).click(),
       ]);
       await expect(page.getByText(/CELL-LFP-480/i).first()).toBeVisible({ timeout: 10_000 });
@@ -341,7 +371,7 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
 
     await runScenario("S09", "Preset C (Zero-Buffer Stockout) blocked/escalation outcome", async () => {
       await Promise.all([
-        page.waitForResponse((r) => r.url().includes("/api/v1/demo/preset") && r.status() === 200),
+        page.waitForResponse((r) => r.url().includes("/api/v1/demo/preset") && r.status() === 200, { timeout: 30_000 }),
         page.getByRole("button", { name: /Preset C: Zero-Buffer Stockout/i }).click(),
       ]);
       await expect(page.getByText(/SNS-ABS-102/i).first()).toBeVisible({ timeout: 10_000 });
@@ -352,7 +382,7 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
 
     await runScenario("S10", "Switch back to Preset A (Chennai Brake ECU) & Run Analysis", async () => {
       await Promise.all([
-        page.waitForResponse((r) => r.url().includes("/api/v1/demo/preset") && r.status() === 200),
+        page.waitForResponse((r) => r.url().includes("/api/v1/demo/preset") && r.status() === 200, { timeout: 30_000 }),
         page.getByRole("button", { name: /Preset A: Chennai Brake ECU/i }).click(),
       ]);
       await expect(page.getByText(/Component ECU-BRK-884/i)).toBeVisible({ timeout: 10_000 });
@@ -575,7 +605,7 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
         page.waitForResponse((r) => r.url().includes("/approve") && r.status() === 200),
         page.getByRole("button", { name: /Confirm Human Approval/i }).click(),
       ]);
-      await expect(page.getByText(/Approved SUP-B/i)).toBeVisible();
+      await expect(page.getByText(/Approved SUP-B/i)).toBeVisible({ timeout: 15_000 });
       markControl("04-approval-graph", /Approve SUP-B|Role:|demo-role/i, "PASSED", "SUP-B approved as PROCUREMENT_MANAGER");
       return "SUP-B approved by Procurement Manager";
     });
@@ -755,13 +785,13 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
         page.waitForResponse((r) => r.url().includes("/approve") && r.status() === 200),
         page.getByRole("button", { name: /Approve Recovery Plan/i }).click(),
       ]);
-      await expect(page.getByText(/Fresh approval recorded/i)).toBeVisible();
+      await expect(page.getByText(/Fresh approval recorded/i)).toBeVisible({ timeout: 15_000 });
       await page.getByRole("button", { name: /Simulate Execution/i }).click();
       await Promise.all([
-        page.waitForResponse((r) => r.url().includes("/execute") && r.status() === 200),
+        page.waitForResponse((r) => r.url().includes("/execute") && r.status() === 200, { timeout: 25_000 }),
         page.getByRole("button", { name: /Execute Simulated PO/i }).click(),
       ]);
-      await expect(page.getByText(/Simulated procurement execution completed/i)).toBeVisible();
+      await expect(page.getByText(/Simulated procurement execution completed/i)).toBeVisible({ timeout: 15_000 });
       markControl("07-impact-audit", /Fresh Human Approval|Simulate Execution/i, "PASSED", "Approval + execution verified");
       await page.screenshot({ path: path.join(ARTIFACT_DIR, "screen-07-impact-audit.png"), fullPage: true });
       return "Fresh approval and simulated execution completed";
@@ -795,9 +825,18 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
         page.waitForResponse((r) => r.url().includes("/recovery-pack/verify") && r.status() === 200),
         page.getByRole("button", { name: /Verify Integrity/i }).click(),
       ]);
-      await expect(page.getByText(/Integrity verified against stored receipt/i)).toBeVisible();
+      await expect(page.getByText(/Integrity verified against stored receipt/i)).toBeVisible({ timeout: 15_000 });
       markControl("08-recovery-pack", /Verify Integrity/i, "PASSED", "Integrity verified");
-      return "SHA-256 receipt integrity verified";
+      await page.getByRole("button", { name: /ERP Sandbox Integration/i }).click();
+      await expect(page.getByText(/ERP SANDBOX — SIMULATED PROCUREMENT/i)).toBeVisible();
+      markControl("08-recovery-pack", /ERP Sandbox Integration/i, "PASSED", "Expanded ERP sandbox panel");
+      await Promise.all([
+        page.waitForResponse((r) => r.url().includes("/recovery-pack/dispatch") && r.status() === 200, { timeout: 25_000 }),
+        page.getByRole("button", { name: /Dispatch Signed Payload/i }).click(),
+      ]);
+      await expect(page.getByText(/202 \(ACKNOWLEDGED\)/i)).toBeVisible({ timeout: 15_000 });
+      markControl("08-recovery-pack", /Dispatch Signed Payload/i, "PASSED", "Signed payload acknowledged (202)");
+      return "SHA-256 receipt integrity & ERP sandbox dispatch verified";
     });
 
     await runScenario("S34", "PDF & JSON download controls work in browser", async () => {

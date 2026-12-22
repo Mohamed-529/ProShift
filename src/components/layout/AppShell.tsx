@@ -25,6 +25,7 @@ import type { CaseDocument, PlatformRole, SessionUser, StoredEvidence } from "@/
 import type { RolePermissions } from "@/hooks/useAuthSession";
 import { CreateCaseModal } from "@/components/demo/CaseAndSupplierModals";
 import { FivePillarRail, type ScreenKey } from "@/components/layout/FivePillarRail";
+import { GuidedIncidentBar } from "@/components/layout/GuidedIncidentBar";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 
 const ROLE_LABELS: Record<PlatformRole, string> = {
@@ -478,6 +479,14 @@ export function AppShell({
             isRefreshing ? "opacity-70" : "opacity-100"
           }`}
         >
+          {caseDoc && (
+            <GuidedIncidentBar
+              caseDoc={caseDoc}
+              currentRole={user.role}
+              onSwitchRole={permissions.isDemoWorkspace ? (r) => onSwitchRole(r as Exclude<PlatformRole, "ADMIN">) : undefined}
+              onRestartDemo={permissions.isDemoWorkspace ? onResetDemo : undefined}
+            />
+          )}
           {children}
         </main>
       </div>

@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import type { CaseWorkspaceData } from "@/hooks/useCaseWorkspace";
 import type { RolePermissions } from "@/hooks/useAuthSession";
-import { api, ApiClientError } from "@/lib/api/client";
+import { api, ApiClientError, type ErpDispatchResult } from "@/lib/api/client";
 import type { StoredRecoveryPack } from "@/lib/api/types";
 import { formatInr, formatNumberIn } from "@/lib/format";
 import { useOperationProgress } from "@/components/ui/OperationProgressProvider";
@@ -25,6 +25,7 @@ import { ToastBanner, type ToastMessage } from "@/components/ui/ToastBanner";
 
 export function VerifiedRecoveryPackView({
   data,
+  permissions,
 }: {
   data: CaseWorkspaceData;
   permissions: RolePermissions;
@@ -46,6 +47,10 @@ export function VerifiedRecoveryPackView({
     computedDigest?: string;
   } | null>(null);
   const [verifying, setVerifying] = useState(false);
+  const [erpOpen, setErpOpen] = useState(false);
+  const [erpDispatching, setErpDispatching] = useState(false);
+  const [erpResult, setErpResult] = useState<ErpDispatchResult | null>(null);
+  const [erpError, setErpError] = useState<string | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const loadPack = useCallback(async () => {
@@ -590,6 +595,109 @@ export function VerifiedRecoveryPackView({
                 <span>{verifying ? "Verifying..." : "Verify Integrity"}</span>
               </button>
             </div>
+          </div>
+
+          {/* Collapsible ERP Sandbox Integration */}
+          <div className="mt-4 rounded-[8px] border border-outline bg-canvas">
+            <button
+              type="button"
+              onClick={() => {
+                const next = !erpOpen;
+                setErpOpen(next);
+                if (next && !erpResult) {
+                  void api.listErpDispatches(caseDoc.caseId).then((items) => {
+                    if (items[0]) setErpResult(items[0]);
+                  }).catch(() => {});
+                }
+              }}
+              aria-expanded={erpOpen}
+              className="flex w-full items-center justify-between gap-2 px-3.5 py-2.5 text-left text-[12px] font-semibold text-on-surface hover:bg-surface-raised"
+            >
+              <span>ERP Sandbox Integration</span>
+              {erpOpen ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            </button>
+            {erpOpen && (
+              <div className="space-y-3 border-t border-outline px-3.5 py-3 text-[12px]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="rounded bg-[#FFF1E6] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#C14D17]">
+                    ERP SANDBOX — SIMULATED PROCUREMENT
+                  </span>
+                  <span className="font-mono text-[11px] text-surface-secondary">
+                    {erpResult ? erpResult.destinationName : "Server-configured sandbox"}
+                  </span>
+                </div>
+
+                <div className="rounded border border-outline bg-surface p-2.5 font-mono text-[11px] text-on-surface">
+                  <div>
+                    Split PO Payload: {p.supplierId} · {formatNumberIn(p.splitDeliveryPoDraft.totalQuantityUnits)} units ·{" "}
+                    {formatInr(p.splitDeliveryPoDraft.totalAmount)} ({p.splitDeliveryPoDraft.schedules.length} schedule(s))
+                  </div>
+                </div>
+
+                {erpError && (
+                  <p role="alert" className="rounded border border-critical/40 bg-critical-container px-2.5 py-1.5 text-[11px] text-critical">
+                    {erpError}
+                  </p>
+                )}
+
+                {erpResult && (
+                  <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 rounded border border-outline bg-surface p-2.5 text-[11px]">
+                    <div>
+                      <dt className="text-surface-secondary">HTTP Status</dt>
+                      <dd className="font-mono font-semibold text-on-surface">
+                        {erpResult.httpStatus} ({erpResult.status})
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-surface-secondary">Latency</dt>
+                      <dd className="font-mono font-semibold text-on-surface">{erpResult.latencyMs}ms</dd>
+                    </div>
+                    <div>
+                      <dt className="text-surface-secondary">Dispatch Ref ID</dt>
+                      <dd className="font-mono text-on-surface">{erpResult.acknowledgementRef}</dd>
+                    </div>
+                    <div>
+                      <dt className="text-surface-secondary">Timestamp</dt>
+                      <dd className="font-mono text-on-surface">{erpResult.createdAtIso}</dd>
+                    </div>
+                  </dl>
+                )}
+
+                <button
+                  type="button"
+                  disabled={!permissions.canExecute || erpDispatching || isSuperseded}
+                  onClick={() => {
+                    setErpError(null);
+                    setErpDispatching(true);
+                    void runOperation("erp-dispatch", "Dispatching signed payload to ERP sandbox", async () => {
+                      const res = await api.dispatchRecoveryPack(caseDoc.caseId, {
+                        receiptId: pack.receiptId,
+                      });
+                      setErpResult(res);
+                      setToast({
+                        tone: "success",
+                        text: `${res.deduplicated ? "ERP sandbox receipt reused (idempotent)" : "ERP sandbox acknowledged"}: ${res.acknowledgementRef} · HTTP ${res.httpStatus} (${res.latencyMs}ms)`,
+                      });
+                    })
+                      .catch((err: unknown) => {
+                        setErpError(err instanceof Error ? err.message : "ERP sandbox dispatch failed.");
+                      })
+                      .finally(() => {
+                        setErpDispatching(false);
+                      });
+                  }}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-[6px] border border-outline-strong bg-surface px-3 py-1.5 text-[12px] font-medium text-on-surface hover:bg-surface-raised disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <span>
+                    {erpDispatching
+                      ? "Dispatching..."
+                      : erpError
+                        ? "Retry Signed Payload"
+                        : "Dispatch Signed Payload"}
+                  </span>
+                </button>
+              </div>
+            )}
           </div>
         </section>
       </div>

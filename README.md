@@ -1,8 +1,9 @@
 # ProofShift — Manufacturing Recovery Intelligence
 
-> *Know what to verify. Know when to act.*
+> *One supplier delay. How many units must you rescue?*
 
 **Live Deployment:** [https://pro-shift-sigma.vercel.app](https://pro-shift-sigma.vercel.app)  
+**Guided Mode:** Click **Start guided demo** on the homepage for a 7-step interactive walkthrough (`01`–`07`), or **Enter Recovery Desk** for free exploration.  
 **Full Browser Walkthrough Video:** [Watch `proofshift-walkthrough.webm`](docs/showcase/video/proofshift-walkthrough.webm)  
 **License:** [MIT License](LICENSE)
 
@@ -21,6 +22,21 @@ ProofShift is an evidence-governed AI procurement recovery engine for manufactur
 | Leave stale approvals active after late supplier emails | Enforces **Review Hold** and **Automatic Approval Reopening** (`APPROVED` → `INVALIDATED_REOPENED`) |
 | Rely on unverified LLM math | Runs deterministic **`Decimal.js`** math, verified against independent `BigInt` oracles and `1,000+` `fast-check` property trials |
 | Trust ungrounded AI extractions | Enforces strict **field-level provenance, negation/semantic grounding, and prompt-injection blocking** across English, Tamil, and Tanglish |
+
+---
+
+## Counterfactual Strategy Benchmark (Chennai Brake ECU Scenario)
+
+All figures below are computed dynamically by `src/domain/rescue-planner.ts` (`Decimal.js`) for the illustrative Chennai Brake ECU scenario (`5,000` units, `120h` runway, `172h` revised arrival, `4h` safety buffer):
+
+| Strategy | Total Projected Cost | Outcome |
+| :--- | :---: | :--- |
+| `ACCEPT_DELAY` | `₹58,50,000` | Line halts `52h` |
+| `EXPEDITE_ALL` | `₹37,50,000` | Zero downtime, over-expedited |
+| `MINIMUM_SAFE_BRIDGE` | **`₹34,83,400`** | **Zero downtime (`2,334` emergency + `2,666` standard)** |
+
+- **Projected savings vs delay:** `₹23,66,600` (`52h` projected downtime avoided)
+- **Projected savings vs full expedite:** `₹2,66,600` (`53.32%` fewer expedited units)
 
 ---
 
@@ -112,9 +128,12 @@ npx playwright test --workers=1 --reporter=line
 
 ---
 
-## Deployment (Vercel + MongoDB Atlas)
+## Deployment & Known Limitations
 
-ProofShift runs natively on **Vercel** with **MongoDB Atlas** (no separate backend host required). See [docs/deployment.md](docs/deployment.md) and [vercel.json](vercel.json) for exact build settings and environment variables (`MONGODB_URI`, `MONGODB_DB_NAME`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `SESSION_TTL_HOURS`, `ENABLE_DEMO_ENDPOINTS`, `ALLOWED_ORIGINS`).
+ProofShift runs natively on **Vercel** with **MongoDB Atlas** (no separate backend host required). See [docs/deployment.md](docs/deployment.md), [docs/erp-sandbox.md](docs/erp-sandbox.md), [docs/ai-reliability.md](docs/ai-reliability.md), and [vercel.json](vercel.json) for build settings and environment variables (`MONGODB_URI`, `MONGODB_DB_NAME`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `GEMINI_FALLBACK_MODEL`, `SESSION_TTL_HOURS`, `ENABLE_DEMO_ENDPOINTS`, `ALLOWED_ORIGINS`, `ERP_SANDBOX_ENABLED`, `ERP_SANDBOX_URL`, `ERP_WEBHOOK_SECRET`).
+
+- **AI Limitations:** Live Gemini free-tier quotas (`15 RPM`) can return `429`/`503` under burst traffic; ProofShift caches validated extractions in MongoDB (`<=1h` TTL), supports optional `GEMINI_FALLBACK_MODEL`, and labels `PROVIDER_UNAVAILABLE` / `OFFLINE_DETERMINISTIC` explicitly without fabricating live AI results.
+- **ERP Sandbox Limitations:** `ERP SANDBOX — SIMULATED PROCUREMENT` signs synthetic payloads with HMAC-SHA256 (`POST /api/v1/cases/[id]/recovery-pack/dispatch`) and uses an isolated local sandbox receiver unless `ERP_SANDBOX_ENABLED=true` with an HTTPS `ERP_SANDBOX_URL` and `ERP_WEBHOOK_SECRET`; it never transmits legal purchase orders or real supplier communications.
 
 ---
 

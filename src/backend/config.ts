@@ -31,10 +31,14 @@ export interface AppConfig {
   readonly dbName: string;
   readonly geminiApiKey: string;
   readonly geminiModel: string;
+  readonly geminiFallbackModel: string;
   readonly sessionTtlHours: number;
   readonly demoEnabled: boolean;
   readonly allowedOrigins: readonly string[];
   readonly maxUploadBytes: number;
+  readonly erpSandboxEnabled: boolean;
+  readonly erpSandboxUrl: string;
+  readonly erpWebhookSecret: string;
 }
 
 export function getConfig(overrides?: Partial<Record<string, string>>): AppConfig {
@@ -46,9 +50,13 @@ export function getConfig(overrides?: Partial<Record<string, string>>): AppConfi
   const dbName = env["MONGODB_DB_NAME"] ?? "proofshift";
   const geminiApiKey = env["GEMINI_API_KEY"] ?? "";
   const geminiModel = env["GEMINI_MODEL"] ?? "gemini-3.5-flash-lite";
+  const geminiFallbackModel = env["GEMINI_FALLBACK_MODEL"] ?? "";
   const sessionTtlHours = Number(env["SESSION_TTL_HOURS"] ?? "12");
   const demoEnabled = env["ENABLE_DEMO_ENDPOINTS"] === "true" || !isProd;
   const originsRaw = env["ALLOWED_ORIGINS"] ?? "http://localhost:3000,http://127.0.0.1:3000";
+  const erpSandboxEnabled = env["ERP_SANDBOX_ENABLED"] === "true";
+  const erpSandboxUrl = env["ERP_SANDBOX_URL"] ?? "";
+  const erpWebhookSecret = env["ERP_WEBHOOK_SECRET"] ?? "";
   const allowedOrigins = originsRaw
     .split(",")
     .map((o) => o.trim())
@@ -61,9 +69,13 @@ export function getConfig(overrides?: Partial<Record<string, string>>): AppConfi
     dbName,
     geminiApiKey,
     geminiModel,
+    geminiFallbackModel,
     sessionTtlHours: Number.isFinite(sessionTtlHours) && sessionTtlHours > 0 ? sessionTtlHours : 12,
     demoEnabled,
     allowedOrigins,
     maxUploadBytes: 2 * 1024 * 1024, // 2 MB strict upload limit
+    erpSandboxEnabled,
+    erpSandboxUrl,
+    erpWebhookSecret,
   };
 }

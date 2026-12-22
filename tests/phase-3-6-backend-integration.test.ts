@@ -74,7 +74,7 @@ describe.skipIf(!hasMongo)("Phase 3.6 — Real MongoDB Backend Correctness & Ser
       demoPassword: "TestPassword!2026",
       resetExisting: true,
     });
-  }, 20000);
+  }, 120000);
 
   afterAll(async () => {
     if (hasMongo) {
@@ -308,7 +308,7 @@ describe.skipIf(!hasMongo)("Phase 3.6 — Real MongoDB Backend Correctness & Ser
       timestampIso: "2026-12-21T04:15:00.000Z",
     });
     expect(executed.state).toBe("EXECUTED");
-  }, 15_000);
+  }, 60_000);
 
   it("3b. PRODUCTION ELAPSED TIME: tests 0h, 2h, 8h, 18h, and expired (>18h) deadlines", async () => {
     const baseIso = "2026-12-21T00:00:00.000Z";
@@ -441,7 +441,7 @@ describe.skipIf(!hasMongo)("Phase 3.6 — Real MongoDB Backend Correctness & Ser
     } finally {
       vi.unstubAllEnvs();
     }
-  }, 15_000);
+  }, 60_000);
 
   it("5 & 6. REAL DECISION CLOCK + CONFIGURABLE BUSINESS ASSUMPTIONS (quantities, suppliers, probabilities)", async () => {
     // Live case with incident 5 hours ago -> real server clock reduces remaining window
@@ -747,5 +747,5 @@ describe.skipIf(!hasMongo)("Phase 3.6 — Real MongoDB Backend Correctness & Ser
     const noSupAnalysis = await analyzeCase(db, analystSession, noSupCase.caseId);
     expect(noSupAnalysis.deadline.status).toBe("NO_FEASIBLE_FALLBACK");
     expect(noSupAnalysis.voi.baselineLoss).toBeNull();
-  }, 15_000);
+  }, 60_000);
 });

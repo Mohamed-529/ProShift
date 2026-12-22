@@ -23,9 +23,13 @@ Set in **Vercel Project Settings -> Environment Variables** (Production & Previe
 | `MONGODB_DB_NAME` | `proofshift` | Yes |
 | `GEMINI_API_KEY` | `<your-google-ai-studio-api-key>` | Yes (for Live Gemini) |
 | `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Recommended |
+| `GEMINI_FALLBACK_MODEL` | `<optional-secondary-gemini-model>` (e.g. `gemini-2.5-flash`) | Optional |
 | `SESSION_TTL_HOURS` | `12` | Optional (default `12`) |
 | `ENABLE_DEMO_ENDPOINTS` | `true` (required in `production` for Guided Demo `/api/v1/demo/session`) | Yes for demo |
 | `ALLOWED_ORIGINS` | `https://<your-app>.vercel.app` (comma-separated if custom domain added) | Yes |
+| `ERP_SANDBOX_ENABLED` | `false` (`true` only when external HTTPS sandbox webhook is configured) | Optional |
+| `ERP_SANDBOX_URL` | `https://<approved-sandbox-host>/webhook` | Optional |
+| `ERP_WEBHOOK_SECRET` | `<hmac-sha256-signing-secret>` | Optional |
 
 > Never commit `.env.local` or real credentials. Set `NODE_ENV=production` is automatic on Vercel.
 

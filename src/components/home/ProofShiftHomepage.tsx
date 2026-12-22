@@ -1,21 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { api } from "@/lib/api/client";
 import { OverviewRunwaySection } from "@/components/home/OverviewRunwaySection";
 import { ScrollytellingWalkthrough } from "@/components/home/ScrollytellingWalkthrough";
 import { HowItWorksEditorialSection } from "@/components/home/HowItWorksEditorialSection";
+
+let readinessPrewarmStarted = false;
+
+function triggerSingleReadinessPrewarm(): void {
+  if (readinessPrewarmStarted) return;
+  readinessPrewarmStarted = true;
+  void api.getReady().catch(() => {
+    // Graceful non-blocking readiness pre-warm
+  });
+}
 
 export function ProofShiftHomepage({
   isAuthenticated = false,
   authError,
   onEnterDemo,
+  onStartGuidedDemo,
   onOpenWorkspace,
   onSignIn,
 }: {
   isAuthenticated?: boolean;
   authError: string | null;
   onEnterDemo: () => Promise<void>;
+  onStartGuidedDemo?: () => Promise<void>;
   onOpenWorkspace?: () => void;
   onSignIn: (email: string, password: string) => Promise<void>;
 }) {
@@ -23,12 +36,30 @@ export function ProofShiftHomepage({
   const [showSignIn, setShowSignIn] = useState(false);
   const [localErr, setLocalErr] = useState<string | null>(null);
 
-  const handleEnterDesk = async () => {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if ("requestIdleCallback" in window) {
+      const idleId = window.requestIdleCallback(() => { triggerSingleReadinessPrewarm(); }, { timeout: 1500 });
+      return () => { window.cancelIdleCallback(idleId); };
+    }
+    const timer = setTimeout(() => { triggerSingleReadinessPrewarm(); }, 450);
+    return () => { clearTimeout(timer); };
+  }, []);
+
+  const handleWarmReady = useCallback(() => {
+    triggerSingleReadinessPrewarm();
+  }, []);
+
+  const handleEnterDesk = async (guided = false) => {
     if (entering) return;
     setEntering(true);
     setLocalErr(null);
     try {
-      await onEnterDemo();
+      if (guided && onStartGuidedDemo) {
+        await onStartGuidedDemo();
+      } else {
+        await onEnterDemo();
+      }
     } catch (e) {
       setLocalErr(e instanceof Error ? e.message : "Failed to enter guided demo.");
     } finally {
@@ -103,7 +134,9 @@ export function ProofShiftHomepage({
           localErr={localErr}
           showSignIn={showSignIn}
           onCloseSignIn={() => { setShowSignIn(false); }}
-          onEnterDesk={() => void handleEnterDesk()}
+          onWarmReady={handleWarmReady}
+          onEnterDesk={() => void handleEnterDesk(false)}
+          onStartGuidedDemo={() => void handleEnterDesk(true)}
           onSignIn={onSignIn}
         />
 

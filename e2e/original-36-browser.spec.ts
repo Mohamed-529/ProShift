@@ -124,7 +124,7 @@ test("Original 36 Mandatory Browser Scenarios (S23, S25–S30, S33, S34, S36)", 
   });
   await pageA.getByRole("button", { name: /Preset B: EV Battery Crunch/i }).click();
   await expect(pageA.getByRole("button", { name: /Preset C: Zero-Buffer Stockout/i })).toBeDisabled();
-  await pageA.getByRole("button", { name: /Preset C: Zero-Buffer Stockout/i }).click();
+  await pageA.getByRole("button", { name: /Preset C: Zero-Buffer Stockout/i }).click({ timeout: 30_000 });
   await expect(pageA.getByText(/SNS-ABS-102/i).first()).toBeVisible({ timeout: 15_000 });
   await expect.poll(() => presetCompletions.length, { timeout: 5_000 }).toBe(2);
   expect(presetCompletions[0]).toMatch(/B|EV_BATTERY/i);

@@ -371,4 +371,46 @@ export const api = {
         body: JSON.stringify({ receiptId, ...(providedDigest ? { providedDigest } : {}) }),
       }
     ),
+  listErpDispatches: (caseId: string) =>
+    apiFetch<ErpDispatchResult[]>(
+      `/api/v1/cases/${encodeURIComponent(caseId)}/recovery-pack/dispatch`
+    ),
+  dispatchRecoveryPack: (
+    caseId: string,
+    body: { receiptId?: string; idempotencyKey?: string }
+  ) =>
+    apiFetch<ErpDispatchResult & { deduplicated: boolean }>(
+      `/api/v1/cases/${encodeURIComponent(caseId)}/recovery-pack/dispatch`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      }
+    ),
 };
+
+export interface ErpDispatchResult {
+  dispatchId: string;
+  eventId: string;
+  idempotencyKey: string;
+  receiptId: string;
+  mode: "LOCAL_SANDBOX" | "EXTERNAL_SANDBOX";
+  isLocalSimulation: boolean;
+  simulationLabel: "ERP SANDBOX — SIMULATED PROCUREMENT";
+  destinationName: string;
+  destinationDisplay: string;
+  httpStatus: number;
+  latencyMs: number;
+  acknowledgementRef: string;
+  signatureVerified: boolean;
+  status: "ACKNOWLEDGED" | "FAILED";
+  errorMessage: string | null;
+  createdAtIso: string;
+  payloadPreview: {
+    supplierId: string;
+    supplierName: string;
+    strategy: string;
+    emergencyUnits: number;
+    balanceUnits: number;
+    totalCostInr: string;
+  };
+}

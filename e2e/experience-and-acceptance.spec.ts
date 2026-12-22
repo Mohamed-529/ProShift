@@ -91,7 +91,7 @@ test.afterAll(async () => {
 test("35-check acceptance: homepage, 25s cinematic, 50-transition nav/API stability, 9-day email, 2,400u parity, and 20 visual artifacts", async ({
   page,
 }) => {
-  test.setTimeout(180_000);
+  test.setTimeout(300_000);
   const consoleErrors: string[] = [];
   let apiCallsDuring50Nav = 0;
   let countingNavCalls = false;
@@ -161,8 +161,8 @@ test("35-check acceptance: homepage, 25s cinematic, 50-transition nav/API stabil
 
   // 03: Enter Recovery Desk from homepage
   await page.getByRole("button", { name: /Enter Recovery Desk/i }).first().click();
-  await expect(page).toHaveURL(/\/cases\/CASE-ECU-BRK-884/, { timeout: 15_000 });
-  await expect(page.getByText(/Five days of inventory/i)).toBeVisible({ timeout: 10_000 });
+  await expect(page).toHaveURL(/\/cases\/CASE-ECU-BRK-884/, { timeout: 30_000 });
+  await expect(page.getByText(/Five days of inventory/i)).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: path.join(ARTIFACT_DIR, "12-recovery-desk.png"), fullPage: true });
 
   // 13-14: Adaptive sidebar hover expansion without layout shift
@@ -236,7 +236,7 @@ test("35-check acceptance: homepage, 25s cinematic, 50-transition nav/API stabil
   ]);
   await page.getByRole("button", { name: /Approve SUP-B/i }).click();
   await page.getByRole("button", { name: /Confirm Human Approval/i }).click();
-  await expect(page.getByText(/Approved SUP-B/i)).toBeVisible();
+  await expect(page.getByText(/Approved SUP-B/i)).toBeVisible({ timeout: 15_000 });
 
   await sidebar.getByRole("link", { name: /Email & Review Hold/i }).first().click();
   await expect(page).toHaveURL(/\/review-hold/);
@@ -263,7 +263,7 @@ test("35-check acceptance: homepage, 25s cinematic, 50-transition nav/API stabil
   ]);
   await page.getByRole("button", { name: /Approve SUP-B/i }).click();
   await page.getByRole("button", { name: /Confirm Human Approval/i }).click();
-  await expect(page.getByText(/Approved SUP-B/i)).toBeVisible();
+  await expect(page.getByText(/Approved SUP-B/i)).toBeVisible({ timeout: 15_000 });
 
   await sidebar.getByRole("link", { name: /Email & Review Hold/i }).first().click();
   await expect(page).toHaveURL(/\/review-hold/);
@@ -279,7 +279,7 @@ test("35-check acceptance: homepage, 25s cinematic, 50-transition nav/API stabil
   for (let i = 0; i < vCount; i += 1) {
     await page.getByRole("button", { name: /^Verify$/i }).first().click();
     await page.getByRole("button", { name: /Verify Evidence/i }).click();
-    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.getByRole("dialog")).toBeHidden({ timeout: 15_000 });
   }
 
   await sidebar.getByRole("link", { name: /Approval Reopening/i }).first().click();

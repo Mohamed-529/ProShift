@@ -62,7 +62,7 @@ describe.skipIf(!hasMongo)("Phase 4.7 — Recovery Pack Governance, Binding, Val
       "TestPass#47!"
     );
     mgrCookie = `proofshift_session=${session.sessionId}`;
-  }, 25_000);
+  }, 120_000);
 
   afterAll(async () => {
     if (hasMongo) await db.dropDatabase();

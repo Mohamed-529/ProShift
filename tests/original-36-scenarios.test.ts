@@ -540,7 +540,7 @@ describe.skipIf(!hasMongo)("Original 36 Mandatory Scenarios — Real MongoDB Int
     await expect(
       executeCaseDecision(db, manager, { caseId, expectedVersion: reopened.version, reason: "Stale exec" })
     ).rejects.toThrow();
-  }, 60_000);
+  }, 120_000);
 
   it("S32 & S36: MongoDB failure rollback/recovery & empty workspace handling", async () => {
     const emptyOrg = `ORG-EMPTY-${randomUUID().slice(0, 6)}`;

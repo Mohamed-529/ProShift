@@ -9,6 +9,8 @@ interface OverviewRunwaySectionProps {
   showSignIn: boolean;
   onCloseSignIn: () => void;
   onEnterDesk: () => void;
+  onStartGuidedDemo?: () => void;
+  onWarmReady?: () => void;
   onSignIn: (email: string, password: string) => Promise<void>;
 }
 
@@ -33,6 +35,8 @@ export function OverviewRunwaySection({
   showSignIn,
   onCloseSignIn,
   onEnterDesk,
+  onStartGuidedDemo,
+  onWarmReady,
   onSignIn,
 }: OverviewRunwaySectionProps) {
   const [email, setEmail] = useState("");
@@ -84,12 +88,27 @@ export function OverviewRunwaySection({
             <button
               type="button"
               disabled={entering}
+              onMouseEnter={() => { onWarmReady?.(); }}
+              onFocus={() => { onWarmReady?.(); }}
               onClick={onEnterDesk}
               className="inline-flex items-center gap-2 rounded-[6px] bg-[#005A4E] px-5 py-2.5 text-[14px] font-medium text-white shadow-xs transition-all duration-200 hover:bg-[#00463D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005A4E] disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span>{entering ? "Entering Recovery Desk..." : "Enter Recovery Desk"}</span>
               <span aria-hidden="true">↗</span>
             </button>
+
+            {onStartGuidedDemo && (
+              <button
+                type="button"
+                disabled={entering}
+                onMouseEnter={() => { onWarmReady?.(); }}
+                onFocus={() => { onWarmReady?.(); }}
+                onClick={onStartGuidedDemo}
+                className="inline-flex items-center gap-2 rounded-[6px] border border-[#005A4E]/40 bg-[#ECFDF5] px-4 py-2.5 text-[14px] font-medium text-[#005A4E] transition-colors duration-200 hover:bg-[#D1FAE5] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005A4E] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <span>Start guided demo</span>
+              </button>
+            )}
 
             <a
               href="#workflow-walkthrough"

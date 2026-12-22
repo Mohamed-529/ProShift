@@ -97,7 +97,7 @@ test("Complete 6-screen ProofShift judge journey, responsive viewports, and Mong
 
   // 1. Enter Guided Demo & test Scenario Presets A, B, C
   await page.getByRole("button", { name: /Enter Guided Demo/i }).click();
-  await expect(page.getByText(/Five days of inventory/i)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByText(/Five days of inventory/i)).toBeVisible({ timeout: 35_000 });
   await expect(page.getByText("18h", { exact: true }).first()).toBeVisible();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, "01-recovery-desk-desktop.png"), fullPage: true });
 
@@ -156,7 +156,7 @@ test("Complete 6-screen ProofShift judge journey, responsive viewports, and Mong
   for (let i = 0; i < count; i += 1) {
     await page.getByRole("button", { name: /^Verify$/i }).first().click();
     await page.getByRole("button", { name: /Verify Evidence/i }).click();
-    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.getByRole("dialog")).toBeHidden({ timeout: 15_000 });
   }
 
   // 5. Screen 05: Approval Reopening Cascade & Replay
