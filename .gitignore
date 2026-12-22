@@ -1,0 +1,24 @@
+# Reference materials (never commit)
+references/
+*.zip
+
+# Dependencies & build
+node_modules/
+.next/
+dist/
+coverage/
+test-results/
+playwright-report/
+artifacts/
+
+# Secrets & local env
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# OS / logs
+.DS_Store
+Thumbs.db
+*.log
