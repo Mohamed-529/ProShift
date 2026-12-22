@@ -1,0 +1,33 @@
+{
+  "scenario": "Chennai Brake ECU (ECU-BRK-884, 5,000 units, 172h revised arrival, 100h emergency, 4h buffer)",
+  "strategies": [
+    {
+      "name": "Cheapest quoted heuristic (SUP-C)",
+      "totalCostInr": "2250000.00",
+      "downtimeHours": "Unverified",
+      "status": "BLOCKED",
+      "note": "Capacity unconfirmed; cannot guarantee delivery"
+    },
+    {
+      "name": "Accept delay (SUP-B standard)",
+      "totalCostInr": "5850000.00",
+      "downtimeHours": "52",
+      "status": "ELIGIBLE_HIGH_LOSS",
+      "note": "₹32,50,000 purchase + ₹26,00,000 downtime"
+    },
+    {
+      "name": "Expedite all (SUP-B 5,000 units)",
+      "totalCostInr": "3750000.00",
+      "downtimeHours": "0",
+      "status": "OVER_EXPEDITED",
+      "note": "₹32,50,000 purchase + ₹5,00,000 freight"
+    },
+    {
+      "name": "ProofShift Safe Bridge (2,334 + 2,666)",
+      "totalCostInr": "3483400.00",
+      "downtimeHours": "0",
+      "status": "RECOMMENDED",
+      "note": "Saves ₹23,66,600 vs delay; ₹2,66,600 vs expedite all; 53.32% qty reduction"
+    }
+  ]
+}
