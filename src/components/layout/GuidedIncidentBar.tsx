@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Compass, RotateCcw, X } from "lucide-react";
 import type { CaseDocument, PlatformRole } from "@/lib/api/types";
@@ -86,27 +86,25 @@ export function GuidedIncidentBar({
 }) {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const [active, setActive] = useState(false);
   const [stepIdx, setStepIdx] = useState(0);
   const [switchingRole, setSwitchingRole] = useState(false);
 
   useEffect(() => {
-    const queryGuided = searchParams.get("guided") === "1";
-    const storedActive = typeof window !== "undefined" && window.sessionStorage.getItem(STORAGE_ACTIVE_KEY) === "1";
-    const storedStep = typeof window !== "undefined" ? Number(window.sessionStorage.getItem(STORAGE_STEP_KEY) ?? "0") : 0;
+    if (typeof window === "undefined") return;
+    const queryGuided = new URLSearchParams(window.location.search).get("guided") === "1";
+    const storedActive = window.sessionStorage.getItem(STORAGE_ACTIVE_KEY) === "1";
+    const storedStep = Number(window.sessionStorage.getItem(STORAGE_STEP_KEY) ?? "0");
     if (queryGuided) {
       setActive(true);
-      if (typeof window !== "undefined") {
-        window.sessionStorage.setItem(STORAGE_ACTIVE_KEY, "1");
-      }
+      window.sessionStorage.setItem(STORAGE_ACTIVE_KEY, "1");
     } else if (storedActive) {
       setActive(true);
     }
     if (Number.isInteger(storedStep) && storedStep >= 0 && storedStep < GUIDED_STEPS.length) {
       setStepIdx(storedStep);
     }
-  }, [searchParams]);
+  }, []);
 
   const updateStep = (nextIdx: number) => {
     const clamped = Math.max(0, Math.min(GUIDED_STEPS.length - 1, nextIdx));

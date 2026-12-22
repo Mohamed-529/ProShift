@@ -3,21 +3,22 @@
 ## 1. Static, Build & Dependency Checks
 - `npm run typecheck` (`tsc --noEmit`): `0` errors
 - `npm run lint` (`eslint src tests`): `0` errors, `0` warnings
-- `npm run build` (`next build --webpack`): clean production build (including `/api/v1/cases/[id]/recovery-pack/dispatch`)
+- `npm run build` (`next build --webpack`): PASS (all `/api/v1/*` routes including `/api/v1/cases/[id]/recovery-pack/dispatch`, plus guided-mode UI components)
 - `npm audit --omit=dev`: `0` vulnerabilities
 - Secret hygiene (`git ls-files .env .env.local references/ artifacts/`): `0` tracked secret/reference files
 
 ## 2. Automated Test & Coverage Results
-- **Domain & AI + Integration Suite (21 files, 125 tests):**
-  - `tests/phase-5-1-erp-sandbox.test.ts`: `4/4` passed (local sandbox HMAC-SHA256, external HTTPS signing + no-redirect + timeout/503 + 422 no-retry, idempotency conflict, `REVIEW_HOLD`/invalidated block, RBAC 403)
-  - `tests/phase-5-1-gemini-cache.test.ts`: `3/3` passed (tenant/registry/doc/version SHA-256 keys, `GEMINI_FALLBACK` on 429, timeout/unsupported failure, 10-request concurrent deduplication -> `1` provider call / `9` avoided, MongoDB TTL expiry & org isolation)
-  - `tests/phase-4-9-independent-audit.test.ts`: `108/108` (`precision=1`, `recall=1`, `f1=1`, `unsafeConfirmations=0`)
-  - `tests/phase-3-6-ai-eval-32.test.ts`: `32/32` (`accuracy=1`, `unsafeConfirmations=0`)
-  - `tests/phase-4-6-property-oracle.test.ts`: `1,000` randomized + exhaustive `BigInt` oracle invariants passed
-- **Backend Service Coverage (`npm run test:backend:coverage`):** `9/9` files, `32/32` tests passed; `97.62%` statements/lines, `90.12%+` branches (`>=90%`), `97.05%` functions
-- **Live Gemini Bounded Check (`tests/phase-3-6-live-gemini-http-e2e.test.ts` & `tests/original-36-scenarios.test.ts`):** `LIVE_GEMINI_HTTP_E2E_MODE: LIVE_GEMINI` passed; `13`-doc sequential run `11/13` first-attempt, `12/13` final (`unsafeConfirmations=0`, `precision=1`, `recall=1`, `f1=1`); free-tier burst run hit `503` on `8/13` calls (honestly reported as `PROVIDER_UNAVAILABLE`)
+- **Domain & AI Coverage (`vitest run --coverage`, 16 files, 106 tests):** PASS (`99.38%` statements/lines, `95.00%` branches `>=95%`, `100%` functions; `gemini-adapter.ts` `98.18%` branches)
+- **Backend Service Coverage (`npm run test:backend:coverage`, 9 files, 32 tests):** PASS (`97.62%` statements/lines, `90.12%` branches `>=90%`, `97.05%` functions)
+- **Gemini Fallback & Cache Isolation (`tests/phase-5-1-gemini-cache.test.ts`):** PASS — `GEMINI_FALLBACK` on `429`/`503`, `PROVIDER_UNAVAILABLE` when both fail (never cached), 10-request concurrent deduplication (`9/10` provider calls avoided), tenant/registry/document/version SHA-256 isolation, and MongoDB TTL expiry
+- **ERP Sandbox Dispatch (`tests/phase-5-1-erp-sandbox.test.ts`):**
+  - Local sandbox + mocked HTTPS (`HMAC-SHA256`, no-redirect, timeout/`503`/`422`, idempotency, `REVIEW_HOLD`/`INVALIDATED_REOPENED` `409`, RBAC `403`): PASS (`4/4`)
+  - Live external Webhook.site outbound delivery: **BLOCKED** (`ERP_SANDBOX_URL` and `ERP_WEBHOOK_SECRET` are not configured in `.env.local`)
 
-## 3. Playwright End-to-End Suites (5/5 Passed)
-- `e2e/black-box-acceptance.spec.ts`: `8/8` screens, `5/5` pillars, `93/93` unique interactive controls (`uniquePassed: 92`, `uniqueBlocked: 1`, `uniqueUntested: 0`), `36/36` scenarios, `0` console/page/5xx errors, `BLACK_BOX_GATE: {"passed":true,"failures":[]}`
-- `e2e/experience-and-acceptance.spec.ts`: PASSED (`NAV_50_METRICS: median=315ms p95=495ms apiCalls=0`)
-- `e2e/homepage-kit.spec.ts`, `e2e/original-36-browser.spec.ts`, `e2e/proofshift-browser.spec.ts`: PASSED
+## 3. Guided 7/7 Journey, Navigation & Black-Box E2E (Local `next start`)
+- **Complete 7/7 Guided Journey (`e2e/guided-journey.spec.ts`):** PASS (`01/07`–`07/07`, `Back`, `Next`, `Exit`, `Resume Guided Mode`, `Restart`, keyboard `ArrowLeft`/`ArrowRight`, page refresh recovery, role switches, `SUP-B` approval, late email -> `INVALIDATED_REOPENED`, rescue slider, fresh approval, simulated PO execution, Recovery Pack, SHA-256 verify, ERP Sandbox `202 ACKNOWLEDGED`)
+- **150-Transition Warm Navigation Benchmark (no video, `artifacts/phase-5-1/nav-150-summary.json`):** `median = 116ms`, `p95 = 164ms`, `max = 182ms`, `apiCalls = 0` (post-build rerun `median = 154ms`, `p95 = 216ms`, `apiCalls = 0`; earlier `315ms`/`495ms` was due to `recordVideo` + `useSearchParams()` in `GuidedIncidentBar`, now replaced with mount-only `window.location.search`)
+- **Black-Box Acceptance (`e2e/black-box-acceptance.spec.ts`):** PASS — `8/8` screens, `5/5` pillars, `94/94` unique interactive controls (`uniquePassed: 93`, `uniqueBlocked: 1`, `uniqueUntested: 0`), `36/36` scenarios, `0` console/page/5xx errors, `BLACK_BOX_GATE: {"passed":true,"failures":[]}`
+
+## 4. Vercel Rollout Readiness
+- **Status:** **DEFERRED** (no manual Vercel deploy/promotion performed; `next build --webpack` and required env vars verified locally in `docs/deployment.md`).

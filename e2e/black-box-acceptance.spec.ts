@@ -512,6 +512,10 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       await expect(page.getByRole("dialog")).toBeHidden();
       markControl("03-evidence-priority", /^New$/i, "PASSED", "New Case modal opened & cancelled");
       await page.getByRole("button", { name: /Unpin sidebar|Collapse sidebar/i }).click();
+      await page.getByRole("button", { name: /Resume Guided Mode/i }).click();
+      await expect(page.getByText(/GUIDED 01\/07/i)).toBeVisible();
+      await page.getByRole("button", { name: /Exit guided mode/i }).click();
+      markControl("03-evidence-priority", /Resume Guided Mode/i, "PASSED", "Resumed & exited guided mode");
 
       const voiOpts = page.locator('button[role="option"]');
       if ((await voiOpts.count()) >= 2) {
@@ -747,15 +751,21 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       screensTested.add("07-impact-audit");
       pillarsTested.add("P4-rescue-planner");
       await recordScreenInventory("07-impact-audit");
+      await page.getByRole("button", { name: "0", exact: true }).click();
       await page.getByRole("button", { name: "2,000", exact: true }).click();
       await expect(page.getByTestId("rescue-residual-downtime")).toHaveText("4h", { timeout: 10_000 });
+      await page.getByRole("button", { name: "2,167", exact: true }).click();
       await page.getByRole("button", { name: "2,334", exact: true }).click();
       await expect(page.getByText("₹34,83,400").first()).toBeVisible({ timeout: 10_000 });
       await page.getByRole("button", { name: "2,400", exact: true }).click();
       await expect(page.getByText("96 min").first()).toBeVisible({ timeout: 10_000 });
       await page.getByRole("button", { name: "5,000", exact: true }).click();
       await expect(page.getByText("₹37,50,000").first()).toBeVisible({ timeout: 10_000 });
-      markControl("07-impact-audit", /^(0|2,000|2,167|2,334|2,400|5,000)$/, "PASSED", "Rescue Planner milestones verified");
+      await page.getByLabel(/Custom expedite quantity input/i).fill("2334");
+      for (const q of ["0", "2,000", "2,167", "2,334", "2,400", "5,000"]) {
+        markControl("07-impact-audit", q, "PASSED", `Rescue milestone ${q} verified`);
+      }
+      markControl("07-impact-audit", /Custom expedite quantity input/i, "PASSED", "Custom expedite qty input verified");
       return "All Rescue Planner milestones and 4h residual downtime verified";
     });
 

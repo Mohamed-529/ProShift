@@ -406,5 +406,38 @@ describe("Phase 5.1 — Gemini Reliability & Extraction Cache", () => {
       }
     );
     expect(fbRes.extractionMode).toBe("GEMINI_FALLBACK");
+
+    // Controlled 503 + both primary & secondary fail -> PROVIDER_UNAVAILABLE, never cached
+    clearInMemoryExtractionCache();
+    const bothFailDoc = `${sampleDoc} Dual provider failure test.`;
+    const bothFailRes = await extractWithReliableGeminiCache(
+      db,
+      {
+        orgId: "ORG-CACHE-BOTH-FAIL",
+        input: {
+          source_id: "DOC-BOTH-FAIL",
+          document_type: "SUPPLIER_EMAIL",
+          supplier_registry: sampleRegistry,
+          required_fields: requiredFields,
+          document: bothFailDoc,
+        },
+      },
+      {
+        model: "gemini-3.5-flash-lite",
+        fallbackModel: "gemini-2.5-flash",
+        maxRetries: 0,
+        client: {
+          models: {
+            generateContent: () => Promise.reject(new Error("503 service unavailable")),
+          },
+        },
+      }
+    );
+    expect(bothFailRes.extractionMode).toBe("PROVIDER_UNAVAILABLE");
+    expect(bothFailRes.cacheHit).toBe(false);
+    const cachedFail = await db
+      .collection("ai_extraction_cache")
+      .findOne({ orgId: "ORG-CACHE-BOTH-FAIL" });
+    expect(cachedFail).toBeNull();
   }, 30_000);
 });
