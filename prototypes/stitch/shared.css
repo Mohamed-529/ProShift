@@ -1,0 +1,33 @@
+:root {
+  --ps-canvas: #F5F6F3;
+  --ps-nav-surface: #F9FAF8;
+  --ps-surface: #FFFFFF;
+  --ps-surface-raised: #EEF3F0;
+  --ps-on-surface: #182D30;
+  --ps-secondary: #526563;
+  --ps-outline: #DCE3DF;
+  --ps-outline-strong: #BACBC5;
+  --ps-primary: #075E54;
+  --ps-primary-hover: #064C44;
+  --ps-primary-soft: #E1F1EB;
+  --ps-deadline: #C14D17;
+  --ps-warning-surface: #FFF1E6;
+  --ps-verified: #18794E;
+  --ps-verified-surface: #E5F5EC;
+  --ps-critical: #B4233C;
+  --ps-critical-surface: #FDECEF;
+  --ps-info: #265D91;
+  --ps-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

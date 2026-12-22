@@ -1,0 +1,575 @@
+﻿<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Human Approval &amp; Decision Graph — CASE-ECU-BRK-884 | ProofShift</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F5F6F3',
+        'nav-surface': '#F9FAF8',
+        'surface': '#FFFFFF',
+        'on-surface': '#182D30',
+        'surface-raised': '#EEF3F0',
+        'on-surface-raised': '#182D30',
+        'surface-secondary': '#526563',
+        'surface-muted': '#657674',
+        'outline': '#DCE3DF',
+        'outline-strong': '#BACBC5',
+        'primary': '#075E54',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#064C44',
+        'primary-container': '#E1F1EB',
+        'on-primary-container': '#064C44',
+        'deadline': '#C14D17',
+        'on-deadline': '#FFFFFF',
+        'deadline-container': '#FFF1E6',
+        'on-deadline-container': '#9E3C0E',
+        'success': '#18794E',
+        'on-success': '#FFFFFF',
+        'success-container': '#E5F5EC',
+        'on-success-container': '#146641',
+        'critical': '#B4233C',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FDECEF',
+        'on-critical-container': '#8E1B2F',
+        'info': '#265D91',
+        'on-info': '#FFFFFF',
+        'info-container': '#EAF2FC',
+        'on-info-container': '#1D4973',
+        'steel': '#526563',
+        'on-steel': '#FFFFFF',
+        'neutral-container': '#EEF3F0',
+        'on-neutral-container': '#182D30',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'sidebar-width': '224px',
+        'topbar-height': '60px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Mono"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'button-feedback': '140ms',
+        'hover-transition': '150ms',
+        'drawer-enter': '240ms',
+        'context-panel': '200ms',
+        'graph-propagation': '200ms',
+      },
+      transitionDelay: {
+        'button-feedback': '0ms',
+        'hover-transition': '0ms',
+        'drawer-enter': '0ms',
+        'context-panel': '0ms',
+        'graph-propagation': '0ms',
+      },
+      transitionTimingFunction: {
+        'button-feedback': 'ease-out',
+        'hover-transition': 'ease-out',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'context-panel': 'cubic-bezier(0.2, 0, 0, 1)',
+        'graph-propagation': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes flow-dash {
+      to { stroke-dashoffset: -22; }
+    }
+    .graph-edge {
+      stroke-dasharray: 6 5;
+      animation: flow-dash 1.4s linear infinite;
+      transition: opacity 200ms cubic-bezier(0.16, 1, 0.3, 1), stroke 200ms cubic-bezier(0.16, 1, 0.3, 1), stroke-width 200ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .graph-node {
+      box-shadow: 0 2px 6px -1px rgba(24, 45, 48, 0.07), 0 1px 2px -1px rgba(24, 45, 48, 0.04);
+      transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms cubic-bezier(0.16, 1, 0.3, 1), border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: transform, opacity;
+    }
+    .graph-node:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px -4px rgba(7, 94, 84, 0.14), 0 2px 6px -1px rgba(24, 45, 48, 0.06);
+    }
+    .graph-dimmed {
+      opacity: 0.35 !important;
+    }
+    .ease-industrial {
+      transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+<link rel="stylesheet" href="shared.css">`n<script src="shared.js" defer></script>`n</head>
+<body class="bg-canvas text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex bg-canvas text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="mobile-nav-backdrop" class="fixed inset-0 bg-on-surface/30 z-30 lg:hidden hidden" aria-hidden="true"></div>
+
+    <!-- Left Navigation Rail -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-sidebar-width bg-nav-surface border-r border-outline flex flex-col justify-between min-h-[1024px] transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-drawer-enter ease-drawer-enter shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="px-gutter-md py-gutter-md border-b border-outline flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <a href="01_recovery_desk.html" class="flex items-center gap-gutter-sm text-on-surface">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="shrink-0">
+                <rect x="2.5" y="3.5" width="12" height="9" rx="1.5" stroke="#526563" stroke-width="1.5"></rect>
+                <rect x="9.5" y="11.5" width="12" height="9" rx="1.5" fill="#FFFFFF" stroke="#075E54" stroke-width="1.75"></rect>
+                <path d="M8.5 8H15.5V11.5" stroke="#C14D17" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+                <circle cx="15.5" cy="11.5" r="2.25" fill="#C14D17"></circle>
+              </svg>
+              <span class="font-headline text-title-md text-on-surface tracking-tight">ProofShift</span>
+            </a>
+            <button id="close-mobile-nav" type="button" aria-label="Close navigation" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-sm text-surface-secondary">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-body-sm text-on-surface font-medium">Chennai Automotive Plant</span>
+            <span class="inline-flex items-center gap-gutter-xs self-start px-gutter-sm py-gutter-xs rounded-xs bg-info-container text-on-info-container border border-info/30 font-label text-label-sm">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">science</span>
+              <span>Simulation</span>
+            </span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary navigation" class="px-gutter-sm py-gutter-md flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-surface-muted uppercase tracking-wider">Workspace</span>
+            <a href="01_recovery_desk.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised">
+              <span class="material-symbols-outlined text-title-md text-surface-muted" aria-hidden="true">space_dashboard</span>
+              <span class="font-label text-label-lg">Recovery Desk</span>
+            </a>
+            <a href="02_evidence_priority.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised">
+              <span class="material-symbols-outlined text-title-md text-surface-muted" aria-hidden="true">factory</span>
+              <span class="font-label text-label-lg">Suppliers</span>
+            </a>
+            <a href="04_email_review_hold.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised">
+              <span class="material-symbols-outlined text-title-md text-surface-muted" aria-hidden="true">inbox</span>
+              <span class="font-label text-label-lg">Evidence</span>
+            </a>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span class="px-gutter-sm font-label text-label-sm text-surface-muted uppercase tracking-wider">Decisions</span>
+            <a href="03_approval_graph.html" aria-current="page" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded-sm bg-primary-container text-on-primary-container font-medium">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">account_tree</span>
+                <span class="font-label text-label-lg">Decision Graph</span>
+              </span>
+              <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            </a>
+            <a href="05_approval_reopening.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised">
+              <span class="material-symbols-outlined text-title-md text-surface-muted" aria-hidden="true">verified_user</span>
+              <span class="font-label text-label-lg">Approvals</span>
+            </a>
+            <a href="06_financial_audit.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised">
+              <span class="material-symbols-outlined text-title-md text-surface-muted" aria-hidden="true">history</span>
+              <span class="font-label text-label-lg">Audit Trail</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <div class="p-gutter-sm border-t border-outline flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+          <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center shrink-0"><span class="font-mono text-mono-sm">MR</span></div>
+          <div class="flex flex-col min-w-0">
+            <span class="font-body text-body-sm text-on-surface font-medium">Meera</span>
+            <span class="font-label text-label-md text-surface-muted">Procurement Manager</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="h-topbar-height bg-nav-surface border-b border-outline px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md shrink-0">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button id="open-mobile-nav" type="button" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-sm text-surface-secondary">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+          </button>
+          <a href="01_recovery_desk.html" class="inline-flex items-center gap-gutter-xs text-surface-secondary hover:text-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">arrow_back</span>
+            <span>Back</span>
+          </a>
+          <span class="text-outline-strong" aria-hidden="true">|</span>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-sm text-body-sm">
+            <span class="font-mono text-mono-sm text-on-surface px-gutter-sm py-gutter-xs rounded-xs bg-surface border border-outline tabular-nums">CASE-ECU-BRK-884</span>
+            <span class="text-outline-strong" aria-hidden="true">/</span>
+            <span class="font-body text-body-sm text-on-surface font-medium">Human Approval &amp; Decision Graph</span>
+          </nav>
+        </div>
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="04_email_review_hold.html" class="px-gutter-sm py-gutter-xs rounded-sm bg-deadline-container text-on-deadline-container border border-deadline/30 font-label text-label-md">Next: Simulate supplier email →</a>
+          <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center"><span class="font-mono text-mono-sm">MR</span></div>
+        </div>
+      </header>
+
+      <main class="flex-1 p-gutter-md md:p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg max-w-7xl w-full mx-auto">
+
+        <!-- Screen 06: Human Approval Gate -->
+        <section aria-labelledby="approval-heading" class="bg-surface border border-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-primary uppercase tracking-wider">Human Approval Gate · Verified Fallback</span>
+              <h1 id="approval-heading" class="font-headline text-headline-lg text-on-surface">Review recovery decision — Bharat Precision Systems</h1>
+              <p class="font-body text-body-md text-surface-secondary">Selected as the only immediately eligible supplier (0h expected downtime) while cheaper alternatives remain conditional.</p>
+            </div>
+            <div id="approval-status-badge" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm bg-success-container text-on-success-container border border-success/30 font-label text-label-md shrink-0">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">check_circle</span>
+              <span>Approval is linked to four verified supplier commitments.</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-gutter-md py-gutter-sm font-mono tabular-nums">
+            <div><span class="block font-label text-label-md text-surface-muted">Unit price</span><span class="text-mono-md text-on-surface">₹650</span></div>
+            <div><span class="block font-label text-label-md text-surface-muted">Quantity</span><span class="text-mono-md text-on-surface">5,000</span></div>
+            <div><span class="block font-label text-label-md text-surface-muted">Expenditure</span><span class="text-mono-md text-on-surface font-semibold">₹32,50,000</span></div>
+            <div><span class="block font-label text-label-md text-surface-muted">Delivery</span><span class="text-mono-md text-on-surface">96h</span></div>
+            <div><span class="block font-label text-label-md text-surface-muted">Approval</span><span class="text-mono-md text-on-surface">2h</span></div>
+            <div><span class="block font-label text-label-md text-surface-muted">Initial arrival</span><span class="text-mono-md text-primary font-semibold">98h</span></div>
+            <div><span class="block font-label text-label-md text-surface-muted">Stockout</span><span class="text-mono-md text-on-surface">120h</span></div>
+            <div><span class="block font-label text-label-md text-surface-muted">Downtime</span><span class="text-mono-md text-success font-semibold">0h</span></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md pt-gutter-sm border-t border-outline">
+            <div class="flex flex-wrap items-center gap-gutter-md text-body-sm text-surface-secondary">
+              <span>Approver: <strong class="text-on-surface">Meera (Procurement Manager)</strong></span>
+              <span>Policy: <span class="font-mono text-mono-sm">POL-2026.2</span></span>
+              <span>Snapshot: <span class="font-mono text-mono-sm">v1 (Unexecuted)</span></span>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm">
+              <button id="approve-plan-btn" type="button" class="px-gutter-md py-gutter-sm rounded-sm bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg cursor-pointer">Recovery plan approved (v1)</button>
+              <a href="01_recovery_desk.html" class="px-gutter-md py-gutter-sm rounded-sm bg-surface border border-outline-strong text-on-surface hover:bg-surface-raised font-label text-label-lg">Return to comparison</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Screen 07: Signature 5-Lane Decision Dependency Graph (Porcelain Canvas) -->
+        <section aria-labelledby="graph-heading" class="bg-surface border border-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+            <div>
+              <span class="font-label text-label-sm text-primary uppercase tracking-wider">Evidence Dependency Graph</span>
+              <h2 id="graph-heading" class="font-headline text-headline-sm text-on-surface">Five-lane decision traceability — Evidence snapshot v1</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-xs">
+              <div class="inline-flex items-center rounded-sm border border-outline bg-canvas p-0.5 mr-gutter-xs">
+                <button id="zoom-out-btn" type="button" aria-label="Zoom out" class="px-gutter-sm py-gutter-xs rounded-xs text-surface-secondary hover:text-on-surface hover:bg-surface font-mono text-mono-sm cursor-pointer transition-colors duration-150">−</button>
+                <span id="zoom-level-label" class="px-gutter-xs font-mono text-mono-sm text-on-surface tabular-nums">100%</span>
+                <button id="zoom-in-btn" type="button" aria-label="Zoom in" class="px-gutter-sm py-gutter-xs rounded-xs text-surface-secondary hover:text-on-surface hover:bg-surface font-mono text-mono-sm cursor-pointer transition-colors duration-150">+</button>
+              </div>
+              <button id="zoom-reset-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-surface border border-outline text-surface-secondary hover:text-on-surface font-label text-label-md cursor-pointer transition-colors duration-150">Reset View</button>
+              <button id="focus-path-btn" type="button" class="px-gutter-sm py-gutter-xs rounded-sm bg-primary-container border border-primary/30 text-on-primary-container font-label text-label-md cursor-pointer transition-colors duration-150">Trace delivery path</button>
+            </div>
+          </div>
+
+          <!-- Porcelain Graph Canvas -->
+          <div class="bg-canvas border border-outline rounded-md p-gutter-lg overflow-x-auto">
+            <div id="graph-viewport" class="min-w-[960px] relative transition-transform duration-200 ease-industrial origin-center">
+              <!-- Animated SVG Connector Overlay -->
+              <svg id="graph-svg-connectors" class="absolute inset-0 w-full h-full pointer-events-none z-0" aria-hidden="true"></svg>
+
+              <div class="relative z-10 grid grid-cols-5 gap-gutter-lg items-center">
+                <!-- Lane 01 -->
+                <div class="flex flex-col gap-gutter-sm">
+                  <span class="font-label text-label-sm text-surface-secondary uppercase tracking-wider">01 Source documents</span>
+                  <button type="button" data-node="DOC-SEED-B" class="graph-node text-left bg-surface border-2 border-primary rounded-sm p-gutter-sm flex flex-col gap-gutter-xs cursor-pointer">
+                    <span class="font-mono text-mono-sm text-primary">DOC-SEED-B</span>
+                    <span class="font-body text-body-sm text-on-surface font-medium">Supplier quotation</span>
+                    <span class="font-label text-label-md text-success">Verified source</span>
+                  </button>
+                </div>
+
+                <!-- Lane 02 -->
+                <div class="flex flex-col gap-gutter-sm">
+                  <span class="font-label text-label-sm text-surface-secondary uppercase tracking-wider">02 Verified facts</span>
+                  <button type="button" data-node="EV-B-DEL" class="graph-node text-left bg-surface border border-outline-strong hover:border-primary rounded-sm p-gutter-sm flex flex-col gap-gutter-xs cursor-pointer">
+                    <div class="flex justify-between"><span class="font-mono text-mono-sm text-surface-muted">EV-B-DEL</span><span class="material-symbols-outlined text-label-md text-success" aria-hidden="true">check_circle</span></div>
+                    <span class="font-mono text-mono-md text-on-surface font-semibold">96h delivery</span>
+                  </button>
+                  <button type="button" data-node="EV-B-PRICE" class="graph-node text-left bg-surface border border-outline-strong hover:border-primary rounded-sm p-gutter-sm flex flex-col gap-gutter-xs cursor-pointer">
+                    <div class="flex justify-between"><span class="font-mono text-mono-sm text-surface-muted">EV-B-PRICE</span><span class="material-symbols-outlined text-label-md text-success" aria-hidden="true">check_circle</span></div>
+                    <span class="font-mono text-mono-md text-on-surface font-semibold">₹650 per unit</span>
+                  </button>
+                  <button type="button" data-node="EV-B-CAP" class="graph-node text-left bg-surface border border-outline-strong hover:border-primary rounded-sm p-gutter-sm flex flex-col gap-gutter-xs cursor-pointer">
+                    <div class="flex justify-between"><span class="font-mono text-mono-sm text-surface-muted">EV-B-CAP</span><span class="material-symbols-outlined text-label-md text-success" aria-hidden="true">check_circle</span></div>
+                    <span class="font-mono text-mono-md text-on-surface font-semibold">5,000 confirmed</span>
+                  </button>
+                  <button type="button" data-node="EV-B-CERT" class="graph-node text-left bg-surface border border-outline-strong hover:border-primary rounded-sm p-gutter-sm flex flex-col gap-gutter-xs cursor-pointer">
+                    <div class="flex justify-between"><span class="font-mono text-mono-sm text-surface-muted">EV-B-CERT</span><span class="material-symbols-outlined text-label-md text-success" aria-hidden="true">check_circle</span></div>
+                    <span class="font-body text-body-sm text-on-surface font-medium">IATF 16949 verified</span>
+                  </button>
+                </div>
+
+                <!-- Lane 03 -->
+                <div class="flex flex-col gap-gutter-sm">
+                  <span class="font-label text-label-sm text-surface-secondary uppercase tracking-wider">03 Eligibility &amp; impact</span>
+                  <button type="button" data-node="ELIG-B" class="graph-node text-left bg-surface border border-primary rounded-sm p-gutter-sm flex flex-col gap-gutter-xs cursor-pointer">
+                    <span class="font-mono text-mono-sm text-success">SUP-B eligible</span>
+                    <span class="font-body text-body-sm text-on-surface">Arrival 98h · Downtime 0h</span>
+                  </button>
+                  <button type="button" data-node="IMPACT-B" class="graph-node text-left bg-surface border border-primary rounded-sm p-gutter-sm flex flex-col gap-gutter-xs cursor-pointer">
+                    <span class="font-label text-label-md text-surface-muted">Financial impact</span>
+                    <span class="font-mono text-mono-md text-on-surface font-semibold tabular-nums">₹32,50,000</span>
+                  </button>
+                </div>
+
+                <!-- Lane 04 -->
+                <div class="flex flex-col gap-gutter-sm">
+                  <span class="font-label text-label-sm text-surface-secondary uppercase tracking-wider">04 Recommended</span>
+                  <button type="button" data-node="REC-B" class="graph-node text-left bg-surface border border-primary rounded-sm p-gutter-md flex flex-col gap-gutter-xs cursor-pointer">
+                    <span class="font-label text-label-sm text-primary uppercase">Recommended supplier</span>
+                    <span class="font-headline text-title-md text-on-surface">Bharat Precision Systems</span>
+                  </button>
+                </div>
+
+                <!-- Lane 05 -->
+                <div class="flex flex-col gap-gutter-sm">
+                  <span class="font-label text-label-sm text-surface-secondary uppercase tracking-wider">05 Human approval</span>
+                  <button type="button" data-node="APPROVAL-V1" class="graph-node text-left bg-success-container border border-success rounded-sm p-gutter-md flex flex-col gap-gutter-xs cursor-pointer">
+                    <span class="font-label text-label-sm text-on-success-container uppercase">Approved recovery plan</span>
+                    <span class="font-body text-body-sm text-on-surface font-medium">Meera · Procurement Manager</span>
+                    <span class="font-mono text-mono-sm text-on-success-container">Evidence snapshot v1</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Selected Node Inspector -->
+          <div id="node-inspector" class="bg-surface-raised border border-outline rounded-sm p-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <span id="inspector-title" class="font-mono text-mono-sm text-primary">Hover or click any node to trace dependencies · Selected: EV-B-DEL (v1)</span>
+              <span id="inspector-excerpt" class="font-body text-body-md text-on-surface">Excerpt: &#34;Confirmed delivery lead time of 4 days (96 hours) from order release.&#34;</span>
+            </div>
+            <span id="inspector-impact" class="font-label text-label-md text-surface-secondary">Downstream impact: SUP-B Eligibility → Arrival 98h → Approved Plan v1</span>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Over Node Detail Drawer -->
+  <dialog id="node-detail-drawer" aria-labelledby="drawer-node-title" class="m-0 ml-auto h-full max-h-none w-full max-w-[440px] bg-surface text-on-surface border-l border-outline p-0 backdrop:bg-on-surface/30">
+    <div class="min-h-[1024px] flex flex-col justify-between" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <header class="flex items-center justify-between px-gutter-lg py-gutter-md border-b border-outline bg-nav-surface">
+        <div class="flex flex-col gap-gutter-xs">
+          <span id="drawer-node-id" class="font-mono text-mono-sm text-primary">EV-B-DEL</span>
+          <h2 id="drawer-node-title" class="font-headline text-title-md text-on-surface">96h delivery commitment</h2>
+        </div>
+        <button id="close-node-drawer" type="button" aria-label="Close drawer" class="w-9 h-9 rounded-sm flex items-center justify-center text-surface-secondary hover:text-on-surface hover:bg-surface-raised cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <div class="p-gutter-lg flex flex-col gap-gutter-md flex-1">
+        <div class="bg-canvas border border-outline rounded-sm p-gutter-md flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm text-surface-secondary uppercase tracking-wider">Verified Source Excerpt</span>
+          <p id="drawer-node-excerpt" class="font-body text-body-md text-on-surface">&#34;Confirmed delivery lead time of 4 days (96 hours) from order release.&#34;</p>
+        </div>
+        <dl class="border border-outline rounded-sm divide-y divide-outline text-body-sm">
+          <div class="flex justify-between px-gutter-md py-gutter-sm"><dt class="text-surface-muted">Snapshot version</dt><dd id="drawer-node-version" class="font-mono text-on-surface">v1 (Verified)</dd></div>
+          <div class="flex justify-between px-gutter-md py-gutter-sm"><dt class="text-surface-muted">Upstream source</dt><dd id="drawer-node-upstream" class="font-mono text-primary">DOC-SEED-B</dd></div>
+          <div class="flex justify-between px-gutter-md py-gutter-sm"><dt class="text-surface-muted">Downstream chain</dt><dd id="drawer-node-downstream" class="font-mono text-on-surface text-right">ELIG-B → REC-B → APPROVAL-V1</dd></div>
+        </dl>
+      </div>
+      <footer class="px-gutter-lg py-gutter-md border-t border-outline bg-nav-surface flex justify-end">
+        <button id="done-node-drawer" type="button" class="px-gutter-md py-gutter-sm rounded-sm bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg cursor-pointer">Close inspector</button>
+      </footer>
+    </div>
+  </dialog>
+
+  <script>
+    (function () {
+      var NODE_DATA = {
+        'DOC-SEED-B': { title: 'Supplier quotation (DOC-SEED-B)', version: 'v1 (Signed PDF)', excerpt: 'Bharat Precision Systems formal quotation #QT-884-B for 5,000 ECU-BRK-884 units.', upstream: 'External Supplier', downstream: 'EV-B-DEL, EV-B-PRICE, EV-B-CAP, EV-B-CERT', path: ['DOC-SEED-B','EV-B-DEL','EV-B-PRICE','EV-B-CAP','EV-B-CERT','ELIG-B','IMPACT-B','REC-B','APPROVAL-V1'] },
+        'EV-B-DEL': { title: '96h delivery commitment', version: 'v1 (Verified)', excerpt: '"Confirmed delivery lead time of 4 days (96 hours) from order release."', upstream: 'DOC-SEED-B', downstream: 'ELIG-B → REC-B → APPROVAL-V1', path: ['DOC-SEED-B','EV-B-DEL','ELIG-B','REC-B','APPROVAL-V1'] },
+        'EV-B-PRICE': { title: '₹650 per unit price', version: 'v1 (Verified)', excerpt: '"Fixed unit rate of ₹650 INR ex-works Chennai for 5,000 units."', upstream: 'DOC-SEED-B', downstream: 'IMPACT-B → REC-B → APPROVAL-V1', path: ['DOC-SEED-B','EV-B-PRICE','IMPACT-B','REC-B','APPROVAL-V1'] },
+        'EV-B-CAP': { title: '5,000 units confirmed', version: 'v1 (Verified)', excerpt: '"Buffer stock of 5,000 units allocated exclusively to Chennai Assembly."', upstream: 'DOC-SEED-B', downstream: 'ELIG-B → REC-B → APPROVAL-V1', path: ['DOC-SEED-B','EV-B-CAP','ELIG-B','REC-B','APPROVAL-V1'] },
+        'EV-B-CERT': { title: 'IATF 16949 verified', version: 'v1 (Verified)', excerpt: '"Valid IATF 16949:2016 certificate #IN-99204 verified by Quality."', upstream: 'DOC-SEED-B', downstream: 'ELIG-B → REC-B → APPROVAL-V1', path: ['DOC-SEED-B','EV-B-CERT','ELIG-B','REC-B','APPROVAL-V1'] },
+        'ELIG-B': { title: 'SUP-B eligibility & 0h downtime', version: 'Computed', excerpt: 'Arrival at 98h (2h approval + 96h transit) leaves 22h buffer before 120h stockout.', upstream: 'EV-B-DEL, EV-B-CAP, EV-B-CERT', downstream: 'REC-B → APPROVAL-V1', path: ['DOC-SEED-B','EV-B-DEL','EV-B-CAP','EV-B-CERT','ELIG-B','REC-B','APPROVAL-V1'] },
+        'IMPACT-B': { title: '₹32,50,000 financial impact', version: 'Computed', excerpt: '5,000 units × ₹650/unit + ₹0 downtime cost = ₹32,50,000 total operational cost.', upstream: 'EV-B-PRICE', downstream: 'REC-B → APPROVAL-V1', path: ['DOC-SEED-B','EV-B-PRICE','IMPACT-B','REC-B','APPROVAL-V1'] },
+        'REC-B': { title: 'Recommended: Bharat Precision Systems', version: 'Policy POL-2026.2', excerpt: 'Only immediately eligible supplier with zero expected production downtime.', upstream: 'ELIG-B, IMPACT-B', downstream: 'APPROVAL-V1', path: ['DOC-SEED-B','EV-B-DEL','EV-B-PRICE','EV-B-CAP','EV-B-CERT','ELIG-B','IMPACT-B','REC-B','APPROVAL-V1'] },
+        'APPROVAL-V1': { title: 'Approved recovery plan (v1)', version: 'Snapshot v1', excerpt: 'Human approval by Meera (Procurement Manager) anchored to 4 verified commitments.', upstream: 'REC-B', downstream: 'Execution Gate', path: ['DOC-SEED-B','EV-B-DEL','EV-B-PRICE','EV-B-CAP','EV-B-CERT','ELIG-B','IMPACT-B','REC-B','APPROVAL-V1'] }
+      };
+
+      var EDGES = [
+        ['DOC-SEED-B', 'EV-B-DEL'], ['DOC-SEED-B', 'EV-B-PRICE'], ['DOC-SEED-B', 'EV-B-CAP'], ['DOC-SEED-B', 'EV-B-CERT'],
+        ['EV-B-DEL', 'ELIG-B'], ['EV-B-CAP', 'ELIG-B'], ['EV-B-CERT', 'ELIG-B'], ['EV-B-PRICE', 'IMPACT-B'],
+        ['ELIG-B', 'REC-B'], ['IMPACT-B', 'REC-B'], ['REC-B', 'APPROVAL-V1']
+      ];
+
+      var viewport = document.getElementById('graph-viewport');
+      var svg = document.getElementById('graph-svg-connectors');
+      function drawConnectors() {
+        if (!viewport || !svg) return;
+        var vRect = viewport.getBoundingClientRect();
+        var scale = currentZoom;
+        var html = '';
+        EDGES.forEach(function (pair) {
+          var fromEl = viewport.querySelector('[data-node="' + pair[0] + '"]');
+          var toEl = viewport.querySelector('[data-node="' + pair[1] + '"]');
+          if (!fromEl || !toEl) return;
+          var f = fromEl.getBoundingClientRect();
+          var t = toEl.getBoundingClientRect();
+          var x1 = (f.right - vRect.left) / scale;
+          var y1 = (f.top + f.height / 2 - vRect.top) / scale;
+          var x2 = (t.left - vRect.left) / scale;
+          var y2 = (t.top + t.height / 2 - vRect.top) / scale;
+          var cx = (x1 + x2) / 2;
+          html += '<path data-from="' + pair[0] + '" data-to="' + pair[1] + '" d="M ' + x1 + ' ' + y1 + ' C ' + cx + ' ' + y1 + ', ' + cx + ' ' + y2 + ', ' + x2 + ' ' + y2 + '" fill="none" stroke="#075E54" stroke-width="1.75" stroke-opacity="0.45" class="graph-edge" />';
+        });
+        svg.innerHTML = html;
+      }
+
+      var currentZoom = 1;
+      var zoomLabel = document.getElementById('zoom-level-label');
+      function setZoom(z) {
+        currentZoom = Math.min(1.2, Math.max(0.8, Math.round(z * 100) / 100));
+        if (viewport) viewport.style.transform = 'scale(' + currentZoom + ')';
+        if (zoomLabel) zoomLabel.textContent = Math.round(currentZoom * 100) + '%';
+      }
+      var zi = document.getElementById('zoom-in-btn');
+      var zo = document.getElementById('zoom-out-btn');
+      var zr = document.getElementById('zoom-reset-btn');
+      if (zi) zi.addEventListener('click', function () { setZoom(currentZoom + 0.1); });
+      if (zo) zo.addEventListener('click', function () { setZoom(currentZoom - 0.1); });
+      if (zr) zr.addEventListener('click', function () { setZoom(1); clearTrace(); });
+
+      var nodes = document.querySelectorAll('.graph-node[data-node]');
+      var inspectorTitle = document.getElementById('inspector-title');
+      var inspectorExcerpt = document.getElementById('inspector-excerpt');
+      var inspectorImpact = document.getElementById('inspector-impact');
+
+      function highlightTrace(nodeId) {
+        var info = NODE_DATA[nodeId];
+        if (!info) return;
+        var activeSet = new Set(info.path);
+        nodes.forEach(function (n) {
+          var id = n.getAttribute('data-node');
+          if (activeSet.has(id)) {
+            n.classList.remove('graph-dimmed');
+          } else {
+            n.classList.add('graph-dimmed');
+          }
+        });
+        if (svg) {
+          svg.querySelectorAll('path').forEach(function (p) {
+            var onPath = activeSet.has(p.getAttribute('data-from')) && activeSet.has(p.getAttribute('data-to'));
+            p.style.opacity = onPath ? '1' : '0.18';
+            p.setAttribute('stroke-width', onPath ? '2.25' : '1.25');
+            p.setAttribute('stroke', onPath ? '#075E54' : '#657674');
+          });
+        }
+        if (inspectorTitle) inspectorTitle.textContent = 'Selected node: ' + nodeId + ' · ' + info.version;
+        if (inspectorExcerpt) inspectorExcerpt.textContent = 'Excerpt: ' + info.excerpt;
+        if (inspectorImpact) inspectorImpact.textContent = 'Downstream impact: ' + info.downstream;
+      }
+
+      function clearTrace() {
+        nodes.forEach(function (n) { n.classList.remove('graph-dimmed'); });
+        if (svg) {
+          svg.querySelectorAll('path').forEach(function (p) {
+            p.style.opacity = '';
+            p.setAttribute('stroke-width', '1.75');
+            p.setAttribute('stroke', '#075E54');
+          });
+        }
+      }
+
+      var drawer = document.getElementById('node-detail-drawer');
+      var closeDrawerBtn = document.getElementById('close-node-drawer');
+      var doneDrawerBtn = document.getElementById('done-node-drawer');
+      function openNodeDrawer(nodeId) {
+        var info = NODE_DATA[nodeId];
+        if (!info || !drawer) return;
+        document.getElementById('drawer-node-id').textContent = nodeId;
+        document.getElementById('drawer-node-title').textContent = info.title;
+        document.getElementById('drawer-node-excerpt').textContent = info.excerpt;
+        document.getElementById('drawer-node-version').textContent = info.version;
+        document.getElementById('drawer-node-upstream').textContent = info.upstream;
+        document.getElementById('drawer-node-downstream').textContent = info.downstream;
+        drawer.showModal();
+      }
+      if (closeDrawerBtn) closeDrawerBtn.addEventListener('click', function () { drawer.close(); });
+      if (doneDrawerBtn) doneDrawerBtn.addEventListener('click', function () { drawer.close(); });
+
+      nodes.forEach(function (n) {
+        var id = n.getAttribute('data-node');
+        n.addEventListener('mouseenter', function () { highlightTrace(id); });
+        n.addEventListener('mouseleave', clearTrace);
+        n.addEventListener('click', function () { highlightTrace(id); openNodeDrawer(id); });
+      });
+
+      var focusPathBtn = document.getElementById('focus-path-btn');
+      if (focusPathBtn) focusPathBtn.addEventListener('click', function () { highlightTrace('EV-B-DEL'); });
+
+      window.addEventListener('resize', drawConnectors);
+      setTimeout(drawConnectors, 60);
+
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('mobile-nav-backdrop');
+      var openNavBtn = document.getElementById('open-mobile-nav');
+      var closeNavBtn = document.getElementById('close-mobile-nav');
+      function toggleNav(open) { if (sidebar && backdrop) { sidebar.classList.toggle('-translate-x-full', !open); backdrop.classList.toggle('hidden', !open); } }
+      if (openNavBtn) openNavBtn.addEventListener('click', function () { toggleNav(true); });
+      if (closeNavBtn) closeNavBtn.addEventListener('click', function () { toggleNav(false); });
+      if (backdrop) backdrop.addEventListener('click', function () { toggleNav(false); });
+    })();
+  </script>
+
+
+</body></html>

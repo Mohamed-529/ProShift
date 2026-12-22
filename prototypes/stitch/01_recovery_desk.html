@@ -1,0 +1,610 @@
+﻿<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recovery Desk — CASE-ECU-BRK-884 | ProofShift</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'canvas': '#F5F6F3',
+        'nav-surface': '#F9FAF8',
+        'surface': '#FFFFFF',
+        'on-surface': '#182D30',
+        'surface-raised': '#EEF3F0',
+        'on-surface-raised': '#182D30',
+        'surface-secondary': '#526563',
+        'surface-muted': '#657674',
+        'outline': '#DCE3DF',
+        'outline-strong': '#BACBC5',
+        'primary': '#075E54',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#064C44',
+        'primary-container': '#E1F1EB',
+        'on-primary-container': '#064C44',
+        'deadline': '#C14D17',
+        'on-deadline': '#FFFFFF',
+        'deadline-container': '#FFF1E6',
+        'on-deadline-container': '#9E3C0E',
+        'success': '#18794E',
+        'on-success': '#FFFFFF',
+        'success-container': '#E5F5EC',
+        'on-success-container': '#146641',
+        'critical': '#B4233C',
+        'on-critical': '#FFFFFF',
+        'critical-container': '#FDECEF',
+        'on-critical-container': '#8E1B2F',
+        'info': '#265D91',
+        'on-info': '#FFFFFF',
+        'info-container': '#EAF2FC',
+        'on-info-container': '#1D4973',
+        'steel': '#526563',
+        'on-steel': '#FFFFFF',
+        'neutral-container': '#EEF3F0',
+        'on-neutral-container': '#182D30',
+      },
+      borderRadius: {
+        'xs': '4px',
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '10px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '24px',
+        'page-margin': '24px',
+        'sidebar-width': '224px',
+        'topbar-height': '60px',
+      },
+      fontFamily: {
+        'display': ['"IBM Plex Mono"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '64px', letterSpacing: '-1.2px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '600' }],
+        'display-md': ['40px', { lineHeight: '48px', letterSpacing: '-0.8px', fontWeight: '600' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '600' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'button-feedback': '140ms',
+        'hover-transition': '150ms',
+        'drawer-enter': '240ms',
+        'context-panel': '200ms',
+        'graph-propagation': '200ms',
+      },
+      transitionDelay: {
+        'button-feedback': '0ms',
+        'hover-transition': '0ms',
+        'drawer-enter': '0ms',
+        'context-panel': '0ms',
+        'graph-propagation': '0ms',
+      },
+      transitionTimingFunction: {
+        'button-feedback': 'ease-out',
+        'hover-transition': 'ease-out',
+        'drawer-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'context-panel': 'cubic-bezier(0.2, 0, 0, 1)',
+        'graph-propagation': 'ease-in-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.5; }
+    }
+    .pulse-dot {
+      animation: pulse-dot 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+      will-change: transform, opacity;
+    }
+    .ease-industrial {
+      transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+<link rel="stylesheet" href="shared.css">`n<script src="shared.js" defer></script>`n</head>
+<body class="bg-canvas text-on-surface font-body antialiased min-h-[1024px]" data-stitch-vh="min-h-[1024px]===min-h-screen">
+  <div class="min-h-[1024px] flex bg-canvas text-on-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="mobile-nav-backdrop" class="fixed inset-0 bg-on-surface/30 z-30 lg:hidden hidden" aria-hidden="true"></div>
+
+    <!-- Left Navigation Rail (224px) -->
+    <aside id="app-sidebar" class="fixed inset-y-0 left-0 z-40 w-sidebar-width bg-nav-surface border-r border-outline flex flex-col justify-between min-h-[1024px] transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-drawer-enter ease-drawer-enter shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <!-- Brand Header -->
+        <div class="px-gutter-md py-gutter-md border-b border-outline flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <a href="01_recovery_desk.html" class="flex items-center gap-gutter-sm text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary rounded-xs">
+              <!-- ProofShift Logo: Two offset evidence layers & changing decision path (Deep Petrol + Copper) -->
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true" class="shrink-0">
+                <rect x="2.5" y="3.5" width="12" height="9" rx="1.5" stroke="#526563" stroke-width="1.5"></rect>
+                <rect x="9.5" y="11.5" width="12" height="9" rx="1.5" fill="#FFFFFF" stroke="#075E54" stroke-width="1.75"></rect>
+                <path d="M8.5 8H15.5V11.5" stroke="#C14D17" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path>
+                <circle cx="15.5" cy="11.5" r="2.25" fill="#C14D17"></circle>
+              </svg>
+              <span data-design-text-token="title-md" class="font-headline text-title-md text-on-surface tracking-tight">ProofShift</span>
+            </a>
+            <button id="close-mobile-nav" type="button" aria-label="Close navigation" class="lg:hidden inline-flex items-center justify-center w-8 h-8 rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+            </button>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface font-medium">Chennai Automotive Plant</span>
+            <span class="inline-flex items-center gap-gutter-xs self-start px-gutter-sm py-gutter-xs rounded-xs bg-info-container text-on-info-container border border-info/30 font-label text-label-sm">
+              <span class="material-symbols-outlined text-label-md" aria-hidden="true">science</span>
+              <span data-design-text-token="label-sm">Simulation</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Navigation Groups -->
+        <nav aria-label="Primary navigation" class="px-gutter-sm py-gutter-md flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm text-surface-muted uppercase tracking-wider">Workspace</span>
+            <a href="01_recovery_desk.html" aria-current="page" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded-sm bg-primary-container text-on-primary-container font-medium transition-colors duration-hover-transition">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-primary" aria-hidden="true">space_dashboard</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Recovery Desk</span>
+              </span>
+              <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+            </a>
+            <a href="02_evidence_priority.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised transition-colors duration-hover-transition">
+              <span class="material-symbols-outlined text-title-md text-surface-muted" aria-hidden="true">folder_open</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Cases</span>
+            </a>
+            <a href="02_evidence_priority.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised transition-colors duration-hover-transition">
+              <span class="material-symbols-outlined text-title-md text-surface-muted" aria-hidden="true">factory</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Suppliers</span>
+            </a>
+            <a href="04_email_review_hold.html" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised transition-colors duration-hover-transition">
+              <span class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-md text-surface-muted" aria-hidden="true">inbox</span>
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Evidence</span>
+              </span>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-xs rounded-xs bg-surface-raised text-on-surface tabular-nums">3</span>
+            </a>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="px-gutter-sm font-label text-label-sm text-surface-muted uppercase tracking-wider">Decisions</span>
+            <a href="03_approval_graph.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised transition-colors duration-hover-transition">
+              <span class="material-symbols-outlined text-title-md text-surface-muted" aria-hidden="true">account_tree</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Decision Graph</span>
+            </a>
+            <a href="05_approval_reopening.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised transition-colors duration-hover-transition">
+              <span class="material-symbols-outlined text-title-md text-surface-muted" aria-hidden="true">verified_user</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Approvals</span>
+            </a>
+            <a href="06_financial_audit.html" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised transition-colors duration-hover-transition">
+              <span class="material-symbols-outlined text-title-md text-surface-muted" aria-hidden="true">history</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Audit Trail</span>
+            </a>
+          </div>
+        </nav>
+      </div>
+
+      <!-- Bottom Authenticated User Area -->
+      <div class="p-gutter-sm border-t border-outline flex flex-col gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs">
+          <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">MR</span>
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface font-medium">Meera</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-surface-muted">Procurement Manager</span>
+          </div>
+        </div>
+        <button type="button" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-xs rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised font-label text-label-md transition-colors cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-md">Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Utility Bar (60px) -->
+      <header class="h-topbar-height bg-nav-surface border-b border-outline px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md shrink-0">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button id="open-mobile-nav" type="button" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-sm text-surface-secondary hover:text-on-surface hover:bg-surface-raised">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-sm text-body-sm min-w-0">
+            <span data-design-text-token="body-sm" class="hidden sm:inline text-surface-muted">Chennai Automotive Plant</span>
+            <span class="hidden sm:inline text-outline-strong" aria-hidden="true">/</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface px-gutter-sm py-gutter-xs rounded-xs bg-surface border border-outline tabular-nums">CASE-ECU-BRK-884</span>
+            <span class="text-outline-strong" aria-hidden="true">/</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface font-medium">Recovery Desk</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm md:gap-gutter-md shrink-0">
+          <div class="hidden md:flex items-center gap-gutter-xs text-surface-secondary">
+            <span class="w-2 h-2 rounded-full bg-success pulse-dot" aria-hidden="true"></span>
+            <span data-design-text-token="label-md" class="font-label text-label-md">API connected</span>
+          </div>
+
+          <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-xs bg-info-container text-on-info-container border border-info/30 font-label text-label-sm">
+            <span class="material-symbols-outlined text-label-md" aria-hidden="true">science</span>
+            <span>Simulation</span>
+          </span>
+
+          <div class="w-8 h-8 rounded-sm bg-primary text-on-primary flex items-center justify-center" title="Meera — Procurement Manager">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm">MR</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Workspace -->
+      <main class="flex-1 p-gutter-md md:p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg max-w-7xl w-full mx-auto">
+
+        <!-- Unified Operational Header & Signature Timeline Surface -->
+        <section aria-labelledby="incident-heading" class="bg-surface border border-outline rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+
+          <!-- Top Split: Incident Identity (Left) + Safe Decision Countdown (Right) -->
+          <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-gutter-lg pb-gutter-lg border-b border-outline">
+            <div class="flex items-start gap-gutter-md max-w-2xl">
+              <!-- Restrained Technical Line Illustration of ECU-BRK-884 -->
+              <div class="hidden sm:flex w-14 h-14 rounded-sm bg-canvas border border-outline items-center justify-center shrink-0 mt-1" aria-hidden="true">
+                <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                  <rect x="6" y="8" width="24" height="20" rx="2" stroke="#075E54" stroke-width="1.5"></rect>
+                  <rect x="11" y="13" width="14" height="10" rx="1" stroke="#526563" stroke-width="1.2"></rect>
+                  <path d="M10 8V4M15 8V4M21 8V4M26 8V4M10 32V28M15 32V28M21 32V28M26 32V28" stroke="#657674" stroke-width="1.2" stroke-linecap="round"></path>
+                  <circle cx="18" cy="18" r="2" fill="#C14D17"></circle>
+                </svg>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex flex-wrap items-center gap-gutter-sm">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-surface-muted uppercase tracking-wider">Chennai Automotive Plant / Active Incident</span>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-gutter-sm py-gutter-xs rounded-xs bg-surface-raised text-on-surface border border-outline tabular-nums">ECU-BRK-884</span>
+                </div>
+                <h1 id="incident-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">
+                  Brake controller supply disruption
+                </h1>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-surface-secondary text-pretty">
+                  5,000 components remaining (five days of inventory). Production consumes 1,000 per day. Electronic Brake Control Unit · Required procurement: 5,000 units.
+                </p>
+              </div>
+            </div>
+
+            <!-- Top Right: Large Burnt-Orange Countdown -->
+            <div class="flex flex-col lg:items-end gap-gutter-xs shrink-0">
+              <div class="inline-flex items-center gap-gutter-xs">
+                <span class="w-2 h-2 rounded-full bg-deadline pulse-dot" aria-hidden="true"></span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-deadline font-medium">Safe decision window</span>
+              </div>
+              <div id="live-countdown" data-design-text-token="display-lg" class="font-display text-display-lg-mobile md:text-display-lg text-deadline tabular-nums leading-none">
+                18:00:00
+              </div>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-surface-secondary tabular-nums">
+                120 hours until stockout · ₹50,000/hour downtime
+              </span>
+            </div>
+          </div>
+
+          <!-- Signature Calibrated Operational Timeline -->
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface font-medium">Calibrated recovery timeline (incident clock: 0h → 120h)</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-surface-muted">Ordering immediately arrives at 98h (22h buffer). Waiting until cutoff arrives at 116h (4h buffer).</span>
+            </div>
+
+            <!-- Desktop/Tablet Proportional Timeline -->
+            <div class="hidden md:flex flex-col gap-gutter-xs pt-gutter-xs">
+              <div class="relative h-5 text-label-md font-mono tabular-nums">
+                <span class="absolute left-0 text-on-surface font-medium">Now — 0h</span>
+                <span class="absolute left-[15%] -translate-x-1/2 text-deadline font-semibold">Decision cutoff — 18h</span>
+                <span class="absolute right-[3.33%] -translate-x-2 text-primary font-medium">Fallback arrival — 116h</span>
+              </div>
+
+              <div class="relative h-10 bg-canvas border border-outline rounded-sm flex overflow-hidden">
+                <!-- 0h to 18h: Orange Available Decision Time (15%) -->
+                <div class="w-[15%] bg-deadline-container border-r-2 border-deadline flex items-center justify-center px-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-deadline-container tabular-nums">18h window</span>
+                </div>
+                <!-- 18h to 20h: Approval Completed at Cutoff (1.67%) -->
+                <div class="w-[1.67%] bg-surface-raised border-r border-outline-strong" title="Approval processing: 2h (18h to 20h)"></div>
+                <!-- 20h to 116h: Petrol Protected Supply Coverage (80%) -->
+                <div class="w-[80%] bg-primary-container border-r-2 border-primary flex items-center justify-center px-gutter-sm">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-primary-container tabular-nums">Protected supply coverage · 96h transit (SUP-B)</span>
+                </div>
+                <!-- 116h to 120h: Subtle Green Safety Buffer (3.33%) -->
+                <div class="w-[3.33%] bg-success-container border-r-2 border-critical flex items-center justify-center" title="Safety buffer: 4h">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-success-container tabular-nums">4h</span>
+                </div>
+              </div>
+
+              <div class="relative h-5 text-label-md font-mono tabular-nums">
+                <span class="absolute left-[16.67%] text-surface-secondary">Approval completed — 20h (+2h)</span>
+                <span class="absolute right-0 text-critical font-semibold">Inventory depleted — 120h</span>
+              </div>
+
+              <div class="flex justify-between text-mono-sm font-mono text-surface-muted tabular-nums pt-gutter-xs border-t border-outline">
+                <span>0h</span>
+                <span>24h</span>
+                <span>48h</span>
+                <span>72h</span>
+                <span>96h</span>
+                <span>120h</span>
+              </div>
+            </div>
+
+            <!-- Mobile Compact Timeline -->
+            <div class="flex md:hidden flex-col gap-gutter-xs border-l-2 border-outline pl-gutter-md">
+              <div class="flex justify-between"><span class="text-label-md text-deadline font-medium">Decision cutoff</span><span class="font-mono text-mono-sm text-deadline tabular-nums">18h</span></div>
+              <div class="flex justify-between"><span class="text-label-md text-surface-secondary">Approval completed (+2h)</span><span class="font-mono text-mono-sm text-on-surface tabular-nums">20h</span></div>
+              <div class="flex justify-between"><span class="text-label-md text-primary font-medium">Fallback arrival (+96h)</span><span class="font-mono text-mono-sm text-primary tabular-nums">116h</span></div>
+              <div class="flex justify-between"><span class="text-label-md text-critical font-medium">Inventory depleted (4h buffer)</span><span class="font-mono text-mono-sm text-critical tabular-nums">120h</span></div>
+            </div>
+          </div>
+
+          <!-- Next Action Recommendation Strip -->
+          <div class="bg-surface-raised border border-outline-strong rounded-md p-gutter-md md:p-gutter-lg flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs max-w-xl">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wider">Recommended next action</span>
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">
+                Verify capacity before committing ₹32.5 lakh.
+              </h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-surface-secondary">
+                Chennai Rapid Components could reduce procurement expenditure if its allocation is confirmed.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-gutter-lg">
+              <div class="flex flex-col">
+                <span data-design-text-token="mono-lg" class="font-mono text-mono-lg text-primary tabular-nums">₹6,90,000</span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-surface-secondary">Expected net decision value · 4h response</span>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <a href="02_evidence_priority.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm bg-primary text-on-primary hover:bg-primary-hover font-label text-label-lg transition-colors duration-button-feedback">
+                  <span data-design-text-token="label-lg">Review evidence priority</span>
+                </a>
+                <a href="03_approval_graph.html" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-sm bg-surface text-on-surface border border-outline-strong hover:bg-canvas font-label text-label-lg transition-colors duration-button-feedback">
+                  <span data-design-text-token="label-lg">Review verified fallback</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Full-Width Supplier Comparison Preview -->
+        <section aria-labelledby="supplier-preview-heading" class="bg-surface border border-outline rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 id="supplier-preview-heading" data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Supplier recovery options</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-surface-secondary">The lowest quote is ₹10 lakh cheaper, but its allocation remains unconfirmed.</p>
+            </div>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-surface-muted tabular-nums">Required: 5,000 units · ECU-BRK-884</span>
+          </div>
+
+          <!-- Desktop Full-Width Table -->
+          <div class="hidden md:block w-full overflow-x-auto border border-outline rounded-sm">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-nav-surface border-b border-outline">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-surface-muted">Supplier</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-surface-muted text-right">Unit price</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-surface-muted text-right">Total expenditure</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-surface-muted text-right">Delivery</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-surface-muted">Confirmed capacity</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-surface-muted">Quality</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-surface-muted">Eligibility</th>
+                  <th scope="col" class="px-gutter-md py-gutter-sm font-label text-label-md text-surface-muted text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-outline">
+                <tr class="group hover:bg-canvas transition-colors duration-150 ease-industrial">
+                  <td class="px-gutter-md py-gutter-sm">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="body-md" class="text-body-md text-on-surface font-medium">Chennai Rapid Components</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-surface-muted">SUP-C</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-right font-mono text-mono-md text-on-surface tabular-nums">₹450</td>
+                  <td class="px-gutter-md py-gutter-sm text-right font-mono text-mono-md text-on-surface tabular-nums">₹22,50,000</td>
+                  <td class="px-gutter-md py-gutter-sm text-right font-mono text-mono-md text-on-surface tabular-nums">48h</td>
+                  <td class="px-gutter-md py-gutter-sm bg-deadline-container">
+                    <span class="inline-flex items-center gap-gutter-xs text-on-deadline-container font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-deadline pulse-dot" aria-hidden="true"></span>
+                      <span>Unconfirmed</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span class="inline-flex items-center gap-gutter-xs text-success font-label text-label-md">
+                      <span class="material-symbols-outlined text-label-md" aria-hidden="true">check_circle</span>
+                      <span>Verified</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-xs bg-deadline-container text-on-deadline-container font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-deadline pulse-dot" aria-hidden="true"></span>
+                      <span>Conditional</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-right">
+                    <a href="02_evidence_priority.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface border border-outline-strong text-on-surface group-hover:border-primary/60 hover:bg-surface-raised font-label text-label-md transition-all duration-150 ease-industrial">
+                      <span>Resolve missing information</span>
+                      <span class="material-symbols-outlined text-label-md opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 ease-industrial" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <tr class="group hover:bg-canvas transition-colors duration-150 ease-industrial">
+                  <td class="px-gutter-md py-gutter-sm">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="body-md" class="text-body-md text-on-surface font-medium">South India Auto Systems</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-surface-muted">SUP-A</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-right font-mono text-mono-md text-on-surface tabular-nums">₹500</td>
+                  <td class="px-gutter-md py-gutter-sm text-right font-mono text-mono-md text-on-surface tabular-nums">₹25,00,000</td>
+                  <td class="px-gutter-md py-gutter-sm text-right font-mono text-mono-md text-on-surface tabular-nums">72h</td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span class="inline-flex items-center gap-gutter-xs text-success font-label text-label-md">
+                      <span class="material-symbols-outlined text-label-md" aria-hidden="true">check_circle</span>
+                      <span>5,000 confirmed</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm bg-deadline-container">
+                    <span class="inline-flex items-center gap-gutter-xs text-on-deadline-container font-label text-label-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-deadline pulse-dot" aria-hidden="true"></span>
+                      <span>Missing certificate</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-xs bg-deadline-container text-on-deadline-container font-label text-label-sm">
+                      <span class="w-1.5 h-1.5 rounded-full bg-deadline pulse-dot" aria-hidden="true"></span>
+                      <span>Conditional</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-right">
+                    <a href="02_evidence_priority.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-surface border border-outline-strong text-on-surface group-hover:border-primary/60 hover:bg-surface-raised font-label text-label-md transition-all duration-150 ease-industrial">
+                      <span>Inspect evidence</span>
+                      <span class="material-symbols-outlined text-label-md opacity-0 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 ease-industrial" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </td>
+                </tr>
+
+                <tr class="group hover:bg-canvas transition-colors duration-150 ease-industrial">
+                  <td class="px-gutter-md py-gutter-sm">
+                    <div class="flex flex-col">
+                      <span data-design-text-token="body-md" class="text-body-md text-on-surface font-medium">Bharat Precision Systems</span>
+                      <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-surface-muted">SUP-B · Verified fallback</span>
+                    </div>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-right font-mono text-mono-md text-on-surface tabular-nums">₹650</td>
+                  <td class="px-gutter-md py-gutter-sm text-right font-mono text-mono-md text-on-surface tabular-nums">₹32,50,000</td>
+                  <td class="px-gutter-md py-gutter-sm text-right font-mono text-mono-md text-on-surface tabular-nums">96h</td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span class="inline-flex items-center gap-gutter-xs text-success font-label text-label-md">
+                      <span class="material-symbols-outlined text-label-md" aria-hidden="true">check_circle</span>
+                      <span>5,000 confirmed</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span class="inline-flex items-center gap-gutter-xs text-success font-label text-label-md">
+                      <span class="material-symbols-outlined text-label-md" aria-hidden="true">check_circle</span>
+                      <span>Verified</span>
+                    </span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm">
+                    <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-xs bg-success-container text-on-success-container font-label text-label-sm">Eligible</span>
+                  </td>
+                  <td class="px-gutter-md py-gutter-sm text-right">
+                    <a href="03_approval_graph.html" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-primary text-on-primary hover:bg-primary-hover font-label text-label-md transition-all duration-150 ease-industrial">
+                      <span>Review approval</span>
+                      <span class="material-symbols-outlined text-label-md opacity-75 translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-150 ease-industrial" aria-hidden="true">arrow_forward</span>
+                    </a>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Supplier Cards -->
+          <div class="flex md:hidden flex-col gap-gutter-sm">
+            <article class="border border-outline rounded-sm p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex justify-between items-start">
+                <div><h3 class="font-headline text-title-md text-on-surface">Chennai Rapid Components</h3><span class="font-mono text-mono-sm text-surface-muted">SUP-C · 48h</span></div>
+                <span class="px-gutter-sm py-gutter-xs rounded-xs bg-deadline-container text-on-deadline-container font-label text-label-sm">Conditional</span>
+              </div>
+              <div class="flex justify-between font-mono text-mono-md tabular-nums"><span>₹22,50,000</span><span class="text-on-deadline-container">Capacity unconfirmed</span></div>
+              <a href="02_evidence_priority.html" class="text-center py-gutter-sm rounded-sm bg-surface border border-outline-strong text-on-surface font-label text-label-md">Resolve missing information</a>
+            </article>
+            <article class="border border-outline rounded-sm p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex justify-between items-start">
+                <div><h3 class="font-headline text-title-md text-on-surface">Bharat Precision Systems</h3><span class="font-mono text-mono-sm text-surface-muted">SUP-B · 96h</span></div>
+                <span class="px-gutter-sm py-gutter-xs rounded-xs bg-success-container text-on-success-container font-label text-label-sm">Eligible</span>
+              </div>
+              <div class="flex justify-between font-mono text-mono-md tabular-nums"><span>₹32,50,000</span><span class="text-success">All evidence verified</span></div>
+              <a href="03_approval_graph.html" class="text-center py-gutter-sm rounded-sm bg-primary text-on-primary font-label text-label-md">Review approval</a>
+            </article>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var secondsRemaining = 18 * 3600;
+      var countdownEl = document.getElementById('live-countdown');
+      setInterval(function () {
+        if (secondsRemaining > 0) secondsRemaining--;
+        var h = String(Math.floor(secondsRemaining / 3600)).padStart(2, '0');
+        var m = String(Math.floor((secondsRemaining % 3600) / 60)).padStart(2, '0');
+        var s = String(secondsRemaining % 60).padStart(2, '0');
+        if (countdownEl) countdownEl.textContent = h + ':' + m + ':' + s;
+      }, 1000);
+
+      var sidebar = document.getElementById('app-sidebar');
+      var backdrop = document.getElementById('mobile-nav-backdrop');
+      var openNavBtn = document.getElementById('open-mobile-nav');
+      var closeNavBtn = document.getElementById('close-mobile-nav');
+      function toggleNav(open) {
+        if (!sidebar || !backdrop) return;
+        sidebar.classList.toggle('-translate-x-full', !open);
+        backdrop.classList.toggle('hidden', !open);
+      }
+      if (openNavBtn) openNavBtn.addEventListener('click', function () { toggleNav(true); });
+      if (closeNavBtn) closeNavBtn.addEventListener('click', function () { toggleNav(false); });
+      if (backdrop) backdrop.addEventListener('click', function () { toggleNav(false); });
+    })();
+  </script>
+
+
+</body></html>
