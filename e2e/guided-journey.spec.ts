@@ -173,9 +173,10 @@ test("Guided 7/7 complete journey + 150-transition warm navigation benchmark (no
     timeout: 15_000,
   });
   await Promise.all([
-    page.waitForResponse((r) => r.url().includes("/recovery-pack") && r.ok(), {
-      timeout: 25_000,
-    }),
+    page.waitForResponse(
+      (r) => r.url().includes("/api/v1/cases/") && r.url().includes("/recovery-pack") && r.request().method() === "POST" && r.ok(),
+      { timeout: 25_000 }
+    ),
     page.getByRole("button", { name: /Generate Verified Recovery Pack/i }).click(),
   ]);
   await expect(page).toHaveURL(/\/recovery-pack/, { timeout: 15_000 });

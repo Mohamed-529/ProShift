@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
@@ -17,13 +18,23 @@ import { formatInr, formatNumberIn } from "@/lib/format";
 import propertyProof from "@/lib/property-proof.json";
 import benchmarkProof from "@/lib/benchmark-proof.json";
 import { PortToPlantCorridorMap } from "@/components/home/PortToPlantCorridorMap";
-import { DecisionFragilityDrawer } from "@/components/impact/DecisionFragilityDrawer";
-import { MonteCarloPanel } from "@/components/impact/MonteCarloPanel";
-import { DeliveryRiskAdvisoryPanel } from "@/components/impact/DeliveryRiskAdvisoryPanel";
 import { useOperationProgress } from "@/components/ui/OperationProgressProvider";
 import { Drawer } from "@/components/ui/Drawer";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ToastBanner, type ToastMessage } from "@/components/ui/ToastBanner";
+
+const DecisionFragilityDrawer = dynamic(
+  () => import("@/components/impact/DecisionFragilityDrawer").then((m) => m.DecisionFragilityDrawer),
+  { ssr: false }
+);
+const MonteCarloPanel = dynamic(
+  () => import("@/components/impact/MonteCarloPanel").then((m) => m.MonteCarloPanel),
+  { ssr: false }
+);
+const DeliveryRiskAdvisoryPanel = dynamic(
+  () => import("@/components/impact/DeliveryRiskAdvisoryPanel").then((m) => m.DeliveryRiskAdvisoryPanel),
+  { ssr: false }
+);
 
 const SLIDER_MILESTONES = [0, 2000, 2167, 2334, 2400, 5000] as const;
 const DOWNTIME_PRESETS = [

@@ -98,7 +98,7 @@ export function DecisionFragilityDrawer({
           if (next && !result) runSimulation();
         }}
         aria-expanded={open}
-        className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-[13px] font-semibold text-on-surface hover:bg-surface-raised"
+        className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-[13px] font-semibold text-on-surface hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C5C]"
       >
         <span className="flex items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-[#D95D39]" aria-hidden="true" />
