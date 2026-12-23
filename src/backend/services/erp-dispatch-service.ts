@@ -131,6 +131,11 @@ export interface ErpDispatchOptions {
   fetchImpl?: typeof fetch | undefined;
 }
 
+const inFlightDispatches = new Map<
+  string,
+  Promise<StoredErpDispatch & { deduplicated: boolean }>
+>();
+
 export async function dispatchRecoveryPackToErpSandbox(
   db: Db,
   session: AuthenticatedSession,
@@ -236,6 +241,21 @@ export async function dispatchRecoveryPackToErpSandbox(
     )
     .digest("hex");
 
+  const flightKey = `${session.orgId}:${params.caseId}:${idempotencyKey}`;
+  const inFlight = inFlightDispatches.get(flightKey);
+  if (inFlight) {
+    const res = await inFlight;
+    if (res.payloadHash !== payloadHash) {
+      throw new ApiError(
+        409,
+        "IDEMPOTENCY_CONFLICT",
+        "Idempotency key already used for a different recovery pack or approval snapshot."
+      );
+    }
+    return { ...res, deduplicated: true };
+  }
+
+  const executeDispatch = async (): Promise<StoredErpDispatch & { deduplicated: boolean }> => {
   const dispatchesCol = db.collection<StoredErpDispatch>("erp_dispatches");
   const existing = await dispatchesCol.findOne({
     orgId: session.orgId,
@@ -434,6 +454,13 @@ export async function dispatchRecoveryPackToErpSandbox(
   ]);
 
   return { ...record, deduplicated: false };
+  };
+
+  const flightPromise = executeDispatch().finally(() => {
+    inFlightDispatches.delete(flightKey);
+  });
+  inFlightDispatches.set(flightKey, flightPromise);
+  return flightPromise;
 }
 
 export async function listErpDispatches(
