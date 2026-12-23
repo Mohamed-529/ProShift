@@ -19,6 +19,18 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ToastBanner, type ToastMessage } from "@/components/ui/ToastBanner";
 import { SupplierModal } from "@/components/demo/CaseAndSupplierModals";
 
+interface PortConditionsState {
+  portName: string;
+  coordinates: string;
+  source: "OPEN_METEO_LIVE" | "DETERMINISTIC_FALLBACK";
+  temperatureC: number;
+  windSpeedKmh: number;
+  windGustsKmh: number;
+  advisory: string;
+}
+
+let cachedPortConditions: PortConditionsState | null = null;
+
 export function RecoveryDeskView({
   data,
   permissions,
@@ -33,6 +45,22 @@ export function RecoveryDeskView({
   const [toast, setToast] = useState<ToastMessage | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
   const [expandedSupId, setExpandedSupId] = useState<string | null>(null);
+  const [portCond, setPortCond] = useState<PortConditionsState | null>(cachedPortConditions);
+
+  useEffect(() => {
+    if (cachedPortConditions) return;
+    let cancelled = false;
+    fetch("/api/v1/external/port-conditions")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((res: { ok?: boolean; data?: PortConditionsState } | null) => {
+        if (!cancelled && res?.ok && res.data) {
+          cachedPortConditions = res.data;
+          setPortCond(res.data);
+        }
+      })
+      .catch(() => undefined);
+    return () => { cancelled = true; };
+  }, []);
   const [supplierModalOpen, setSupplierModalOpen] = useState(false);
   const [editingSupplier, setEditingSupplier] = useState<StoredSupplier | undefined>(undefined);
 
@@ -185,6 +213,18 @@ export function RecoveryDeskView({
                 </button>
               )}
             </div>
+            {portCond && (
+              <div className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-[6px] border border-outline bg-canvas/70 px-3 py-1.5 font-mono text-[11px] text-surface-secondary">
+                <span className="font-semibold text-[#0F4C5C]">{portCond.portName}</span>
+                <span aria-hidden="true">•</span>
+                <span>{portCond.windSpeedKmh} km/h wind (gusts {portCond.windGustsKmh} km/h)</span>
+                <span aria-hidden="true">•</span>
+                <span>{portCond.temperatureC}°C</span>
+                <span className="rounded bg-primary-container px-1.5 py-0.5 text-[10px] font-semibold text-[#0F4C5C]">
+                  {portCond.source === "OPEN_METEO_LIVE" ? "LIVE OPEN-METEO" : "FALLBACK"}
+                </span>
+              </div>
+            )}
           </div>
 
           {/* Decision Countdown Instrument */}
@@ -264,6 +304,18 @@ export function RecoveryDeskView({
                 {formatInr(topVoI.acquisitionCost)})
               </p>
             </div>
+            {portCond && (
+              <div className="mt-4 inline-flex flex-wrap items-center gap-2 rounded-[6px] border border-outline bg-canvas/70 px-3 py-1.5 font-mono text-[11px] text-surface-secondary">
+                <span className="font-semibold text-[#0F4C5C]">{portCond.portName}</span>
+                <span aria-hidden="true">•</span>
+                <span>{portCond.windSpeedKmh} km/h wind (gusts {portCond.windGustsKmh} km/h)</span>
+                <span aria-hidden="true">•</span>
+                <span>{portCond.temperatureC}°C</span>
+                <span className="rounded bg-primary-container px-1.5 py-0.5 text-[10px] font-semibold text-[#0F4C5C]">
+                  {portCond.source === "OPEN_METEO_LIVE" ? "LIVE OPEN-METEO" : "FALLBACK"}
+                </span>
+              </div>
+            )}
           </div>
           <Link
             href={`/cases/${caseDoc.caseId}/evidence-priority`}
