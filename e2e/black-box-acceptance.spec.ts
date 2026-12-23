@@ -420,14 +420,21 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       await expect(page).toHaveURL(/\/cases\/CASE-ECU-BRK-884/);
       markControl("02-recovery-desk", /ProofShift Home/i, "PASSED", "Navigated to / and back");
 
-      for (const [hrefSuffix, pat] of [
-        ["/evidence-priority", /Rank missing facts/i],
-        ["/cases/CASE-ECU-BRK-884", /Track runway/i],
-        ["/approval", /Reopen automatically/i],
-        ["/impact-audit", /Size split-delivery/i],
-        ["/recovery-pack", /Export PO draft/i],
+      // Verify Top Five-Pillar Status Strip is non-clickable and future pillars are not green
+      const pillarStrip = page.getByRole("region", { name: /Five-pillar workflow progress/i });
+      await expect(pillarStrip).toBeVisible();
+      expect(await pillarStrip.locator("a, button").count()).toBe(0);
+      await expect(pillarStrip.locator("div").filter({ hasText: /04\s*Rescue Planner/i }).first()).not.toHaveClass(/15803D/);
+
+      // Verify Left Sidebar primary route navigation links
+      for (const [hrefSuffix, label] of [
+        ["/evidence-priority", /Evidence Priority/i],
+        ["/cases/CASE-ECU-BRK-884", /Recovery Desk/i],
+        ["/approval", /Approval & Graph/i],
+        ["/impact-audit", /Impact & Audit/i],
+        ["/recovery-pack", /Recovery Pack/i],
       ] as const) {
-        const link = page.locator(`a[href$="${hrefSuffix}"]`).last();
+        const link = page.locator(`nav[aria-label="Recovery workflow"] a[href$="${hrefSuffix}"]`).first();
         await expect(link).toBeVisible();
         await link.click();
         await expect(page).toHaveURL(new RegExp(`${hrefSuffix.replace(/\//g, "\\/")}(?:\\?.*)?$`));
@@ -435,9 +442,9 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
         if (hrefSuffix !== "/cases/CASE-ECU-BRK-884") {
           await page.goBack();
           await expect(page).toHaveURL(/\/cases\/CASE-ECU-BRK-884/);
-          await expect(page.locator(`a[href$="${hrefSuffix}"]`).last()).toBeVisible({ timeout: 15_000 });
+          await expect(page.locator(`nav[aria-label="Recovery workflow"] a[href$="${hrefSuffix}"]`).first()).toBeVisible({ timeout: 15_000 });
         }
-        markControl("02-recovery-desk", pat, "PASSED", `Clicked pillar link ${hrefSuffix} & verified navigation`);
+        markControl("02-recovery-desk", label, "PASSED", `Sidebar navigated to ${hrefSuffix}`);
       }
       await page.getByRole("button", { name: /^Edit$/i }).first().click();
       await expect(page.getByRole("dialog")).toBeVisible();
@@ -729,6 +736,14 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       await expect(page).toHaveURL(/\/reopening/);
       screensTested.add("06-approval-reopening");
       await expect(page.getByRole("heading", { name: /Approval reopened/i })).toBeVisible();
+      for (const [w, h] of [[1280, 720], [1366, 768]] as const) {
+        await page.setViewportSize({ width: w, height: h });
+        const box = await page.getByRole("heading", { name: /Approval reopened/i }).boundingBox();
+        expect(box?.x ?? 0).toBeGreaterThanOrEqual(68);
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow).toBeLessThanOrEqual(1);
+      }
+      await page.setViewportSize({ width: 1440, height: 900 });
       await recordScreenInventory("06-approval-reopening");
       await page.getByRole("button", { name: /Replay Automation Sequence/i }).click();
       markControl("06-approval-reopening", /Replay Automation Sequence/i, "PASSED", "Replayed sequence");

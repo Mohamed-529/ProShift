@@ -115,9 +115,7 @@ export function GuidedIncidentBar({
     const target = GUIDED_STEPS[clamped];
     if (target) {
       const targetPath = `/cases/${caseDoc.caseId}${target.pathSuffix}`;
-      if (pathname !== targetPath) {
-        router.push(`${targetPath}?guided=1`);
-      }
+      router.push(`${targetPath}?guided=1`);
     }
   };
 

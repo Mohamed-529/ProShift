@@ -502,7 +502,7 @@ export function AppShell({
 
         <main
           id="main-content"
-          className={`mx-auto w-full max-w-[1360px] flex-1 p-4 transition-opacity duration-150 sm:p-6 lg:p-8 ${
+          className={`mx-auto w-full min-w-0 max-w-[1360px] flex-1 overflow-x-hidden p-4 transition-opacity duration-150 sm:p-6 lg:p-8 ${
             isRefreshing ? "opacity-70" : "opacity-100"
           }`}
         >
