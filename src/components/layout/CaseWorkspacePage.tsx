@@ -10,6 +10,7 @@ import { EmailReviewHoldView } from "@/components/evidence/EmailReviewHoldView";
 import { ReopeningCascadeView } from "@/components/audit/ReopeningCascadeView";
 import { ImpactAuditView } from "@/components/impact/ImpactAuditView";
 import { VerifiedRecoveryPackView } from "@/components/pack/VerifiedRecoveryPackView";
+import { TelemetryBootOverlay } from "@/components/ui/TelemetryBootOverlay";
 
 export type ScreenKind =
   | "desk"
@@ -47,16 +48,6 @@ class ScreenErrorBoundary extends Component<
   }
 }
 
-const LOADING_LABELS: Record<ScreenKind, string> = {
-  desk: "Loading recovery desk...",
-  "evidence-priority": "Reviewing supplier evidence...",
-  approval: "Loading dependency graph...",
-  "review-hold": "Checking supplier communications...",
-  reopening: "Evaluating approval state...",
-  "impact-audit": "Retrieving approval history...",
-  "recovery-pack": "Loading recovery pack receipt...",
-};
-
 export function CaseWorkspacePage({
   screen,
 }: {
@@ -66,22 +57,7 @@ export function CaseWorkspacePage({
   const workspace = useWorkspaceContext();
 
   if (workspace.loading && !workspace.data) {
-    return (
-      <div className="space-y-4">
-        <div className="flex items-center justify-between rounded-[10px] border border-outline bg-surface p-5">
-          <div className="space-y-2">
-            <div className="ps-skeleton h-3 w-40 rounded" />
-            <div className="ps-skeleton h-7 w-72 rounded" />
-            <p className="text-[12px] text-surface-secondary">{LOADING_LABELS[screen]}</p>
-          </div>
-          <div className="ps-skeleton h-10 w-36 rounded-[6px]" />
-        </div>
-        <div className="grid gap-4 lg:grid-cols-3">
-          <div className="ps-skeleton h-44 rounded-[10px] border border-outline lg:col-span-2" />
-          <div className="ps-skeleton h-44 rounded-[10px] border border-outline" />
-        </div>
-      </div>
-    );
+    return <TelemetryBootOverlay />;
   }
 
   if (workspace.error || !workspace.data) {

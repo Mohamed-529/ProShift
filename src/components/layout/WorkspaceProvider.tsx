@@ -3,12 +3,13 @@
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthSession, type RolePermissions } from "@/hooks/useAuthSession";
-import { useCaseWorkspace, type CaseWorkspaceData } from "@/hooks/useCaseWorkspace";
+import { clearWorkspaceCache, useCaseWorkspace, type CaseWorkspaceData } from "@/hooks/useCaseWorkspace";
 import { api } from "@/lib/api/client";
 import type { SessionUser } from "@/lib/api/types";
 import { AuthAndDemoGate } from "@/components/demo/AuthAndDemoGate";
 import { AppShell } from "@/components/layout/AppShell";
 import { useOperationProgress } from "@/components/ui/OperationProgressProvider";
+import { TelemetryBootOverlay } from "@/components/ui/TelemetryBootOverlay";
 
 interface WorkspaceContextValue {
   caseId: string;
@@ -47,7 +48,6 @@ export function WorkspaceProvider({
     authError,
     permissions,
     signIn,
-    signOut,
     enterDemo,
     switchDemoRole,
   } = useAuthSession();
@@ -68,8 +68,8 @@ export function WorkspaceProvider({
   if (authLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-canvas p-6">
-        <div className="rounded-[10px] border border-outline bg-surface px-6 py-4 text-[14px] text-surface-secondary">
-          Restoring ProofShift session...
+        <div className="w-full max-w-[540px]">
+          <TelemetryBootOverlay caption="CALIBRATING RECOVERY TELEMETRY" />
         </div>
       </div>
     );
@@ -132,8 +132,9 @@ export function WorkspaceProvider({
         }}
         onResetDemo={handleResetDemo}
         onSignOut={async () => {
-          await signOut();
-          router.push("/");
+          await api.logout().catch(() => undefined);
+          clearWorkspaceCache();
+          window.location.replace("/");
         }}
       >
         {children}

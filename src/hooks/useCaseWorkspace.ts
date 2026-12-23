@@ -34,12 +34,24 @@ export function addHoursClientIso(baseIso: string, hours: number): string {
   return new Date(ms + hours * 3_600_000).toISOString();
 }
 
+const initialWorkspaceCache = new Map<string, CaseWorkspaceData>();
+
+export function seedWorkspaceCache(caseId: string, data: CaseWorkspaceData): void {
+  initialWorkspaceCache.set(caseId, data);
+}
+
+export function clearWorkspaceCache(): void {
+  initialWorkspaceCache.clear();
+}
+
 export function useCaseWorkspace(caseId: string, enabled = true) {
-  const [data, setData] = useState<CaseWorkspaceData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const cached = enabled ? initialWorkspaceCache.get(caseId) ?? null : null;
+  const [data, setData] = useState<CaseWorkspaceData | null>(cached);
+  const [loading, setLoading] = useState(!cached);
   const [error, setError] = useState<string | null>(null);
   const [simElapsedHours, setSimElapsedHours] = useState<number>(0);
 
+  const hydratedFromSeedRef = useRef<boolean>(Boolean(cached));
   const loadSeqRef = useRef<number>(0);
   const inFlightKeyRef = useRef<string | null>(null);
   const inFlightPromiseRef = useRef<Promise<void> | null>(null);
@@ -190,8 +202,12 @@ export function useCaseWorkspace(caseId: string, enabled = true) {
   );
 
   useEffect(() => {
+    if (hydratedFromSeedRef.current && enabled) {
+      hydratedFromSeedRef.current = false;
+      return;
+    }
     void load();
-  }, [load]);
+  }, [load, enabled]);
 
   const simulationTimestampIso = useMemo(() => {
     if (!data?.caseDoc.inventory.isSyntheticAssumption) return undefined;

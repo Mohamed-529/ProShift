@@ -194,27 +194,6 @@ export function OperationProgressProvider({ children }: { children: ReactNode })
 
   return (
     <OperationProgressContext.Provider value={value}>
-      {/* Global Fixed 3px Top-Edge Telemetry Line (Reference 02) */}
-      <div
-        role="progressbar"
-        aria-label="Workspace operation progress"
-        aria-busy={phase === "pending"}
-        data-phase={phase}
-        className={`pointer-events-none fixed left-0 right-0 top-0 z-50 h-[3px] transition-opacity duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          phase === "idle" ? "opacity-0" : "opacity-100 bg-[#E2E8F0]"
-        }`}
-      >
-        {phase === "pending" && (
-          <div className="ps-telemetry-indeterminate h-full w-full" />
-        )}
-        {phase === "success" && (
-          <div className="h-full w-full bg-[#15803D] transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-        )}
-        {phase === "error" && (
-          <div className="h-full w-full bg-[#B91C1C]" />
-        )}
-      </div>
-
       {/* Actionable Crimson Failure Strip */}
       {phase === "error" && errorState && (
         <div

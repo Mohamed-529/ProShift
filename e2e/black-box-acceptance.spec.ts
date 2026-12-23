@@ -312,7 +312,7 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       ]);
       expect(res.ok()).toBe(true);
       await expect(page).toHaveURL(/\/cases\/CASE-ECU-BRK-884\?guided=1/, { timeout: 20_000 });
-      await expect(page.getByText(/Five days of inventory/i)).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByRole("heading", { name: /Five days of inventory/i })).toBeVisible({ timeout: 15_000 });
       await expect(page.getByText(/GUIDED 01\/07/i)).toBeVisible();
       await page.getByRole("button", { name: /^Next$/i }).click();
       await expect(page.getByText(/GUIDED 02\/07/i)).toBeVisible();
@@ -577,6 +577,12 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       await expect(page.getByRole("img", { name: /Evidence dependency graph/i })).toBeVisible();
       await recordScreenInventory("04-approval-graph");
       await page.getByRole("button", { name: /3-Second Judge View/i }).click();
+      const graphSvg = page.locator('svg[aria-label="Evidence dependency graph"]');
+      await expect(graphSvg).toBeVisible({ timeout: 10_000 });
+      const graphBox = await graphSvg.boundingBox();
+      expect(graphBox?.height ?? 0).toBeGreaterThanOrEqual(420);
+      expect(await graphSvg.locator("path").count()).toBeGreaterThan(0);
+      expect(await graphSvg.locator("g[role='button']").count()).toBeGreaterThan(0);
       await expect(page.getByRole("button", { name: /Detailed Engineering View/i })).toBeVisible();
       await page.getByRole("button", { name: /Detailed Engineering View/i }).click();
       await page.getByRole("button", { name: /Zoom in/i }).click();

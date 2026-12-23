@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api, ApiClientError } from "@/lib/api/client";
+import { clearWorkspaceCache, seedWorkspaceCache } from "@/hooks/useCaseWorkspace";
 import type { PlatformRole, SessionUser } from "@/lib/api/types";
 
 export interface RolePermissions {
@@ -99,6 +100,7 @@ export function useAuthSession() {
 
   const signOut = useCallback(async () => {
     await api.logout().catch(() => undefined);
+    clearWorkspaceCache();
     setCachedUser(null);
     setUser(null);
   }, []);
@@ -107,6 +109,9 @@ export function useAuthSession() {
     async (opts?: { persona?: Exclude<PlatformRole, "ADMIN">; resetExisting?: boolean }) => {
       setAuthError(null);
       const demo = await api.startDemoSession(opts);
+      if (demo.initialWorkspace) {
+        seedWorkspaceCache(demo.caseId, demo.initialWorkspace);
+      }
       const me: SessionUser = {
         userId: demo.userId,
         orgId: demo.orgId,

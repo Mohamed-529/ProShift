@@ -1,3 +1,4 @@
+import type { CaseWorkspaceData } from "@/hooks/useCaseWorkspace";
 import type {
   ApprovalSnapshot,
   AuditEvent,
@@ -90,6 +91,7 @@ export const api = {
       name: string;
       simulationClockIso?: string;
       simulationMode: boolean;
+      initialWorkspace?: CaseWorkspaceData;
     }>("/api/v1/demo/session", {
       method: "POST",
       body: JSON.stringify(opts ?? {}),

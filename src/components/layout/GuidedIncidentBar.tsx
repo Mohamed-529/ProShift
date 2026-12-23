@@ -92,9 +92,10 @@ export function GuidedIncidentBar({
   useEffect(() => {
     if (typeof window === "undefined") return;
     const queryGuided = new URLSearchParams(window.location.search).get("guided") === "1";
-    const storedActive = window.sessionStorage.getItem(STORAGE_ACTIVE_KEY) === "1";
+    const storedActiveRaw = window.sessionStorage.getItem(STORAGE_ACTIVE_KEY);
+    const storedActive = storedActiveRaw === "1";
     const storedStep = Number(window.sessionStorage.getItem(STORAGE_STEP_KEY) ?? "0");
-    if (queryGuided) {
+    if (queryGuided && storedActiveRaw !== "0") {
       setActive(true);
       window.sessionStorage.setItem(STORAGE_ACTIVE_KEY, "1");
     } else if (storedActive) {

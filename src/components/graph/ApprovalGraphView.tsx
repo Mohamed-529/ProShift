@@ -20,21 +20,33 @@ import { Drawer } from "@/components/ui/Drawer";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ToastBanner, type ToastMessage } from "@/components/ui/ToastBanner";
 
-const LANE_ORDER: GraphNode["type"][] = [
+const LANE_ORDER = [
   "EVIDENCE",
   "ELIGIBILITY",
   "FINANCIAL_IMPACT",
   "RECOMMENDATION",
   "APPROVAL_SNAPSHOT",
-];
+] as const;
 
-const LANE_TITLES: Record<GraphNode["type"], string> = {
+type LaneKey = (typeof LANE_ORDER)[number];
+
+const LANE_TITLES: Record<LaneKey, string> = {
   EVIDENCE: "1. Evidence",
   ELIGIBILITY: "2. Eligibility",
   FINANCIAL_IMPACT: "3. Financial Impact",
   RECOMMENDATION: "4. Recommendation",
   APPROVAL_SNAPSHOT: "5. Human Approval",
 };
+
+function laneForNode(node: GraphNode): LaneKey {
+  const rawNode = node as unknown as { type?: string; kind?: string };
+  const raw = (rawNode.type ?? rawNode.kind ?? "EVIDENCE").toUpperCase();
+  if (raw === "ELIGIBILITY") return "ELIGIBILITY";
+  if (raw === "FINANCIAL_IMPACT" || raw === "FINANCIAL") return "FINANCIAL_IMPACT";
+  if (raw === "RECOMMENDATION") return "RECOMMENDATION";
+  if (raw === "APPROVAL_SNAPSHOT" || raw === "APPROVAL") return "APPROVAL_SNAPSHOT";
+  return "EVIDENCE";
+}
 
 function collectConnected(
   startId: string,
@@ -73,7 +85,18 @@ export function ApprovalGraphView({
   onReload: () => Promise<void>;
 }) {
   const { caseDoc, suppliers, evidence, analysis, snapshots } = data;
-  const { nodes, edges } = analysis.dependencyGraph;
+  const { nodes, edges: rawEdges } = analysis.dependencyGraph;
+  const edges = useMemo(
+    () =>
+      rawEdges.map((e) => {
+        const raw = e as unknown as { from?: string; to?: string; fromId?: string; toId?: string };
+        return {
+          from: raw.from ?? raw.fromId ?? "",
+          to: raw.to ?? raw.toId ?? "",
+        };
+      }),
+    [rawEdges]
+  );
 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -107,7 +130,7 @@ export function ApprovalGraphView({
     const pos = new Map<string, { x: number; y: number; w: number; h: number }>();
 
     LANE_ORDER.forEach((laneType, colIdx) => {
-      const laneNodes = nodes.filter((n) => n.type === laneType);
+      const laneNodes = nodes.filter((n) => laneForNode(n) === laneType);
       laneNodes.forEach((n, rowIdx) => {
         pos.set(n.id, {
           x: padX + colIdx * colW,
@@ -120,7 +143,7 @@ export function ApprovalGraphView({
 
     const maxRows = Math.max(
       1,
-      ...LANE_ORDER.map((lt) => nodes.filter((n) => n.type === lt).length)
+      ...LANE_ORDER.map((lt) => nodes.filter((n) => laneForNode(n) === lt).length)
     );
     return {
       pos,
@@ -272,12 +295,14 @@ export function ApprovalGraphView({
         </div>
 
         {viewMode === "graph" ? (
-          <div className="overflow-x-auto bg-canvas/50 p-4">
+          <div className="min-h-[420px] w-full overflow-x-auto bg-canvas/50 p-4">
             <svg
               role="img"
               aria-label="Evidence dependency graph"
-              viewBox={`0 0 ${layout.width} ${layout.height}`}
-              className="w-full min-w-[920px] select-none"
+              width={layout.width}
+              height={Math.max(420, layout.height)}
+              viewBox={`0 0 ${layout.width} ${Math.max(420, layout.height)}`}
+              className="min-h-[420px] w-full min-w-[920px] select-none"
               style={{
                 transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
                 transformOrigin: "top left",
@@ -315,7 +340,7 @@ export function ApprovalGraphView({
                 return (
                   <path
                     key={`${edge.from}->${edge.to}`}
-                    d={`M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`}
+                    d={`M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}`}
                     fill="none"
                     stroke={isActive ? "#075E54" : "#BACBC5"}
                     strokeWidth={isActive ? 2 : 1.25}

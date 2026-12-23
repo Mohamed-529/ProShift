@@ -83,7 +83,7 @@ test("Guided 7/7 complete journey + 150-transition warm navigation benchmark (no
 
   // Stage 01/07: Discover the risk
   await expect(page.getByText(/GUIDED 01\/07/i)).toBeVisible();
-  await expect(page.getByText(/Five days of inventory/i)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: /Five days of inventory/i })).toBeVisible({ timeout: 20_000 });
   await expect(page.getByText("18h", { exact: true }).first()).toBeVisible();
 
   // Stage 02/07: Prioritize the evidence
