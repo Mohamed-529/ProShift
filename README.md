@@ -50,8 +50,16 @@ All figures below are computed dynamically by `src/domain/rescue-planner.ts` (`D
    Ingests raw supplier emails, `.txt`, `.pdf`, and `.csv` documents. Material contradictions pause execution in `REVIEW_HOLD` until `QUALITY_LEAD` verification, automatically reopening unexecuted approvals (`96h` → `168h` delay = `50h` downtime, `₹25,00,000` exposure).
 4. **Pillar 4 — Rescue Planner (`Decimal.js`)** (`src/domain/rescue-planner.ts`, `src/backend/services/rescue-service.ts`)  
    Models continuous 24h inventory burn and sizes split-delivery bridge shipments (`2,334` emergency + `2,666` standard units = `₹34,83,400`, saving `₹23,66,600` vs waiting and `₹2,66,600` vs full expedite) with an interactive allocation slider.
-5. **Pillar 5 — Verified Recovery Pack** (`src/domain/recovery-pack.ts`, `src/backend/services/recovery-pack-service.ts`)  
-   Generates server-authoritative Split Delivery PO drafts, Supplier Dispatch drafts, Financial Justification, SHA-256 tamper-evident audit receipts, and native `%PDF-1.4` Unicode exports (`pdf-lib` + `@pdf-lib/fontkit` with Noto Sans & Noto Sans Tamil).
+5. **Pillar 5 — Verified Recovery Pack & Signed ERP Sandbox** (`src/domain/recovery-pack.ts`, `src/backend/services/recovery-pack-service.ts`, `src/backend/services/erp-dispatch-service.ts`)  
+   Generates server-authoritative Split Delivery PO drafts, Supplier Dispatch drafts, Financial Justification, SHA-256 tamper-evident audit receipts, native `%PDF-1.4` Unicode exports (`pdf-lib` + `@pdf-lib/fontkit` with Noto Sans & Noto Sans Tamil), and HMAC-SHA256 signed ERP Sandbox webhook dispatch (`POST /api/v1/cases/[id]/recovery-pack/dispatch`).
+
+### Additional Engineering & Risk Modules (`IMP-1` – `IMP-4`)
+
+- **Decision Fragility Simulator (`IMP-3`, `src/domain/fragility.ts`):** Read-only counterfactual stress tester (`+0h..+72h` delay, capacity, freight, burn-rate, approval-delay, and cert-expiry perturbations) exposing exact tipping points (`Max Supplier Delay`, `Max Burn Rate`, `Break-Even Ceiling`, `57.6s` vs `96m` safety margin).
+- **10,000-Run Web Worker Monte Carlo (`IMP-3`, `src/domain/monte-carlo.ts`):** Seeded CRN simulation computing `Expected Economic Loss`, `P50 Median`, `P95 Loss`, `CVaR 95%`, `On-Time Delivery`, `No-Stockout`, and `Feasibility Rate` in ~83ms without blocking UI.
+- **DataCo V5 Historical Delivery Risk ML Proxy (`IMP-4`, `src/domain/delivery-risk-ml.ts`):** Trained on `62,897` real historical supply-chain orders (`ROC-AUC 0.746976`, Python/TS parity `<= 1e-6`), surfaced as an advisory proxy.
+- **Live Ennore Port Marine Telemetry (`src/app/api/v1/external/port-conditions/route.ts`):** Real-time weather/wind telemetry for Ennore Port (`13.21°N, 80.32°E`) via Open-Meteo with `2500ms` timeout and deterministic fallback.
+- **Span-Jump Provenance & 4-Role Governance:** Extracted supplier claims highlight exact `[start:end]` character spans inside raw emails (`EmailReviewHoldView.tsx`), while strict RBAC enforces separation of duties across `ANALYST`, `QUALITY_LEAD`, `PROCUREMENT_MANAGER`, and `AUDITOR`.
 
 ---
 
@@ -79,7 +87,7 @@ All figures below are computed dynamically by `src/domain/rescue-planner.ts` (`D
 
 ## Architecture & Tech Stack
 
-- **Frontend:** Next.js 16 (App Router, Webpack), React 19, TypeScript (strict), Tailwind CSS v4, Lucide icons, persistent `WorkspaceProvider` with preloaded rescue plans (`0` extra API calls on warm tab transitions).
+- **Frontend:** Next.js 16 (App Router, Webpack, `experimental.staleTimes` 300s), React 19, TypeScript (strict), Tailwind CSS v4, Lucide icons, single-call `demo/session` workspace hydration, `TelemetryBootOverlay`, idle route prefetching (`0` extra API calls on warm tab transitions), non-clickable sequential `FivePillarRail`, and 5-column SVG Dependency Graph.
 - **Domain Engine (`src/domain/`):** Pure deterministic `Decimal.js` modules (`money`, `inventory`, `eligibility`, `financial`, `voi`, `deadline`, `evidence-request`, `dependency-graph`, `state-machine`, `invalidation`, `rescue-planner`, `recovery-pack`).
 - **AI Extraction & Grounding (`src/ai/`):** Official `@google/genai` SDK (`gemini-3.5-flash-lite` with `responseJsonSchema`) + deterministic offline multilingual adapter + strict provenance/negation/injection validator (`src/ai/validator.ts`).
 - **Backend & Persistence (`src/backend/`, `src/app/api/v1/`):** 30+ Next.js Route Handlers, MongoDB Atlas (`mongodb` driver with multi-document transactions and pooled `globalThis` client caching), scrypt session auth + 4-role RBAC (`ANALYST`, `PROCUREMENT_MANAGER`, `QUALITY_LEAD`, `AUDITOR`), and Zod v4 request validation.
@@ -89,21 +97,20 @@ All figures below are computed dynamically by `src/domain/rescue-planner.ts` (`D
 
 ## Verification & Quality Evidence
 
-All checks below were executed on `main` (see [docs/final-independent-audit.md](docs/final-independent-audit.md), [docs/phase-4-8-final-verification.md](docs/phase-4-8-final-verification.md), and [docs/deployment.md](docs/deployment.md)):
+All checks below were executed on `main` (see [docs/production-readiness-audit.md](docs/production-readiness-audit.md), [docs/live-ai-evaluation.md](docs/live-ai-evaluation.md), [docs/final-independent-audit.md](docs/final-independent-audit.md), and [docs/deployment.md](docs/deployment.md)):
 
 - **TypeScript & Lint:** `npm run typecheck` (`0` errors) and `npm run lint` (`0` errors, `0` warnings).
-- **Production Build:** `npm run build` (`next build --webpack`) succeeds cleanly.
-- **Domain & AI Coverage:** `21/21` Vitest files, `115/115` tests passed; `95.51%` branch coverage (`>=95%`), `99.57%` statements/lines, `100%` functions.
-- **Backend Service Coverage (`npm run test:backend:coverage`):** `7/7` files, `25/25` tests passed; `90.42%` branch coverage (`>=90%`).
-- **AI Accuracy & Safety Corpora:**
+- **Production Build & Security:** `npm run build` (`next build --webpack`) succeeds cleanly; `npm audit --omit=dev` (`0` vulnerabilities); `0` secrets in `git ls-files` or `.next/static/`; `8/8` SSRF targets blocked (`400`/`422`); cross-tenant & RBAC matrix verified.
+- **Domain & AI Coverage (`npm run test:coverage`):** `29/29` Vitest files passed; `95.59%` branch coverage (`>=95%`), `99.61%` statements/lines, `100%` functions.
+- **Backend Service Coverage (`npm run test:backend:coverage`):** `10/10` files, `39/39` tests passed; `90.19%` branch coverage (`>=90%`).
+- **AI Accuracy & Live Gemini Evaluation:**
   - `108/108` synthetic EN / Tamil / Tanglish / negation / prompt-injection documents: `precision = 1`, `recall = 1`, `f1 = 1`, `unsafeConfirmations = 0`.
   - `52/52` unseen documents: `fieldAccuracy = 1`, `numericalAccuracy = 1`, `falseConfirmations = 0`, `sourceGroundingAccuracy = 1`.
-  - Bounded Live Gemini (`gemini-3.5-flash-lite`) HTTP E2E verified (`LIVE_GEMINI_HTTP_E2E_MODE: LIVE_GEMINI`).
-- **Playwright End-to-End & Mandatory Acceptance Gate (`npx playwright test --workers=1 --reporter=line`):**
-  - `5/5` Playwright suites passed (`black-box-acceptance`, `homepage-kit`, `original-36-browser`, `experience-and-acceptance`, `proofshift-browser`).
-  - **Black-Box Matrix:** `8/8` screens, `5/5` pillars, `86/86` unique controls tested (`uniqueUntested = 0`), `36/36` scenarios passed, `0` console/page/5xx errors, `BLACK_BOX_GATE: {"passed":true,"failures":[]}`.
-  - **Negative Gate Proof (`tests/acceptance-gate.test.ts`):** `8/8` tests prove the gate fails on untested controls, failed controls, `<86` discovered controls, `>1` blocked controls, `<36` scenarios, `<8` screens, `<5` pillars, or runtime errors.
-  - **Navigation Latency:** `NAV_50_METRICS: median = 262ms, p95 = 362ms, apiCalls = 0` across 50 warm tab transitions.
+  - Bounded Live Gemini (`gemini-3.5-flash-lite`, [docs/live-ai-evaluation.md](docs/live-ai-evaluation.md)): `9/13` provider OK (`4` transient `503`s), `8/9` schema & verbatim grounding valid (`0` unsafe confirmations), plus Phase 3.6 Live Gemini HTTP E2E (`PASS`).
+- **Playwright End-to-End & Mandatory Acceptance Gate (`next start`, `ERP_SANDBOX_ENABLED=false`):**
+  - `6/6` Playwright suites passed (`black-box-acceptance`, `guided-journey`, `homepage-kit`, `original-36-browser`, `experience-and-acceptance`, `proofshift-browser`).
+  - **Black-Box Matrix:** `8/8` screens, `5/5` pillars, `104/104` unique controls tested (`103` passed, `1` expected idle Cancel block, `uniqueUntested = 0`), `36/36` scenarios passed, `0` console/page/5xx errors, `BLACK_BOX_GATE: {"passed":true,"failures":[]}`.
+  - **Warm Navigation Latency (`e2e/guided-journey.spec.ts`):** `150` warm transitions with `apiCalls = 0` (`median = 107ms` standalone / `165ms` batch, `p95 = 135ms` standalone / `245ms` batch).
 
 ---
 

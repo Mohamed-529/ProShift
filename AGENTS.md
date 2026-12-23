@@ -114,3 +114,4 @@ Mode: Autonomous, evidence-first, minimum tokens.
 18. If blocked, continue independent work and explicitly report remaining blockers. Never fabricate closure.
 19. Token discipline: Reuse existing artifacts. Targeted file reads, filtered logs, concise progress, no repeated explanations, no unnecessary research or large outputs.
 20. Final reports <=180 words with actual measured counts, failures, skips, blockers and remote SHA.
+21. Whenever features, architecture, routes, screens, or verification metrics are added or modified, update `README.md` in the same change so it accurately reflects the current repository state.
