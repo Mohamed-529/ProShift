@@ -218,7 +218,7 @@ export function ApprovalGraphView({
             Approve the decision. See what it depends on.
           </h1>
           <p className="mt-1 text-[14px] text-surface-secondary">
-            Hover to preview paths or click any node to lock selection and inspect evidence provenance.
+            See which emails and quality checks back up this order. Hover or click any box to trace it.
           </p>
         </div>
 

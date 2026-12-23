@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 
 const TELEMETRY_CHECKS = [
-  { num: "01", label: "RUNWAY TELEMETRY LOCKED", value: "120.0h (5,000 units)" },
-  { num: "02", label: "VOI EVIDENCE MATRIX RANKED", value: "SUP-C #1 (₹6,90,000)" },
-  { num: "03", label: "DECIMAL.JS SOLVER ARMED", value: "2,334 Bridge / 2,666 Std" },
+  { num: "01", label: "FACTORY RUNWAY CHECKED", value: "120.0h (5,000 units)" },
+  { num: "02", label: "TOP SUPPLIER QUESTION", value: "SUP-C #1 (₹6,90,000)" },
+  { num: "03", label: "SPLIT DELIVERY READY", value: "2,334 Air / 2,666 Ship" },
 ] as const;
 
 export function TelemetryBootOverlay({
-  caption = "CALIBRATING RECOVERY TELEMETRY",
+  caption = "CHECKING FACTORY PLAN",
 }: {
   caption?: string;
 }) {

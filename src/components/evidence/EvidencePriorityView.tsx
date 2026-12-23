@@ -123,6 +123,9 @@ export function EvidencePriorityView({
           <h1 className="mt-1 text-[26px] font-semibold leading-[32px] text-on-surface">
             Which question is worth asking first?
           </h1>
+          <p className="mt-1 text-[13px] text-on-surface/80">
+            Ask the supplier question that saves the most money first — before the decision cutoff closes.
+          </p>
           <p className="mt-1 text-[13px] text-surface-secondary">
             Baseline fallback: {analysis.voi.baselineSupplierId ?? "None"} (
             <span className="font-mono tabular-nums">

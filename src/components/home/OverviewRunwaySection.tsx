@@ -75,6 +75,10 @@ export function OverviewRunwaySection({
             <span className="text-[#005A4E]">Keep production moving.</span>
           </h1>
 
+          <p className="mx-auto mt-3 max-w-[540px] text-[15px] leading-relaxed text-[#475569]">
+            See when your factory stops, what to ask suppliers first, and how few parts to air-ship to save ₹23,66,600.
+          </p>
+
           {displayErr && (
             <div
               role="alert"
