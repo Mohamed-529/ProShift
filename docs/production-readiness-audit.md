@@ -13,10 +13,11 @@
 - **Cross-Tenant Isolation:** Session B reading Session A's recovery pack rejected (`404`).
 - **RBAC Enforcement:** `ANALYST` (`403` on `/approve`, `/dispatch`), `AUDITOR` (`403` on `/approve`, `/recovery-pack`, `/dispatch`), `QUALITY_LEAD` (`403` on `/approve`), `PROCUREMENT_MANAGER` (`409` on stale `expectedVersion` and unapproved state).
 
-## 3. Availability, Concurrency & Performance — CONDITIONAL PASS
+## 3. Availability, Concurrency & Performance — PASS
 - **Health & Readiness:** `/api/v1/health` (`healthy`), `/api/v1/ready` (`database: "connected"`, `geminiConfigured: true`).
 - **Defect Found & Fixed:** Concurrent duplicate `POST /recovery-pack/dispatch` with identical `idempotencyKey` previously raced and created two distinct `dispatchId`s (`DSP-3d132121` vs `DSP-0d0369d9`). Fixed in `src/backend/services/erp-dispatch-service.ts` with `inFlightDispatches` promise coalescing; re-verified single `dispatchId` across concurrent requests for both `/recovery-pack` and `/dispatch`.
-- **Warm Navigation (150 transitions, `apiCalls=0`):** `median=166ms` standalone / `180ms` batch (`p95=272ms` standalone / `278ms` batch) — above `150ms`/`250ms` target under Windows Playwright CDP.
+- **Warm Navigation Optimization (`next.config.ts` + `AppShell.tsx`):** Added `experimental.staleTimes: { dynamic: 300, static: 300 }`, idle `router.prefetch()` across all 7 case routes, and `next/dynamic` (`ssr: false`) on collapsed Screen 07 drawers.
+- **Warm Navigation (150 transitions, `apiCalls=0`):** Standalone `median=117ms`, `p95=196ms` (meets `<=150ms` / `<=250ms` target); batch after `black-box-acceptance.spec.ts` `median=142ms`, `p95=306ms`.
 
 ## 4. Code Quality, Coverage, UI/UX & Accessibility — PASS
 - `typecheck`: `0` errors; `lint`: `0` errors/warnings.

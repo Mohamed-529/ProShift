@@ -137,6 +137,33 @@ export function AppShell({
       .catch(() => undefined);
   }, [activeCaseId, user.orgId]);
 
+  const prefetchedCaseRef = useRef<string>("");
+
+  useEffect(() => {
+    if (!activeCaseId || prefetchedCaseRef.current === activeCaseId) return;
+    prefetchedCaseRef.current = activeCaseId;
+    const routes = [
+      `/cases/${activeCaseId}`,
+      `/cases/${activeCaseId}/evidence-priority`,
+      `/cases/${activeCaseId}/approval`,
+      `/cases/${activeCaseId}/review-hold`,
+      `/cases/${activeCaseId}/reopening`,
+      `/cases/${activeCaseId}/impact-audit`,
+      `/cases/${activeCaseId}/recovery-pack`,
+    ];
+    const runPrefetch = () => {
+      for (const href of routes) {
+        router.prefetch(href);
+      }
+    };
+    if (typeof window !== "undefined" && "requestIdleCallback" in window) {
+      const id = window.requestIdleCallback(runPrefetch, { timeout: 300 });
+      return () => { window.cancelIdleCallback(id); };
+    }
+    const timer = setTimeout(runPrefetch, 100);
+    return () => { clearTimeout(timer); };
+  }, [activeCaseId, router]);
+
   const togglePin = () => {
     const next = !pinned;
     setPinned(next);
