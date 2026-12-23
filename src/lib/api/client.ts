@@ -386,7 +386,81 @@ export const api = {
         body: JSON.stringify(body),
       }
     ),
+  simulateFragility: (
+    caseId: string,
+    body: {
+      supplierId?: string;
+      elapsedHours?: number;
+      perturbations: {
+        delayDeltaHours?: number;
+        capacityDeltaPct?: number;
+        freightPremiumDelta?: number;
+        consumptionDeltaPct?: number;
+        approvalDeltaHours?: number;
+        overrideExpediteUnits?: number;
+        simulateCertExpiry?: boolean;
+        simulateContradiction?: boolean;
+        simulateDowntimeRatePerHour?: number;
+      };
+    }
+  ) =>
+    apiFetch<FragilitySimulationResult>(
+      `/api/v1/cases/${encodeURIComponent(caseId)}/fragility`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      }
+    ),
 };
+
+export interface FragilitySimulationResult {
+  classification:
+    | "SAFE"
+    | "BUFFER_VIOLATED"
+    | "PHYSICAL_STOCKOUT"
+    | "ECONOMICALLY_DISADVANTAGEOUS"
+    | "WOULD_INVALIDATE"
+    | "CAPACITY_INFEASIBLE"
+    | "INSUFFICIENT_EVIDENCE";
+  reasons: string[];
+  timeline: {
+    runwayHours: string;
+    originalFallbackCutoffHours: string;
+    emergencyConfirmationCutoffHours: string;
+    standardArrivalHours: string;
+    emergencyArrivalHours: string;
+  };
+  requiredSplit: {
+    emergencyUnits: number;
+    balanceUnits: number;
+    minimumSafeBridgeUnits: number;
+  };
+  margins: {
+    bufferMarginMinutes: string;
+    bufferMarginSeconds: string;
+    physicalStockoutMarginHours: string;
+    residualDowntimeHours: string;
+  };
+  economics: {
+    acceptDelayTotalInr: string;
+    bridgeTotalInr: string;
+    savingsVsDelayInr: string;
+    incrementalSpendInr: string;
+    isEconomicallyTie: boolean;
+  };
+  boundaries: {
+    maxSupplierDelayHours: string | null;
+    maxDailyConsumptionRate: string | null;
+    minEmergencyCapacityUnits: number;
+    maxApprovalDelayHours: string | null;
+    breakEvenFreightPremiumPerUnit: string | null;
+    nearestUnsafeAllocationUnits: number | null;
+  };
+  insights: {
+    unitCliffMessage: string | null;
+    incrementalProtectionMessage: string | null;
+  };
+}
 
 export interface ErpDispatchResult {
   dispatchId: string;

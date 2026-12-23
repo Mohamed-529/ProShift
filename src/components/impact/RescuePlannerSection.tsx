@@ -17,12 +17,26 @@ import { formatInr, formatNumberIn } from "@/lib/format";
 import propertyProof from "@/lib/property-proof.json";
 import benchmarkProof from "@/lib/benchmark-proof.json";
 import { PortToPlantCorridorMap } from "@/components/home/PortToPlantCorridorMap";
+import { DecisionFragilityDrawer } from "@/components/impact/DecisionFragilityDrawer";
+import { MonteCarloPanel } from "@/components/impact/MonteCarloPanel";
 import { useOperationProgress } from "@/components/ui/OperationProgressProvider";
 import { Drawer } from "@/components/ui/Drawer";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ToastBanner, type ToastMessage } from "@/components/ui/ToastBanner";
 
 const SLIDER_MILESTONES = [0, 2000, 2167, 2334, 2400, 5000] as const;
+const DOWNTIME_PRESETS = [
+  { label: "₹50,000/hr (Default)", rate: 50_000 },
+  { label: "₹1,65,000/hr (OEM)", rate: 165_000 },
+  { label: "₹5,00,000/hr (Severe)", rate: 500_000 },
+] as const;
+type PpapGovernanceStatus =
+  | "APPROVED"
+  | "PENDING"
+  | "UNKNOWN"
+  | "EXPIRED"
+  | "CONTRADICTED"
+  | "AUTHORIZED_DEVIATION";
 const rescuePlanCache = new Map<string, SerializedRescuePlan>();
 const recoveryPacksCache = new Map<string, StoredRecoveryPack[]>();
 
@@ -54,6 +68,12 @@ export function RescuePlannerSection({
   );
   const [loading, setLoading] = useState(false);
   const [engDrawerOpen, setEngDrawerOpen] = useState(false);
+  const [simDowntimeRate, setSimDowntimeRate] = useState<number>(
+    caseDoc.inventory.downtimeCostPerHour || 50_000
+  );
+  const [customRateInput, setCustomRateInput] = useState<string>(
+    String(caseDoc.inventory.downtimeCostPerHour || 50_000)
+  );
   const [existingPacks, setExistingPacks] = useState<StoredRecoveryPack[]>(
     recoveryPacksCache.get(`${caseDoc.caseId}:v${caseDoc.version}`) ?? data.initialRecoveryPacks
   );
@@ -251,6 +271,38 @@ export function RescuePlannerSection({
   const revisedRecoveryArrivalHours = Math.round(supplierLeadHours + simElapsedHours + approvalDurHours);
   const maxTimelineHours = Math.max(revisedRecoveryArrivalHours, coverageHours, 180);
 
+  // IMP-1: Contextual quality / PPAP governance status derived from supplier evidence
+  const supplierEvidence = data.evidence.filter((e) => e.supplierId === selectedSupId);
+  const certEvidence = supplierEvidence.find((e) => e.field === "qualityCert");
+  const ppapStatus: PpapGovernanceStatus = !certEvidence
+    ? selectedSupplier?.qualityCertStatus === "VERIFIED"
+      ? "APPROVED"
+      : selectedSupplier?.qualityCertStatus === "EXPIRED"
+        ? "EXPIRED"
+        : "UNKNOWN"
+    : certEvidence.status === "CONFLICT"
+      ? "CONTRADICTED"
+      : certEvidence.status === "EXPIRED"
+        ? "EXPIRED"
+        : certEvidence.status === "UNVERIFIED"
+          ? "PENDING"
+          : certEvidence.value === "AUTHORIZED_DEVIATION"
+            ? "AUTHORIZED_DEVIATION"
+            : certEvidence.value === true
+              ? "APPROVED"
+              : "UNKNOWN";
+
+  // Simulation-only hourly downtime recomputation (never mutates stored case records)
+  const baseDowntimeRate = caseDoc.inventory.downtimeCostPerHour || 50_000;
+  const simDelayHours = Math.max(0, revisedRecoveryArrivalHours - coverageHours);
+  const simDelayDowntimeLoss = Math.round(simDelayHours * simDowntimeRate);
+  const simResidualDowntimeHours = Number(customStrat?.residualDowntimeHours ?? 0);
+  const simBridgeDowntimeLoss = Math.round(simResidualDowntimeHours * simDowntimeRate);
+  const simDelayTotal = Number(plan?.strategies.find((s) => s.strategy === "ACCEPT_DELAY")?.baseProcurementCost ?? 3_250_000) + simDelayDowntimeLoss;
+  const simBridgeTotal = Number(customStrat?.baseProcurementCost ?? 3_250_000) + Number(customStrat?.freightPremiumCost ?? 0) + simBridgeDowntimeLoss;
+  const simSavingsVsDelay = simDelayTotal - simBridgeTotal;
+  const simBreakEvenPerUnit = sliderQty > 0 ? Math.floor(((simDelayTotal - Number(customStrat?.baseProcurementCost ?? 3_250_000)) / sliderQty) * 100) / 100 : 0;
+
   return (
     <section className="rounded-[10px] border border-outline bg-surface p-5 sm:p-6">
       <ToastBanner message={toast} onDismiss={() => { setToast(null); }} />
@@ -267,6 +319,68 @@ export function RescuePlannerSection({
           <p className="mt-1 text-[13px] text-surface-secondary">
             {plan?.statusReason ?? "Computing Decimal.js split-delivery bridge..."}
           </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px]">
+            <span
+              title="₹50,000/hr illustrative catch-up rate; India OEM debit notes range ₹1–5L/hr (Terra Insight); global large-OEM average $2.3M/hr (Siemens 2024)."
+              className="rounded border border-outline bg-canvas px-2 py-0.5 font-mono text-surface-secondary"
+            >
+              Downtime benchmark: {formatInr(baseDowntimeRate)}/hr (illustrative default)
+            </span>
+            <span
+              className={`rounded border px-2 py-0.5 font-mono font-semibold ${
+                ppapStatus === "APPROVED"
+                  ? "border-[#15803D]/40 bg-[#ECFDF5] text-[#15803D]"
+                  : ppapStatus === "AUTHORIZED_DEVIATION"
+                    ? "border-[#D95D39]/40 bg-[#FFF1E6] text-[#C14D17]"
+                    : "border-[#B91C1C]/40 bg-[#FEF2F2] text-[#B91C1C]"
+              }`}
+            >
+              PPAP / Quality: {ppapStatus}
+            </span>
+          </div>
+          {/* Simulation-only hourly downtime presets */}
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span className="font-mono text-[10px] uppercase text-surface-muted">
+              Sim Downtime Rate:
+            </span>
+            {DOWNTIME_PRESETS.map((p) => (
+              <button
+                key={p.rate}
+                type="button"
+                onClick={() => {
+                  setSimDowntimeRate(p.rate);
+                  setCustomRateInput(String(p.rate));
+                }}
+                className={`rounded border px-2 py-0.5 font-mono text-[10px] ${
+                  simDowntimeRate === p.rate
+                    ? "border-primary bg-primary-container font-semibold text-primary"
+                    : "border-outline bg-surface text-surface-secondary hover:bg-surface-raised"
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+            <input
+              type="number"
+              min={1}
+              step={1000}
+              aria-label="Custom simulation downtime rate INR per hour"
+              value={customRateInput}
+              onChange={(e) => {
+                setCustomRateInput(e.target.value);
+                const parsed = Number(e.target.value);
+                if (Number.isFinite(parsed) && parsed > 0) {
+                  setSimDowntimeRate(parsed);
+                }
+              }}
+              className="w-24 rounded border border-outline bg-surface px-2 py-0.5 font-mono text-[10px] text-on-surface"
+            />
+            {simDowntimeRate !== baseDowntimeRate && (
+              <span className="font-mono text-[10px] font-semibold text-primary">
+                Sim Delay: {formatInr(simDelayTotal)} · Sim Savings: {formatInr(simSavingsVsDelay)} · Ceiling: {formatInr(simBreakEvenPerUnit)}/u
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -615,6 +729,27 @@ export function RescuePlannerSection({
           </div>
         </div>
       </Drawer>
+
+      <DecisionFragilityDrawer
+        caseId={caseDoc.caseId}
+        supplierId={selectedSupId}
+        simElapsedHours={simElapsedHours}
+        simDowntimeRate={simDowntimeRate}
+      />
+
+      <MonteCarloPanel
+        availableInventoryUnits={caseDoc.inventory.availableInventoryUnits}
+        dailyConsumptionUnits={caseDoc.inventory.dailyConsumptionUnits}
+        orderQuantityUnits={orderQty}
+        baseStandardArrivalHours={revisedRecoveryArrivalHours}
+        baseEmergencyArrivalHours={emergencyArrivalHours}
+        safetyBufferHours={caseDoc.inventory.safetyBufferHours}
+        baseUnitPriceInr={selectedSupplier?.unitPrice ?? 650}
+        downtimeCostPerHourInr={simDowntimeRate}
+        minimumSafeBridgeUnits={plan?.minimumSafeBridgeUnits ?? 2334}
+        customExpediteUnits={sliderQty}
+        confirmedCapacityUnits={selectedSupplier?.confirmedCapacityUnits ?? orderQty}
+      />
     </section>
   );
 }

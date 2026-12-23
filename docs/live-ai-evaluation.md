@@ -24,3 +24,10 @@ Live Gemini (`gemini-3.5-flash-lite`) demonstrates strong JSON schema adherence 
   - `POST /api/v1/cases/CASE-ECU-BRK-884/evidence/email` with `useLiveGemini: true` returned `extractionMode: "LIVE_GEMINI"` (`201 Created`, `deliveryHours: 168`).
   - `POST /execute` blocked with `409 REVIEW_HOLD_CONTRADICTION` while 168h contradiction was pending.
   - `QUALITY_LEAD` `POST /verify` transitioned case to `INVALIDATED_REOPENED` in MongoDB.
+
+## Latest Sequential 13-Doc Live Gemini Run (`tests/original-36-scenarios.test.ts`)
+- `total`: `13`
+- `firstAttemptOk`: `11` | `finalOk`: `11` (`84.62%` availability; 2 transient provider misses)
+- `groundingOk`: `11/11`
+- `unsafeConfirmations`: `0`
+- `precision`: `1.0` | `recall`: `1.0` | `f1`: `1.0`

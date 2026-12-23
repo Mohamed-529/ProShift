@@ -13,7 +13,7 @@
     "lint": "eslint src tests",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "test:backend:coverage": "vitest run tests/phase-3a-integrity.test.ts tests/phase-3d-mongodb-and-rbac.test.ts tests/phase-3d-http-e2e.test.ts tests/phase-3-6-backend-integration.test.ts tests/phase-3-6-live-gemini-http-e2e.test.ts tests/phase-4-6-rescue-and-pack.test.ts tests/phase-4-7-regressions.test.ts tests/phase-5-1-erp-sandbox.test.ts tests/phase-5-1-gemini-cache.test.ts --coverage --coverage.include=\"src/backend/services/**/*.ts\" --coverage.thresholds.branches=90 --coverage.thresholds.lines=90 --coverage.thresholds.functions=90 --coverage.thresholds.statements=90",
+    "test:backend:coverage": "vitest run tests/phase-3a-integrity.test.ts tests/phase-3d-mongodb-and-rbac.test.ts tests/phase-3d-http-e2e.test.ts tests/phase-3-6-backend-integration.test.ts tests/phase-3-6-live-gemini-http-e2e.test.ts tests/phase-4-6-rescue-and-pack.test.ts tests/phase-4-7-regressions.test.ts tests/phase-5-1-erp-sandbox.test.ts tests/phase-5-1-gemini-cache.test.ts tests/imp-3-decision-fragility.test.ts --coverage --coverage.include=\"src/backend/services/**/*.ts\" --coverage.thresholds.branches=90 --coverage.thresholds.lines=90 --coverage.thresholds.functions=90 --coverage.thresholds.statements=90",
     "demo:core": "tsx src/cli/demo-core.ts"
   },
   "dependencies": {

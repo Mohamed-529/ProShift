@@ -766,7 +766,35 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
         markControl("07-impact-audit", q, "PASSED", `Rescue milestone ${q} verified`);
       }
       markControl("07-impact-audit", /Custom expedite quantity input/i, "PASSED", "Custom expedite qty input verified");
-      return "All Rescue Planner milestones and 4h residual downtime verified";
+
+      // IMP-1 Downtime presets + custom rate
+      await page.getByRole("button", { name: /₹1,65,000\/hr/i }).click();
+      await expect(page.getByText(/Sim Delay:/i)).toBeVisible();
+      await page.getByRole("button", { name: /₹5,00,000\/hr/i }).click();
+      await page.getByLabel(/Custom simulation downtime rate/i).fill("75000");
+      await page.getByRole("button", { name: /₹50,000\/hr/i }).click();
+      markControl("07-impact-audit", /₹50,000\/hr/i, "PASSED", "Default downtime preset verified");
+      markControl("07-impact-audit", /₹1,65,000\/hr/i, "PASSED", "OEM downtime preset verified");
+      markControl("07-impact-audit", /₹5,00,000\/hr/i, "PASSED", "Severe downtime preset verified");
+      markControl("07-impact-audit", /Custom simulation downtime rate/i, "PASSED", "Custom downtime rate verified");
+
+      // IMP-3 Stress Test Decision drawer
+      const stressBtn = page.getByRole("button", { name: /Stress Test Decision/i });
+      await stressBtn.click();
+      await expect(page.getByText(/READ-ONLY STRESS SIMULATION/i)).toBeVisible();
+      await expect(page.getByText(/Validity:/i)).toBeVisible({ timeout: 15_000 });
+      await stressBtn.click();
+      markControl("07-impact-audit", /Stress Test Decision/i, "PASSED", "Fragility simulator verified");
+
+      // 10,000-Run Monte Carlo panel
+      const mcBtn = page.getByRole("button", { name: /How resilient is this recovery plan/i });
+      await mcBtn.click();
+      await page.getByRole("button", { name: /Run 10,000 Simulations/i }).click();
+      await expect(page.getByText(/10,000 CRN futures/i)).toBeVisible({ timeout: 15_000 });
+      await page.getByRole("button", { name: /Reset assumptions/i }).click();
+      await mcBtn.click();
+      markControl("07-impact-audit", /How resilient is this recovery plan/i, "PASSED", "10,000-run Monte Carlo verified");
+      return "All Rescue Planner milestones, IMP-1 presets, IMP-3 fragility, and Monte Carlo verified";
     });
 
     await runScenario("S29", "Engineering Evidence drawer opens and displays 1,000+ property proof", async () => {
