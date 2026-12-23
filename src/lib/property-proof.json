@@ -3,8 +3,8 @@
   "randomizedScenarios": 1000,
   "exhaustiveSmallInstances": 256,
   "invariantsVerified": 16,
-  "durationMs": 5809,
-  "timestampIso": "2026-12-23T06:00:19.853Z",
+  "durationMs": 2246,
+  "timestampIso": "2026-12-23T06:28:16.646Z",
   "sourceTreeSha256": "be1fdee6ba17f15d490b9046cd993ddbd919c066b4e2f6c421551caf81ebac4d",
   "status": "PASS"
 }

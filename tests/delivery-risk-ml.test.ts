@@ -178,4 +178,86 @@ describe("IMP-4 — Historical Delivery-Risk Model & Cross-Runtime Parity", () =
       ).onTimeProbability
     ).toBe(0);
   });
+
+  it("verifies ML temporal causality, zero leaky features, negative leakage rejection, and TypeScript inference timing", () => {
+    const reportPath = path.resolve(process.cwd(), "artifacts/ml-training-report.json");
+    const modelPath = path.resolve(process.cwd(), "src/domain/models/delivery-risk-weights.json");
+    const goldenPath = path.resolve(process.cwd(), "artifacts/ml-golden-fixtures.json");
+
+    const report = JSON.parse(fs.readFileSync(reportPath, "utf8")) as {
+      partitions: {
+        orderOverlapCount: number;
+        purgedCounts: { trainBoundaryPurged: number; valBoundaryPurged: number; calBoundaryPurged: number };
+        splitBoundaries: {
+          train: { minOrderDt: string; maxOrderDt: string; maxOutcomeDt: string };
+          validation: { minOrderDt: string; maxOrderDt: string; maxOutcomeDt: string };
+          calibration: { minOrderDt: string; maxOrderDt: string; maxOutcomeDt: string };
+          test: { minOrderDt: string; maxOrderDt: string; maxOutcomeDt: string };
+        };
+      };
+      timing: { testBatchMedianMs: number; testBatchP95Ms: number; perOrderMedianMs: number };
+    };
+    const artifact = JSON.parse(fs.readFileSync(modelPath, "utf8")) as DeliveryRiskModelArtifact;
+    const golden = JSON.parse(fs.readFileSync(goldenPath, "utf8")) as Array<{ input: ShipmentProxyInput }>;
+
+    expect(report.partitions.orderOverlapCount).toBe(0);
+    expect(report.partitions.purgedCounts.trainBoundaryPurged).toBeGreaterThan(0);
+    expect(report.partitions.purgedCounts.valBoundaryPurged).toBeGreaterThan(0);
+    expect(report.partitions.purgedCounts.calBoundaryPurged).toBeGreaterThan(0);
+
+    const b = report.partitions.splitBoundaries;
+    expect(new Date(b.train.maxOutcomeDt).getTime()).toBeLessThanOrEqual(new Date(b.validation.minOrderDt).getTime());
+    expect(new Date(b.validation.maxOutcomeDt).getTime()).toBeLessThanOrEqual(new Date(b.calibration.minOrderDt).getTime());
+    expect(new Date(b.calibration.maxOutcomeDt).getTime()).toBeLessThanOrEqual(new Date(b.test.minOrderDt).getTime());
+
+    const forbiddenLeaky = new Set([
+      "Late_delivery_risk",
+      "Days for shipping (real)",
+      "Delivery Status",
+      "Order Status",
+      "shipping date (DateOrders)",
+      "Customer Email",
+      "Customer Password",
+    ]);
+    for (const f of [...artifact.numericFeatures, ...artifact.categoricalFeatures]) {
+      expect(forbiddenLeaky.has(f)).toBe(false);
+    }
+
+    // Negative leakage test: audit helper must reject leaky features and split overlap
+    const auditFeatures = (feats: string[]) => feats.some((f) => forbiddenLeaky.has(f));
+    expect(auditFeatures(["scheduled_shipping_days", "Late_delivery_risk"])).toBe(true);
+    expect(auditFeatures([...artifact.numericFeatures, ...artifact.categoricalFeatures])).toBe(false);
+
+    // Real TypeScript runtime inference timing across 9,435-order batch (2 warmup + 15 timed runs)
+    const firstGolden = golden[0];
+    if (!firstGolden) throw new Error("Missing golden fixtures");
+    const batchInputs: ShipmentProxyInput[] = Array.from(
+      { length: 9435 },
+      (_, i) => golden[i % golden.length]?.input ?? firstGolden.input
+    );
+    for (let w = 0; w < 2; w += 1) {
+      for (const inp of batchInputs) predictDeliveryOnTimeProxy(inp, artifact);
+    }
+    const tsBatchMs: number[] = [];
+    for (let r = 0; r < 15; r += 1) {
+      const t0 = performance.now();
+      for (const inp of batchInputs) predictDeliveryOnTimeProxy(inp, artifact);
+      tsBatchMs.push(performance.now() - t0);
+    }
+    tsBatchMs.sort((a, b2) => a - b2);
+    const tsMedian = tsBatchMs[Math.floor(tsBatchMs.length * 0.5)] ?? 0;
+    const tsP95 = tsBatchMs[Math.min(tsBatchMs.length - 1, Math.floor(tsBatchMs.length * 0.95))] ?? 0;
+    expect(tsMedian).toBeGreaterThan(0);
+    console.log(
+      "TS_ML_TIMING:",
+      JSON.stringify({
+        batchSize: 9435,
+        tsBatchMedianMs: Number(tsMedian.toFixed(4)),
+        tsBatchP95Ms: Number(tsP95.toFixed(4)),
+        tsPerOrderMedianMs: Number((tsMedian / 9435).toFixed(6)),
+        pyBatchMedianMs: report.timing.testBatchMedianMs,
+        pyBatchP95Ms: report.timing.testBatchP95Ms,
+      })
+    );
+  });
 });

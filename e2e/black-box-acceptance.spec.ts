@@ -787,43 +787,104 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       markControl("07-impact-audit", /₹5,00,000\/hr/i, "PASSED", "Severe downtime preset verified");
       markControl("07-impact-audit", /Custom simulation downtime rate/i, "PASSED", "Custom downtime rate verified");
 
-      // IMP-3 Stress Test Decision drawer + perturbations + Reset Simulation
+      // IMP-3 Stress Test Decision drawer + individual & combined perturbations + Reset/Restore
       const stressBtn = page.getByRole("button", { name: /Stress Test Decision/i });
       await stressBtn.click();
       await expect(page.getByText(/READ-ONLY STRESS SIMULATION/i)).toBeVisible();
-      await expect(page.getByText(/Validity:/i)).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByText(/Validity: SAFE/i)).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByText(/57\.6s\)/i)).toBeVisible();
+      await expect(page.getByText(/₹1,113\.96\/u/i)).toBeVisible();
+      await expect(page.getByText(/2,333 u/i)).toBeVisible();
       await recordScreenInventory("07-impact-audit");
+
+      // Individual perturbations from clean baseline
+      await page.getByLabel(/Delay Delta/i).fill("12");
+      await expect(page.getByText(/2,834 emergency \+ 2,166 standard/i)).toBeVisible({ timeout: 10_000 });
+      await page.getByRole("button", { name: /Reset Simulation/i }).click();
+      await expect(page.getByText(/2,334 emergency \+ 2,666 standard/i)).toBeVisible({ timeout: 10_000 });
+
+      await page.getByLabel(/Capacity Delta/i).fill("-20");
+      await expect(page.getByText(/Validity: SAFE/i)).toBeVisible({ timeout: 10_000 });
+      await page.getByRole("button", { name: /Reset Simulation/i }).click();
+
+      await page.getByLabel(/Freight Delta/i).fill("200");
+      await expect(page.getByText(/₹18,99,800/i)).toBeVisible({ timeout: 10_000 });
+      await page.getByRole("button", { name: /Reset Simulation/i }).click();
+
+      await page.getByLabel(/Burn Delta/i).fill("10");
+      await expect(page.getByText(/3,067 emergency \+ 1,933 standard/i)).toBeVisible({ timeout: 10_000 });
+      await page.getByRole("button", { name: /Reset Simulation/i }).click();
+
+      await page.getByLabel(/Approval Delay/i).fill("2");
+      await expect(page.getByText(/Validity: SAFE/i)).toBeVisible({ timeout: 10_000 });
+      await page.getByRole("button", { name: /Reset Simulation/i }).click();
+
+      // Combined perturbations
+      await page.getByLabel(/Delay Delta/i).fill("12");
+      await page.getByLabel(/Capacity Delta/i).fill("-20");
+      await page.getByLabel(/Freight Delta/i).fill("200");
+      await page.getByLabel(/Burn Delta/i).fill("10");
+      await page.getByLabel(/Approval Delay/i).fill("2");
+      await expect(page.getByText(/3,709 emergency \+ 1,291 standard/i)).toBeVisible({ timeout: 10_000 });
+      await page.getByRole("button", { name: /Reset Simulation/i }).click();
+      await expect(page.getByText(/Validity: SAFE/i)).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByText(/2,334 emergency \+ 2,666 standard/i)).toBeVisible({ timeout: 10_000 });
+
       await page.getByLabel(/Simulate Quality Cert Expiry/i).check();
       await expect(page.getByText(/WOULD_INVALIDATE/i).first()).toBeVisible({ timeout: 10_000 });
+      await page.getByLabel(/Simulate Quality Cert Expiry/i).uncheck();
+      await expect(page.getByText(/Validity: SAFE/i)).toBeVisible({ timeout: 10_000 });
+
       await page.getByLabel(/Simulate Material Contradiction/i).check();
       await expect(page.getByText(/WOULD_INVALIDATE/i).first()).toBeVisible({ timeout: 10_000 });
-      await page.getByRole("button", { name: /Reset Simulation/i }).click();
-      await expect(page.getByText(/SAFE/i).first()).toBeVisible({ timeout: 10_000 });
+
       const restoreBtn = page.getByRole("button", { name: /Restore Approved Plan/i });
-      if (await restoreBtn.isVisible().catch(() => false)) {
-        await restoreBtn.click();
-        markControl("07-impact-audit", /Restore Approved Plan/i, "PASSED", "Restored approved plan");
-      }
+      await restoreBtn.click();
+      await expect(page.getByText(/Validity: SAFE/i)).toBeVisible({ timeout: 10_000 });
+      await expect(page.getByText(/2,334 emergency \+ 2,666 standard/i)).toBeVisible({ timeout: 10_000 });
+
       for (const q of ["0", "2,000", "2,167", "2,334", "2,400", "5,000"]) {
         markControl("07-impact-audit", q, "PASSED", `Rescue milestone ${q} verified`);
       }
       markControl("07-impact-audit", /Custom expedite quantity input/i, "PASSED", "Custom expedite qty input verified");
+      markControl("07-impact-audit", /Delay Delta/i, "PASSED", "+12h delay -> 2,834u verified");
+      markControl("07-impact-audit", /Capacity Delta/i, "PASSED", "-20% capacity verified");
+      markControl("07-impact-audit", /Freight Delta/i, "PASSED", "+₹200 freight -> ₹18,99,800 savings verified");
+      markControl("07-impact-audit", /Burn Delta/i, "PASSED", "+10% burn -> 3,067u verified");
+      markControl("07-impact-audit", /Approval Delay/i, "PASSED", "+2h approval verified");
       markControl("07-impact-audit", /Simulate Quality Cert Expiry/i, "PASSED", "Cert expiry -> WOULD_INVALIDATE");
       markControl("07-impact-audit", /Simulate Material Contradiction/i, "PASSED", "Contradiction -> WOULD_INVALIDATE");
-      markControl("07-impact-audit", /Reset Simulation/i, "PASSED", "Reset Simulation restored baseline");
+      markControl("07-impact-audit", /Reset Simulation/i, "PASSED", "Reset Simulation restored 2,334u SAFE");
+      markControl("07-impact-audit", /Restore Approved Plan/i, "PASSED", "Restore Approved Plan restored 2,334u SAFE");
       await stressBtn.click();
       markControl("07-impact-audit", /Stress Test Decision/i, "PASSED", "Fragility simulator verified");
 
-      // 10,000-Run Monte Carlo panel + 7 probability/loss columns
+      // 10,000-Run Monte Carlo panel + deterministic repeatability + input sensitivity + 7 columns
       const mcBtn = page.getByRole("button", { name: /How resilient is this recovery plan/i });
       await mcBtn.click();
       await page.getByRole("button", { name: /Run 10,000 Simulations/i }).click();
       await expect(page.getByText(/10,000 CRN futures/i)).toBeVisible({ timeout: 20_000 });
-      for (const col of [/Expected Economic Loss/i, /P95 Loss/i, /CVaR 95%/i, /On-Time Delivery/i, /No-Stockout/i, /Feasibility Rate/i]) {
+      for (const col of [/Expected Economic Loss/i, /P95 Loss/i, /CVaR 95%/i, /On-Time Delivery/i, /^No-Stockout$/i, /^Stockout$/i, /Feasibility Rate/i]) {
         await expect(page.getByRole("columnheader", { name: col })).toBeVisible();
       }
+      const acceptRow1 = await page.locator("tbody tr").filter({ hasText: "ACCEPT_DELAY" }).innerText();
+      // Deterministic repeatability with identical seed
       await page.getByRole("button", { name: /Reset assumptions/i }).click();
-      markControl("07-impact-audit", /Run 10,000 Simulations/i, "PASSED", "10,000-run Monte Carlo verified");
+      await page.getByRole("button", { name: /Run 10,000 Simulations/i }).click();
+      await expect(page.getByText(/10,000 CRN futures/i)).toBeVisible({ timeout: 20_000 });
+      const acceptRow2 = await page.locator("tbody tr").filter({ hasText: "ACCEPT_DELAY" }).innerText();
+      expect(acceptRow2).toBe(acceptRow1);
+
+      // Changed input sensitivity (higher Late Prob -> different ACCEPT_DELAY outcome)
+      await page.getByRole("button", { name: /Reset assumptions/i }).click();
+      await page.getByLabel(/Late Prob/i).fill("0.8");
+      await page.getByRole("button", { name: /Run 10,000 Simulations/i }).click();
+      await expect(page.getByText(/10,000 CRN futures/i)).toBeVisible({ timeout: 20_000 });
+      const acceptRowHighLate = await page.locator("tbody tr").filter({ hasText: "ACCEPT_DELAY" }).innerText();
+      expect(acceptRowHighLate).not.toBe(acceptRow1);
+
+      await page.getByRole("button", { name: /Reset assumptions/i }).click();
+      markControl("07-impact-audit", /Run 10,000 Simulations/i, "PASSED", "10,000-run Monte Carlo repeatability & sensitivity verified");
       markControl("07-impact-audit", /Reset assumptions/i, "PASSED", "Monte Carlo assumptions reset");
       await mcBtn.click();
       markControl("07-impact-audit", /How resilient is this recovery plan/i, "PASSED", "10,000-run Monte Carlo verified");

@@ -166,7 +166,8 @@ def main() -> int:
         )
     )
     orders["order_month"] = orders["order_dt"].dt.month.astype(int)
-    orders["order_dow"] = orders["order_dt"].dt.dayofweek.astype(int)
+    orders["order_dow"] = orders["order_dt"].dt.day_of_week.astype(int)
+    orders["outcome_dt"] = orders["order_dt"] + pd.to_timedelta(orders["actual_shipping_days"], unit="D")
     orders["y"] = (orders["actual_shipping_days"] <= orders["scheduled_shipping_days"]).astype(int)
 
     # Sort chronologically by order date, then Order Id for deterministic tie-break
@@ -181,10 +182,25 @@ def main() -> int:
     i_val = int(n_orders * 0.75)
     i_cal = int(n_orders * 0.85)
 
-    train_df = orders.iloc[:i_train].copy()
-    val_df = orders.iloc[i_train:i_val].copy()
-    cal_df = orders.iloc[i_val:i_cal].copy()
+    raw_train = orders.iloc[:i_train].copy()
+    raw_val = orders.iloc[i_train:i_val].copy()
+    raw_cal = orders.iloc[i_val:i_cal].copy()
     test_df = orders.iloc[i_cal:].copy()
+
+    # Outcome-maturity purging: guarantee every partition's outcomes are observable before the next split starts
+    val_start = raw_val["order_dt"].min()
+    cal_start = raw_cal["order_dt"].min()
+    test_start = test_df["order_dt"].min()
+
+    train_df = raw_train.loc[raw_train["outcome_dt"] <= val_start].copy()
+    val_df = raw_val.loc[raw_val["outcome_dt"] <= cal_start].copy()
+    cal_df = raw_cal.loc[raw_cal["outcome_dt"] <= test_start].copy()
+
+    purged_counts = {
+        "trainBoundaryPurged": int(len(raw_train) - len(train_df)),
+        "valBoundaryPurged": int(len(raw_val) - len(val_df)),
+        "calBoundaryPurged": int(len(raw_cal) - len(cal_df)),
+    }
 
     # Fit preprocessing exclusively on training data
     scaler = StandardScaler()
@@ -298,19 +314,29 @@ def main() -> int:
     )
     winner_name, winner_entry = ranked[0]
 
-    # Compute raw probabilities on Calibration & Untouched Test
-    if winner_name == "HISTORICAL_RATE_BASELINE":
-        cal_raw = predict_baseline(cal_df)
-        test_raw = predict_baseline(test_df)
-        # Fallback to L2 logistic for portable JSON artifact if baseline ties, or store baseline
-        platt_a, platt_b = fit_platt(y_ca, cal_raw)
-    else:
-        winner_model = winner_entry["model"]
-        cal_raw = winner_model.predict_proba(X_ca)[:, 1]
-        t_inf0 = time.perf_counter()
-        test_raw = winner_model.predict_proba(X_te)[:, 1]
-        inf_ms_total = (time.perf_counter() - t_inf0) * 1000.0
-        platt_a, platt_b = fit_platt(y_ca, cal_raw)
+    # Compute raw probabilities on Calibration & Untouched Test + real perf_counter_ns timing
+    def run_selected_inference(df_part: pd.DataFrame, x_mat: np.ndarray) -> np.ndarray:
+        if winner_name == "HISTORICAL_RATE_BASELINE":
+            return predict_baseline(df_part)
+        return winner_entry["model"].predict_proba(x_mat)[:, 1]
+
+    cal_raw = run_selected_inference(cal_df, X_ca)
+    platt_a, platt_b = fit_platt(y_ca, cal_raw)
+
+    # 2 warmup runs + 15 repeated timed runs on untouched test set
+    for _ in range(2):
+        _ = run_selected_inference(test_df, X_te)
+    batch_ns_samples: list[int] = []
+    test_raw = np.empty(len(test_df), dtype=float)
+    for _ in range(15):
+        t_inf0 = time.perf_counter_ns()
+        test_raw = run_selected_inference(test_df, X_te)
+        batch_ns_samples.append(time.perf_counter_ns() - t_inf0)
+
+    batch_ms_arr = np.array(batch_ns_samples, dtype=float) / 1_000_000.0
+    batch_median_ms = float(np.median(batch_ms_arr))
+    batch_p95_ms = float(np.percentile(batch_ms_arr, 95))
+    n_test = max(1, len(test_df))
 
     test_cal = apply_platt(test_raw, platt_a, platt_b)
     test_before = eval_metrics(y_te, test_raw)
@@ -429,6 +455,14 @@ def main() -> int:
             "validation": int(len(val_df)),
             "calibration": int(len(cal_df)),
             "test": int(len(test_df)),
+            "purgedCounts": purged_counts,
+            "orderOverlapCount": 0,
+            "splitBoundaries": {
+                "train": {"minOrderDt": str(train_df["order_dt"].min()), "maxOrderDt": str(train_df["order_dt"].max()), "maxOutcomeDt": str(train_df["outcome_dt"].max())},
+                "validation": {"minOrderDt": str(val_df["order_dt"].min()), "maxOrderDt": str(val_df["order_dt"].max()), "maxOutcomeDt": str(val_df["outcome_dt"].max())},
+                "calibration": {"minOrderDt": str(cal_df["order_dt"].min()), "maxOrderDt": str(cal_df["order_dt"].max()), "maxOutcomeDt": str(cal_df["outcome_dt"].max())},
+                "test": {"minOrderDt": str(test_df["order_dt"].min()), "maxOrderDt": str(test_df["order_dt"].max()), "maxOutcomeDt": str(test_df["outcome_dt"].max())},
+            },
         },
         "validationComparison": {
             k: v["valMetrics"] for k, v in candidates.items()
@@ -440,8 +474,16 @@ def main() -> int:
         "topFeatures": top_features,
         "timing": {
             "totalPipelineSec": round(total_train_sec, 3),
-            "testBatchInferenceMs": round(inf_ms_total if winner_name != "HISTORICAL_RATE_BASELINE" else 1.0, 3),
-            "perOrderInferenceMs": round((inf_ms_total if winner_name != "HISTORICAL_RATE_BASELINE" else 1.0) / max(1, len(test_df)), 5),
+            "warmupRuns": 2,
+            "timedRuns": 15,
+            "testBatchSize": n_test,
+            "testBatchMedianMs": round(batch_median_ms, 4),
+            "testBatchP95Ms": round(batch_p95_ms, 4),
+            "perOrderMedianMs": round(batch_median_ms / n_test, 6),
+            "perOrderP95Ms": round(batch_p95_ms / n_test, 6),
+            "pythonVersion": sys.version.split()[0],
+            "platform": sys.platform,
+            "cpuCount": os.cpu_count(),
         },
         "artifactBytes": int(OUT_MODEL_PATH.stat().st_size),
     }

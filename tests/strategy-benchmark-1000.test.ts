@@ -149,7 +149,7 @@ function independentDecimalEvaluate(params: {
   };
 }
 
-function pairedBootstrapCi(diffs: number[], seed = 99123, resamples = 500): [number, number] {
+function pairedBootstrapCi(diffs: number[], seed = 99123, resamples = 10_000): [number, number] {
   if (diffs.length === 0) return [0, 0];
   const rng = mulberry32(seed);
   const means: number[] = [];
@@ -263,6 +263,7 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
       PolicyName,
       {
         feasibleCosts: number[];
+        downtimeLosses: number[];
         downtimes: number[];
         feasibleCount: number;
         stockouts: number;
@@ -280,22 +281,22 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
       }
     > = {
       CHEAPEST_QUOTED: {
-        feasibleCosts: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0,
+        feasibleCosts: [], downtimeLosses: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0,
         unsafeRecommendations: 0, expeditedPcts: [], strictWins: 0, soleFeasibleWins: 0,
         ties: 0, losses: 0, infeasible: 0, regrets: [], optGapsPct: [], losingExamples: [],
       },
       ACCEPT_DELAY: {
-        feasibleCosts: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0,
+        feasibleCosts: [], downtimeLosses: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0,
         unsafeRecommendations: 0, expeditedPcts: [], strictWins: 0, soleFeasibleWins: 0,
         ties: 0, losses: 0, infeasible: 0, regrets: [], optGapsPct: [], losingExamples: [],
       },
       EXPEDITE_ALL: {
-        feasibleCosts: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0,
+        feasibleCosts: [], downtimeLosses: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0,
         unsafeRecommendations: 0, expeditedPcts: [], strictWins: 0, soleFeasibleWins: 0,
         ties: 0, losses: 0, infeasible: 0, regrets: [], optGapsPct: [], losingExamples: [],
       },
       PROOFSHIFT_SAFE_BRIDGE: {
-        feasibleCosts: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0,
+        feasibleCosts: [], downtimeLosses: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0,
         unsafeRecommendations: 0, expeditedPcts: [], strictWins: 0, soleFeasibleWins: 0,
         ties: 0, losses: 0, infeasible: 0, regrets: [], optGapsPct: [], losingExamples: [],
       },
@@ -303,6 +304,7 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
 
     let noFeasiblePlanScenarios = 0;
     const latenciesMs: number[] = [];
+    const pairedBridgeVsCheapest: number[] = [];
     const pairedBridgeVsDelay: number[] = [];
     const pairedBridgeVsExpAll: number[] = [];
 
@@ -399,6 +401,7 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
           const costNum = entry.evalRes.totalCost.toNumber();
           const bestNum = minFeasibleCost.toNumber();
           st.feasibleCosts.push(costNum);
+          st.downtimeLosses.push(Math.round(entry.evalRes.downtimeHours * s.downtimeRate));
           st.regrets.push(costNum - bestNum);
           st.optGapsPct.push(bestNum > 0 ? ((costNum - bestNum) / bestNum) * 100 : 0);
 
@@ -423,6 +426,9 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
         }
       }
 
+      if (bridgeEval.feasible && bridgeEval.totalCost && cheapestEval.feasible && cheapestEval.totalCost) {
+        pairedBridgeVsCheapest.push(cheapestEval.totalCost.minus(bridgeEval.totalCost).toNumber());
+      }
       if (bridgeEval.feasible && bridgeEval.totalCost && delayEval.feasible && delayEval.totalCost) {
         pairedBridgeVsDelay.push(delayEval.totalCost.minus(bridgeEval.totalCost).toNumber());
       }
@@ -458,11 +464,17 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
       meanCost: Math.round(avg(stats.PROOFSHIFT_SAFE_BRIDGE.feasibleCosts)),
       medianCost: Math.round(pct(stats.PROOFSHIFT_SAFE_BRIDGE.feasibleCosts, 0.5)),
       p95Cost: Math.round(pct(stats.PROOFSHIFT_SAFE_BRIDGE.feasibleCosts, 0.95)),
+      bootstrapResamples: 10_000,
+      comparableCheapestCount: pairedBridgeVsCheapest.length,
+      meanSavingsVsCheapestPaired: Math.round(avg(pairedBridgeVsCheapest)),
+      pairedSavingsVsCheapest95Ci: pairedBootstrapCi(pairedBridgeVsCheapest, 99121, 10_000),
+      comparableDelayCount: pairedBridgeVsDelay.length,
       meanSavingsVsDelayPaired: Math.round(avg(pairedBridgeVsDelay)),
       medianSavingsVsDelayPaired: Math.round(pct(pairedBridgeVsDelay, 0.5)),
-      pairedSavingsVsDelay95Ci: pairedBootstrapCi(pairedBridgeVsDelay),
+      pairedSavingsVsDelay95Ci: pairedBootstrapCi(pairedBridgeVsDelay, 99123, 10_000),
+      comparableExpAllCount: pairedBridgeVsExpAll.length,
       meanSavingsVsExpAllPaired: Math.round(avg(pairedBridgeVsExpAll)),
-      pairedSavingsVsExpAll95Ci: pairedBootstrapCi(pairedBridgeVsExpAll),
+      pairedSavingsVsExpAll95Ci: pairedBootstrapCi(pairedBridgeVsExpAll, 99125, 10_000),
       meanDowntimeHours: Number(avg(stats.PROOFSHIFT_SAFE_BRIDGE.downtimes).toFixed(2)),
       feasibleRate: Number((stats.PROOFSHIFT_SAFE_BRIDGE.feasibleCount / 1000).toFixed(4)),
       solverMedianMs: Number(pct(latenciesMs, 0.5).toFixed(4)),
@@ -490,9 +502,10 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
                 infeasible: stats[k].infeasible,
                 meanCostFeasible: Math.round(avg(stats[k].feasibleCosts)),
                 medianCostFeasible: Math.round(pct(stats[k].feasibleCosts, 0.5)),
-                p95CostFeasible: Math.round(pct(stats[k].feasibleCosts, 0.95)),
+                p95TotalCostFeasibleInr: Math.round(pct(stats[k].feasibleCosts, 0.95)),
+                p95DowntimeLossFeasibleInr: Math.round(pct(stats[k].downtimeLosses, 0.95)),
                 meanRegretInr: Math.round(avg(stats[k].regrets)),
-                p95LossInr: Math.round(pct(stats[k].regrets, 0.95)),
+                p95RegretFeasibleInr: Math.round(pct(stats[k].regrets, 0.95)),
                 meanOptimalityGapPct: Number(avg(stats[k].optGapsPct).toFixed(2)),
                 meanDowntimeHours: Number(avg(stats[k].downtimes).toFixed(2)),
                 stockoutRate: Number((stats[k].stockouts / 1000).toFixed(4)),

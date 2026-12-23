@@ -20,6 +20,10 @@ Deterministic seeded benchmark (`seed: 20261222`, `1,000` scenarios across 13 re
 | `ACCEPT_DELAY` | 908 | 70 (0) | 106 | 732 | 92 | ₹85,07,516 | ₹43,59,486 | 95.35h |
 | `EXPEDITE_ALL` | 828 | 0 (0) | 114 | 714 | 172 | ₹51,17,641 | ₹10,11,858 | 4.76h |
 
-- **Paired Savings (Shared Feasible Subsets):** `PROOFSHIFT_SAFE_BRIDGE` vs `ACCEPT_DELAY` mean `₹42,29,298` (median `₹37,42,207`, 95% bootstrap CI `[₹39,35,058, ₹45,21,550]`); vs `EXPEDITE_ALL` mean `₹8,69,126` (95% CI `[₹7,73,799, ₹9,66,867]`).
-- **Solver Latency:** `0.1382 ms` median, `0.4373 ms` P95.
+- **Paired Savings (10,000-Resample Bootstrap 95% CIs on Shared Feasible Subsets):**
+  - `PROOFSHIFT_SAFE_BRIDGE` vs `ACCEPT_DELAY` (`n = 908`): mean `₹42,29,298`, median `₹37,42,207`, 95% CI `[₹39,37,298, ₹45,17,730]`.
+  - `PROOFSHIFT_SAFE_BRIDGE` vs `EXPEDITE_ALL` (`n = 828`): mean `₹8,69,126`, 95% CI `[₹7,79,616, ₹9,66,044]`.
+  - `PROOFSHIFT_SAFE_BRIDGE` vs `CHEAPEST_QUOTED` (`n = 365`): mean `₹48,56,523`, 95% CI `[₹43,48,855, ₹53,55,536]`.
+- **Separated P95 Definitions (`artifacts/strategy-benchmark.json`):** `p95TotalCostFeasibleInr` (`₹72,85,881`), `p95RegretFeasibleInr` (`₹7,73,501`), and `p95DowntimeLossFeasibleInr` (95th percentile of `downtimeHours * downtimeRate` on feasible scenarios).
+- **Solver Latency:** `0.3368 ms` median, `1.043 ms` P95.
 - **Losing Examples (Feasible & Non-Optimal):** `PROOFSHIFT_SAFE_BRIDGE` lost on `SCN-0002` (`NORMAL_NO_DELAY`, `₹34,22,250` vs `CHEAPEST_QUOTED` `₹32,11,650`) and `SCN-0004` (`NORMAL_NO_DELAY`, `₹42,16,550` vs `₹39,57,070`).

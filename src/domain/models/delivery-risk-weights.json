@@ -14,18 +14,18 @@
     "order_dow"
   ],
   "numericMeans": {
-    "scheduled_shipping_days": 2.933754,
-    "order_item_quantity": 6.605729,
-    "order_line_count": 3.000291,
-    "order_month": 6.221792,
-    "order_dow": 3.013779
+    "scheduled_shipping_days": 2.933042,
+    "order_item_quantity": 6.604141,
+    "order_line_count": 3.00024,
+    "order_month": 6.195438,
+    "order_dow": 3.008366
   },
   "numericStds": {
-    "scheduled_shipping_days": 1.373303,
-    "order_item_quantity": 4.018271,
-    "order_line_count": 1.410903,
-    "order_month": 3.3061,
-    "order_dow": 1.998282
+    "scheduled_shipping_days": 1.374144,
+    "order_item_quantity": 4.017699,
+    "order_line_count": 1.410525,
+    "order_month": 3.296053,
+    "order_dow": 1.997169
   },
   "categoricalFeatures": [
     "shipping_mode",
@@ -106,29 +106,29 @@
     ]
   },
   "plattCalibration": {
-    "a": 0.97837337,
-    "b": -0.00139598
+    "a": 0.97911108,
+    "b": 0.02021432
   },
   "baselineModel": {
-    "globalPrior": 0.4263077,
+    "globalPrior": 0.42703365,
     "modeSmoothing": 10,
     "pairSmoothing": 20,
     "modeRates": {
       "First Class": {
         "mean": 0.0,
-        "count": 5768
+        "count": 5742
       },
       "Same Day": {
-        "mean": 0.53804615,
-        "count": 2037
+        "mean": 0.53857494,
+        "count": 2035
       },
       "Second Class": {
-        "mean": 0.19937779,
-        "count": 7393
+        "mean": 0.20029977,
+        "count": 7339
       },
       "Standard Class": {
-        "mean": 0.59973381,
-        "count": 22540
+        "mean": 0.60053536,
+        "count": 22415
       }
     },
     "pairRates": {
@@ -142,7 +142,7 @@
       },
       "First Class||Central Africa": {
         "mean": 0.0,
-        "count": 55
+        "count": 53
       },
       "First Class||Central America": {
         "mean": 0.0,
@@ -154,7 +154,7 @@
       },
       "First Class||East Africa": {
         "mean": 0.0,
-        "count": 52
+        "count": 50
       },
       "First Class||East of USA": {
         "mean": 0.0,
@@ -166,11 +166,11 @@
       },
       "First Class||Eastern Europe": {
         "mean": 0.0,
-        "count": 128
+        "count": 122
       },
       "First Class||North Africa": {
         "mean": 0.0,
-        "count": 87
+        "count": 82
       },
       "First Class||Northern Europe": {
         "mean": 0.0,
@@ -186,7 +186,7 @@
       },
       "First Class||South Asia": {
         "mean": 0.0,
-        "count": 337
+        "count": 336
       },
       "First Class||South of  USA ": {
         "mean": 0.0,
@@ -210,11 +210,11 @@
       },
       "First Class||West Africa": {
         "mean": 0.0,
-        "count": 92
+        "count": 86
       },
       "First Class||West Asia": {
         "mean": 0.0,
-        "count": 185
+        "count": 181
       },
       "First Class||West of USA ": {
         "mean": 0.0,
@@ -261,8 +261,8 @@
         "count": 35
       },
       "Same Day||North Africa": {
-        "mean": 0.5,
-        "count": 42
+        "mean": 0.525,
+        "count": 40
       },
       "Same Day||Northern Europe": {
         "mean": 0.68965517,
@@ -317,28 +317,28 @@
         "count": 241
       },
       "Second Class||Canada": {
-        "mean": 0.31034483,
-        "count": 29
+        "mean": 0.39130435,
+        "count": 23
       },
       "Second Class||Caribbean": {
         "mean": 0.16535433,
         "count": 254
       },
       "Second Class||Central Africa": {
-        "mean": 0.15625,
-        "count": 64
+        "mean": 0.16666667,
+        "count": 60
       },
       "Second Class||Central America": {
         "mean": 0.21484814,
         "count": 889
       },
       "Second Class||Central Asia": {
-        "mean": 0.10714286,
-        "count": 28
+        "mean": 0.11538462,
+        "count": 26
       },
       "Second Class||East Africa": {
-        "mean": 0.1884058,
-        "count": 69
+        "mean": 0.1969697,
+        "count": 66
       },
       "Second Class||East of USA": {
         "mean": 0.21307506,
@@ -349,12 +349,12 @@
         "count": 359
       },
       "Second Class||Eastern Europe": {
-        "mean": 0.21710526,
-        "count": 152
+        "mean": 0.23076923,
+        "count": 143
       },
       "Second Class||North Africa": {
-        "mean": 0.19130435,
-        "count": 115
+        "mean": 0.19642857,
+        "count": 112
       },
       "Second Class||Northern Europe": {
         "mean": 0.21005917,
@@ -369,8 +369,8 @@
         "count": 449
       },
       "Second Class||South Asia": {
-        "mean": 0.1975,
-        "count": 400
+        "mean": 0.19847328,
+        "count": 393
       },
       "Second Class||South of  USA ": {
         "mean": 0.16605166,
@@ -381,8 +381,8 @@
         "count": 467
       },
       "Second Class||Southern Africa": {
-        "mean": 0.22222222,
-        "count": 36
+        "mean": 0.24242424,
+        "count": 33
       },
       "Second Class||Southern Europe": {
         "mean": 0.21993127,
@@ -393,44 +393,44 @@
         "count": 375
       },
       "Second Class||West Africa": {
-        "mean": 0.22535211,
-        "count": 142
+        "mean": 0.23308271,
+        "count": 133
       },
       "Second Class||West Asia": {
-        "mean": 0.20338983,
-        "count": 236
+        "mean": 0.2034632,
+        "count": 231
       },
       "Second Class||West of USA ": {
         "mean": 0.20238095,
         "count": 504
       },
       "Second Class||Western Europe": {
-        "mean": 0.18716578,
-        "count": 935
+        "mean": 0.18669528,
+        "count": 932
       },
       "Standard Class||Canada": {
-        "mean": 0.65957447,
-        "count": 94
+        "mean": 0.67032967,
+        "count": 91
       },
       "Standard Class||Caribbean": {
         "mean": 0.62139423,
         "count": 832
       },
       "Standard Class||Central Africa": {
-        "mean": 0.55940594,
-        "count": 202
+        "mean": 0.5678392,
+        "count": 199
       },
       "Standard Class||Central America": {
         "mean": 0.60022736,
         "count": 2639
       },
       "Standard Class||Central Asia": {
-        "mean": 0.68918919,
-        "count": 74
+        "mean": 0.69014085,
+        "count": 71
       },
       "Standard Class||East Africa": {
-        "mean": 0.60591133,
-        "count": 203
+        "mean": 0.61878453,
+        "count": 181
       },
       "Standard Class||East of USA": {
         "mean": 0.59159159,
@@ -441,12 +441,12 @@
         "count": 1175
       },
       "Standard Class||Eastern Europe": {
-        "mean": 0.56629213,
-        "count": 445
+        "mean": 0.57176471,
+        "count": 425
       },
       "Standard Class||North Africa": {
-        "mean": 0.62340967,
-        "count": 393
+        "mean": 0.62337662,
+        "count": 385
       },
       "Standard Class||Northern Europe": {
         "mean": 0.60973282,
@@ -461,8 +461,8 @@
         "count": 1475
       },
       "Standard Class||South Asia": {
-        "mean": 0.60512367,
-        "count": 1132
+        "mean": 0.60857909,
+        "count": 1119
       },
       "Standard Class||South of  USA ": {
         "mean": 0.58411844,
@@ -473,8 +473,8 @@
         "count": 1501
       },
       "Standard Class||Southern Africa": {
-        "mean": 0.61842105,
-        "count": 152
+        "mean": 0.64084507,
+        "count": 142
       },
       "Standard Class||Southern Europe": {
         "mean": 0.62290227,
@@ -485,20 +485,20 @@
         "count": 1073
       },
       "Standard Class||West Africa": {
-        "mean": 0.6440678,
-        "count": 413
+        "mean": 0.64912281,
+        "count": 399
       },
       "Standard Class||West Asia": {
-        "mean": 0.58823529,
-        "count": 646
+        "mean": 0.59223301,
+        "count": 618
       },
       "Standard Class||West of USA ": {
         "mean": 0.6035503,
         "count": 1521
       },
       "Standard Class||Western Europe": {
-        "mean": 0.5874177,
-        "count": 2734
+        "mean": 0.58726674,
+        "count": 2733
       }
     }
   }
