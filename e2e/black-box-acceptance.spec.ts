@@ -867,10 +867,21 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       for (const col of [/Expected Economic Loss/i, /P95 Loss/i, /CVaR 95%/i, /On-Time Delivery/i, /^No-Stockout$/i, /^Stockout$/i, /Feasibility Rate/i]) {
         await expect(page.getByRole("columnheader", { name: col })).toBeVisible();
       }
+      for (const st of ["ACCEPT_DELAY", "EXPEDITE_ALL", "MINIMUM_SAFE_BRIDGE", "CUSTOM_QUANTITY"]) {
+        const rowTxt = await page.locator("tbody tr").filter({ hasText: st }).innerText();
+        expect(rowTxt).toMatch(/₹/);
+        expect(rowTxt).toMatch(/%/);
+      }
       const acceptRow1 = await page.locator("tbody tr").filter({ hasText: "ACCEPT_DELAY" }).innerText();
-      // Deterministic repeatability with identical seed
+      // Deterministic repeatability with identical seed + Cancel/Restart responsiveness
       await page.getByRole("button", { name: /Reset assumptions/i }).click();
       await page.getByRole("button", { name: /Run 10,000 Simulations/i }).click();
+      const cancelMcBtn = page.getByRole("button", { name: /^Cancel$/i });
+      if (await cancelMcBtn.isVisible().catch(() => false)) {
+        await cancelMcBtn.click();
+        await expect(page.getByRole("button", { name: /Run 10,000 Simulations/i })).toBeEnabled();
+        await page.getByRole("button", { name: /Run 10,000 Simulations/i }).click();
+      }
       await expect(page.getByText(/10,000 CRN futures/i)).toBeVisible({ timeout: 20_000 });
       const acceptRow2 = await page.locator("tbody tr").filter({ hasText: "ACCEPT_DELAY" }).innerText();
       expect(acceptRow2).toBe(acceptRow1);

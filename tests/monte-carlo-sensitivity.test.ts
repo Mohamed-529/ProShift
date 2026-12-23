@@ -181,5 +181,91 @@ describe("10,000-Run Monte Carlo Sensitivity Engine", () => {
     const d3 = Object.fromEntries(exactDeadline.strategies.map((s) => [s.strategy, s]));
     expect(d3["ACCEPT_DELAY"]?.onTimeDeliveryProbability).toBe(1);
     expect(d3["ACCEPT_DELAY"]?.noStockoutProbability).toBe(1);
+
+    // 5. Negative assertion: naive 1 - stockout equivalence fails on delayed-without-stockout
+    expect(d0["ACCEPT_DELAY"]?.onTimeDeliveryProbability).not.toBe(
+      Number((1 - (d0["ACCEPT_DELAY"]?.stockoutProbability ?? 0)).toFixed(4))
+    );
+  });
+
+  it("matches an independent reference Monte Carlo evaluator across all 4 strategies (P50, P95, CVaR95, probabilities, feasibility)", () => {
+    const cfg: MonteCarloConfig = {
+      ...BASE_MC,
+      runs: 1000,
+      seed: 424242,
+      confirmedCapacityUnits: 2350, // MINIMUM_SAFE_BRIDGE (2334) feasible; CUSTOM_QUANTITY (2400) & EXPEDITE_ALL (5000) infeasible
+      lateProbability: 0.5,
+      capeShockProbability: 0.1,
+      consumptionCv: 0,
+      freightCv: 0,
+      delayCv: 0,
+    };
+    const res = runMonteCarloSensitivity(cfg);
+
+    // Independent reference calculation (separate Mulberry32 & quantile logic)
+    let a = cfg.seed >>> 0;
+    const nextRng = () => {
+      a |= 0;
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const stratList = [
+      { name: "ACCEPT_DELAY", q: 0 },
+      { name: "EXPEDITE_ALL", q: cfg.orderQuantityUnits },
+      { name: "MINIMUM_SAFE_BRIDGE", q: cfg.minimumSafeBridgeUnits },
+      { name: "CUSTOM_QUANTITY", q: cfg.customExpediteUnits },
+    ] as const;
+    const refCosts: Record<string, number[]> = { ACCEPT_DELAY: [], EXPEDITE_ALL: [], MINIMUM_SAFE_BRIDGE: [], CUSTOM_QUANTITY: [] };
+    const refStockout: Record<string, number> = { ACCEPT_DELAY: 0, EXPEDITE_ALL: 0, MINIMUM_SAFE_BRIDGE: 0, CUSTOM_QUANTITY: 0 };
+    const refOnTime: Record<string, number> = { ACCEPT_DELAY: 0, EXPEDITE_ALL: 0, MINIMUM_SAFE_BRIDGE: 0, CUSTOM_QUANTITY: 0 };
+
+    for (let i = 0; i < cfg.runs; i += 1) {
+      // Consume exact box-muller + uniform sequence
+      for (let k = 0; k < 4; k += 1) nextRng();
+      const uLate = nextRng();
+      const uCape = nextRng();
+      const uCapeDur = nextRng();
+      nextRng();
+      let extra = 0;
+      if (uLate < cfg.lateProbability) extra += cfg.meanLateDelayHours;
+      if (uCape < cfg.capeShockProbability) extra += (20 + 8 * uCapeDur) * 24;
+
+      const burn = cfg.dailyConsumptionUnits / 24;
+      const runway = cfg.availableInventoryUnits / burn;
+      const stdArr = cfg.baseStandardArrivalHours + extra;
+      const emgArr = cfg.baseEmergencyArrivalHours;
+
+      for (const st of stratList) {
+        const bal = cfg.orderQuantityUnits - st.q;
+        const initGap = st.q > 0 ? Math.max(0, emgArr - runway) : Math.max(0, stdArr - runway);
+        const covAfter = runway + st.q / burn;
+        const balGap = st.q > 0 && bal > 0 ? Math.max(0, stdArr - covAfter) : 0;
+        const dt = initGap + balGap;
+        const cost = cfg.orderQuantityUnits * cfg.baseUnitPriceInr + st.q * cfg.baseExpeditePremiumPerUnitInr + dt * cfg.downtimeCostPerHourInr;
+        refCosts[st.name]?.push(cost);
+        if (dt > 0) refStockout[st.name] = (refStockout[st.name] ?? 0) + 1;
+        const onTime = (bal === 0 || stdArr <= cfg.baseStandardArrivalHours) && (st.q === 0 || emgArr <= cfg.baseEmergencyArrivalHours);
+        if (onTime) refOnTime[st.name] = (refOnTime[st.name] ?? 0) + 1;
+      }
+    }
+
+    for (const s of res.strategies) {
+      const sorted = [...(refCosts[s.strategy] ?? [])].sort((x, y) => x - y);
+      const mean = sorted.reduce((acc, v) => acc + v, 0) / cfg.runs;
+      const p50 = sorted[Math.floor(cfg.runs * 0.5)] ?? 0;
+      const p95Idx = Math.floor(cfg.runs * 0.95);
+      const p95 = sorted[p95Idx] ?? 0;
+      const cvar95 = sorted.slice(p95Idx).reduce((acc, v) => acc + v, 0) / (cfg.runs - p95Idx);
+      expect(s.expectedCostInr).toBe(Math.round(mean));
+      expect(s.p50CostInr).toBe(Math.round(p50));
+      expect(s.p95CostInr).toBe(Math.round(p95));
+      expect(s.cvar95CostInr).toBe(Math.round(cvar95));
+      expect(s.stockoutProbability).toBe(Number(((refStockout[s.strategy] ?? 0) / cfg.runs).toFixed(4)));
+      expect(s.noStockoutProbability).toBe(Number((1 - s.stockoutProbability).toFixed(4)));
+      expect(s.onTimeDeliveryProbability).toBe(Number(((refOnTime[s.strategy] ?? 0) / cfg.runs).toFixed(4)));
+      expect(s.feasibleRate).toBe(s.fixedExpeditedUnits <= cfg.confirmedCapacityUnits ? 1 : 0);
+    }
   });
 });

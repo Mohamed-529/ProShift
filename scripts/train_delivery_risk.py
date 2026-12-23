@@ -38,6 +38,9 @@ CSV_PATH = ROOT / "data" / "DataCoSupplyChainDataset.csv"
 OUT_MODEL_PATH = ROOT / "src" / "domain" / "models" / "delivery-risk-weights.json"
 OUT_REPORT_PATH = ROOT / "artifacts" / "ml-training-report.json"
 OUT_GOLDEN_PATH = ROOT / "artifacts" / "ml-golden-fixtures.json"
+OUT_HOLDOUT_PATH = ROOT / "artifacts" / "ml-holdout-9435.json"
+OUT_FIXTURE_GOLDEN_PATH = ROOT / "tests" / "fixtures" / "ml" / "golden-fixtures.json"
+OUT_FIXTURE_META_PATH = ROOT / "tests" / "fixtures" / "ml" / "training-metadata.json"
 
 NUMERIC_FEATURES = ["scheduled_shipping_days", "order_item_quantity", "order_line_count", "order_month", "order_dow"]
 CATEGORICAL_FEATURES = ["shipping_mode", "order_region", "market", "category_name", "customer_segment"]
@@ -435,6 +438,32 @@ def main() -> int:
         })
     OUT_GOLDEN_PATH.parent.mkdir(parents=True, exist_ok=True)
     OUT_GOLDEN_PATH.write_text(json.dumps(golden_rows, indent=2), encoding="utf-8")
+    OUT_FIXTURE_GOLDEN_PATH.parent.mkdir(parents=True, exist_ok=True)
+    OUT_FIXTURE_GOLDEN_PATH.write_text(json.dumps(golden_rows, indent=2), encoding="utf-8")
+
+    # Export full distinct held-out test partition (9,435 orders, anonymized orderKey) for offline TS parity & timing
+    holdout_rows = []
+    for i in range(len(test_df)):
+        row = test_df.iloc[i]
+        order_key = hashlib.sha256(str(row["Order Id"]).encode("utf-8")).hexdigest()[:16]
+        holdout_rows.append({
+            "orderKey": order_key,
+            "input": {
+                "scheduledShippingDays": int(row["scheduled_shipping_days"]),
+                "orderItemQuantity": int(row["order_item_quantity"]),
+                "orderLineCount": int(row["order_line_count"]),
+                "orderMonth": int(row["order_month"]),
+                "orderDow": int(row["order_dow"]),
+                "shippingMode": str(row["shipping_mode"]),
+                "orderRegion": str(row["order_region"]),
+                "market": str(row["market"]),
+                "categoryName": str(row["category_name"]),
+                "customerSegment": str(row["customer_segment"]),
+            },
+            "expectedRawProb": round(float(test_raw[i]), 8),
+            "expectedCalibratedProb": round(float(test_cal[i]), 8),
+        })
+    OUT_HOLDOUT_PATH.write_text(json.dumps(holdout_rows), encoding="utf-8")
 
     total_train_sec = time.perf_counter() - t_start
     report = {
@@ -488,6 +517,7 @@ def main() -> int:
         "artifactBytes": int(OUT_MODEL_PATH.stat().st_size),
     }
     OUT_REPORT_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
+    OUT_FIXTURE_META_PATH.write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps({
         "status": "TRAINED_REAL_DATACO_V5",
         "selectedModel": winner_name,

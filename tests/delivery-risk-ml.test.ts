@@ -37,7 +37,7 @@ const SYNTHETIC_ARTIFACT: DeliveryRiskModelArtifact = {
 describe("IMP-4 — Historical Delivery-Risk Model & Cross-Runtime Parity", () => {
   it("verifies Python vs TypeScript prediction parity <= 1e-6 across 25 unseen DataCo V5 golden fixtures", () => {
     const modelPath = path.resolve(process.cwd(), "src/domain/models/delivery-risk-weights.json");
-    const goldenPath = path.resolve(process.cwd(), "artifacts/ml-golden-fixtures.json");
+    const goldenPath = path.resolve(process.cwd(), "tests/fixtures/ml/golden-fixtures.json");
     expect(fs.existsSync(modelPath)).toBe(true);
     expect(fs.existsSync(goldenPath)).toBe(true);
 
@@ -180,9 +180,9 @@ describe("IMP-4 — Historical Delivery-Risk Model & Cross-Runtime Parity", () =
   });
 
   it("verifies ML temporal causality, zero leaky features, negative leakage rejection, and TypeScript inference timing", () => {
-    const reportPath = path.resolve(process.cwd(), "artifacts/ml-training-report.json");
+    const reportPath = path.resolve(process.cwd(), "tests/fixtures/ml/training-metadata.json");
     const modelPath = path.resolve(process.cwd(), "src/domain/models/delivery-risk-weights.json");
-    const goldenPath = path.resolve(process.cwd(), "artifacts/ml-golden-fixtures.json");
+    const goldenPath = path.resolve(process.cwd(), "tests/fixtures/ml/golden-fixtures.json");
 
     const report = JSON.parse(fs.readFileSync(reportPath, "utf8")) as {
       partitions: {

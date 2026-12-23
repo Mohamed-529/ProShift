@@ -1,0 +1,402 @@
+[
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 10,
+      "orderLineCount": 5,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Western Europe",
+      "market": "Europe",
+      "categoryName": "Cardio Equipment",
+      "customerSegment": "Consumer"
+    },
+    "expectedRawProb": 0.58736257,
+    "expectedCalibratedProb": 0.5904708
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 1,
+      "orderLineCount": 1,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Western Europe",
+      "market": "Europe",
+      "categoryName": "Fishing",
+      "customerSegment": "Corporate"
+    },
+    "expectedRawProb": 0.58736257,
+    "expectedCalibratedProb": 0.5904708
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 1,
+      "orderItemQuantity": 12,
+      "orderLineCount": 5,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "First Class",
+      "orderRegion": "Western Europe",
+      "market": "Europe",
+      "categoryName": "Cleats",
+      "customerSegment": "Consumer"
+    },
+    "expectedRawProb": 1.969e-05,
+    "expectedCalibratedProb": 2.52e-05
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 1,
+      "orderItemQuantity": 13,
+      "orderLineCount": 5,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "First Class",
+      "orderRegion": "Western Europe",
+      "market": "Europe",
+      "categoryName": "Shop By Sport",
+      "customerSegment": "Consumer"
+    },
+    "expectedRawProb": 1.969e-05,
+    "expectedCalibratedProb": 2.52e-05
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 2,
+      "orderItemQuantity": 10,
+      "orderLineCount": 4,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Second Class",
+      "orderRegion": "Western Europe",
+      "market": "Europe",
+      "categoryName": "Women's Apparel",
+      "customerSegment": "Consumer"
+    },
+    "expectedRawProb": 0.18698757,
+    "expectedCalibratedProb": 0.19485144
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 2,
+      "orderItemQuantity": 11,
+      "orderLineCount": 3,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Second Class",
+      "orderRegion": "Northern Europe",
+      "market": "Europe",
+      "categoryName": "Women's Apparel",
+      "customerSegment": "Consumer"
+    },
+    "expectedRawProb": 0.20953119,
+    "expectedCalibratedProb": 0.2175836
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 2,
+      "orderItemQuantity": 1,
+      "orderLineCount": 1,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Second Class",
+      "orderRegion": "Northern Europe",
+      "market": "Europe",
+      "categoryName": "Cardio Equipment",
+      "customerSegment": "Home Office"
+    },
+    "expectedRawProb": 0.20953119,
+    "expectedCalibratedProb": 0.2175836
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 11,
+      "orderLineCount": 5,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Western Europe",
+      "market": "Europe",
+      "categoryName": "Women's Apparel",
+      "customerSegment": "Home Office"
+    },
+    "expectedRawProb": 0.58736257,
+    "expectedCalibratedProb": 0.5904708
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 10,
+      "orderLineCount": 3,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Western Europe",
+      "market": "Europe",
+      "categoryName": "Women's Apparel",
+      "customerSegment": "Consumer"
+    },
+    "expectedRawProb": 0.58736257,
+    "expectedCalibratedProb": 0.5904708
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 2,
+      "orderItemQuantity": 8,
+      "orderLineCount": 4,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Second Class",
+      "orderRegion": "Western Europe",
+      "market": "Europe",
+      "categoryName": "Water Sports",
+      "customerSegment": "Home Office"
+    },
+    "expectedRawProb": 0.18698757,
+    "expectedCalibratedProb": 0.19485144
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 1,
+      "orderItemQuantity": 1,
+      "orderLineCount": 1,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "First Class",
+      "orderRegion": "Western Europe",
+      "market": "Europe",
+      "categoryName": "Camping & Hiking",
+      "customerSegment": "Consumer"
+    },
+    "expectedRawProb": 1.969e-05,
+    "expectedCalibratedProb": 2.52e-05
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 1,
+      "orderItemQuantity": 4,
+      "orderLineCount": 2,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "First Class",
+      "orderRegion": "Western Europe",
+      "market": "Europe",
+      "categoryName": "Men's Footwear",
+      "customerSegment": "Consumer"
+    },
+    "expectedRawProb": 1.969e-05,
+    "expectedCalibratedProb": 2.52e-05
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 1,
+      "orderLineCount": 1,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Western Europe",
+      "market": "Europe",
+      "categoryName": "Fishing",
+      "customerSegment": "Consumer"
+    },
+    "expectedRawProb": 0.58736257,
+    "expectedCalibratedProb": 0.5904708
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 2,
+      "orderLineCount": 1,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Western Europe",
+      "market": "Europe",
+      "categoryName": "Shop By Sport",
+      "customerSegment": "Corporate"
+    },
+    "expectedRawProb": 0.58736257,
+    "expectedCalibratedProb": 0.5904708
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 2,
+      "orderLineCount": 2,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Southern Europe",
+      "market": "Europe",
+      "categoryName": "Fishing",
+      "customerSegment": "Corporate"
+    },
+    "expectedRawProb": 0.62246772,
+    "expectedCalibratedProb": 0.62476072
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 1,
+      "orderItemQuantity": 5,
+      "orderLineCount": 3,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "First Class",
+      "orderRegion": "Southern Europe",
+      "market": "Europe",
+      "categoryName": "Camping & Hiking",
+      "customerSegment": "Corporate"
+    },
+    "expectedRawProb": 5.419e-05,
+    "expectedCalibratedProb": 6.789e-05
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 13,
+      "orderLineCount": 4,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Southern Europe",
+      "market": "Europe",
+      "categoryName": "Indoor/Outdoor Games",
+      "customerSegment": "Consumer"
+    },
+    "expectedRawProb": 0.62246772,
+    "expectedCalibratedProb": 0.62476072
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 3,
+      "orderLineCount": 2,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Southern Europe",
+      "market": "Europe",
+      "categoryName": "Fishing",
+      "customerSegment": "Corporate"
+    },
+    "expectedRawProb": 0.62246772,
+    "expectedCalibratedProb": 0.62476072
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 1,
+      "orderLineCount": 1,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Southern Europe",
+      "market": "Europe",
+      "categoryName": "Fishing",
+      "customerSegment": "Home Office"
+    },
+    "expectedRawProb": 0.62246772,
+    "expectedCalibratedProb": 0.62476072
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 1,
+      "orderLineCount": 1,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Southern Europe",
+      "market": "Europe",
+      "categoryName": "Camping & Hiking",
+      "customerSegment": "Home Office"
+    },
+    "expectedRawProb": 0.62246772,
+    "expectedCalibratedProb": 0.62476072
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 10,
+      "orderLineCount": 4,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Southern Europe",
+      "market": "Europe",
+      "categoryName": "Indoor/Outdoor Games",
+      "customerSegment": "Corporate"
+    },
+    "expectedRawProb": 0.62246772,
+    "expectedCalibratedProb": 0.62476072
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 9,
+      "orderLineCount": 5,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Western Europe",
+      "market": "Europe",
+      "categoryName": "Cleats",
+      "customerSegment": "Corporate"
+    },
+    "expectedRawProb": 0.58736257,
+    "expectedCalibratedProb": 0.5904708
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 1,
+      "orderLineCount": 1,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Northern Europe",
+      "market": "Europe",
+      "categoryName": "Water Sports",
+      "customerSegment": "Consumer"
+    },
+    "expectedRawProb": 0.60955914,
+    "expectedCalibratedProb": 0.61215236
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 1,
+      "orderLineCount": 1,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Northern Europe",
+      "market": "Europe",
+      "categoryName": "Men's Footwear",
+      "customerSegment": "Consumer"
+    },
+    "expectedRawProb": 0.60955914,
+    "expectedCalibratedProb": 0.61215236
+  },
+  {
+    "input": {
+      "scheduledShippingDays": 4,
+      "orderItemQuantity": 4,
+      "orderLineCount": 2,
+      "orderMonth": 9,
+      "orderDow": 1,
+      "shippingMode": "Standard Class",
+      "orderRegion": "Northern Europe",
+      "market": "Europe",
+      "categoryName": "Golf Shoes",
+      "customerSegment": "Consumer"
+    },
+    "expectedRawProb": 0.60955914,
+    "expectedCalibratedProb": 0.61215236
+  }
+]
