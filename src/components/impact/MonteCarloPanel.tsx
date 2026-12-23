@@ -274,6 +274,7 @@ export function MonteCarloPanel({
                   <tr>
                     <th className="px-3 py-2">Strategy</th>
                     <th className="px-3 py-2">Expected Economic Loss</th>
+                    <th className="px-3 py-2">P50 Median</th>
                     <th className="px-3 py-2">P95 Loss</th>
                     <th className="px-3 py-2">CVaR 95%</th>
                     <th className="px-3 py-2">On-Time Delivery</th>
@@ -287,6 +288,7 @@ export function MonteCarloPanel({
                     <tr key={s.strategy}>
                       <td className="px-3 py-2 font-semibold">{s.strategy}</td>
                       <td className="px-3 py-2">{formatInr(s.expectedCostInr)}</td>
+                      <td className="px-3 py-2">{formatInr(s.p50CostInr)}</td>
                       <td className="px-3 py-2">{formatInr(s.p95CostInr)}</td>
                       <td className="px-3 py-2">{formatInr(s.cvar95CostInr)}</td>
                       <td className="px-3 py-2">{(s.onTimeDeliveryProbability * 100).toFixed(1)}%</td>

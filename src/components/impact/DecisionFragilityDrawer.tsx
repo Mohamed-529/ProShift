@@ -100,9 +100,12 @@ export function DecisionFragilityDrawer({
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left text-[13px] font-semibold text-on-surface hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F4C5C]"
       >
-        <span className="flex items-center gap-2">
+        <span className="flex flex-wrap items-center gap-2">
           <ShieldAlert className="h-4 w-4 text-[#D95D39]" aria-hidden="true" />
           <span>Stress Test Decision — How fragile is this decision?</span>
+          <span className="rounded bg-[#FFF1E6] px-2 py-0.5 font-mono text-[10px] font-medium text-[#C14D17]">
+            Sensitivity: +0h..+72h delay &amp; burn-rate tipping point
+          </span>
         </span>
         {open ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
       </button>

@@ -229,12 +229,18 @@ export function EmailReviewHoldView({
     return (
       <pre className="whitespace-pre-wrap font-mono text-[13px] leading-6 text-on-surface">
         {text.slice(0, idx)}
-        <span
+        <mark
           ref={excerptRef}
+          data-span-start={idx}
+          data-span-end={idx + excerpt.length}
+          title={`Grounded span [${idx}, ${idx + excerpt.length}]`}
           className="rounded bg-deadline-container px-1 py-0.5 font-semibold text-on-deadline-container ring-1 ring-deadline/40"
         >
           {excerpt}
-        </span>
+          <span className="ml-1.5 rounded bg-surface px-1 py-0.2 font-mono text-[10px] font-medium text-[#0F4C5C]">
+            [{idx}:{idx + excerpt.length}]
+          </span>
+        </mark>
         {text.slice(idx + excerpt.length)}
       </pre>
     );
