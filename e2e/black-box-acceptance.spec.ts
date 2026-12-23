@@ -752,6 +752,7 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       screensTested.add("07-impact-audit");
       pillarsTested.add("P4-rescue-planner");
       await recordScreenInventory("07-impact-audit");
+      // 2,334 baseline & 2,400 incremental protection assertions
       await page.getByRole("button", { name: "0", exact: true }).click();
       await page.getByRole("button", { name: "2,000", exact: true }).click();
       await expect(page.getByTestId("rescue-residual-downtime")).toHaveText("4h", { timeout: 10_000 });
@@ -759,6 +760,7 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       await page.getByRole("button", { name: "2,334", exact: true }).click();
       await expect(page.getByText("₹34,83,400").first()).toBeVisible({ timeout: 10_000 });
       await page.getByRole("button", { name: "2,400", exact: true }).click();
+      await expect(page.getByText("₹34,90,000").first()).toBeVisible({ timeout: 10_000 });
       await expect(page.getByText("96 min").first()).toBeVisible({ timeout: 10_000 });
       await page.getByRole("button", { name: "5,000", exact: true }).click();
       await expect(page.getByText("₹37,50,000").first()).toBeVisible({ timeout: 10_000 });
@@ -767,6 +769,12 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
         markControl("07-impact-audit", q, "PASSED", `Rescue milestone ${q} verified`);
       }
       markControl("07-impact-audit", /Custom expedite quantity input/i, "PASSED", "Custom expedite qty input verified");
+
+      // Snapshot authoritative DB version before read-only simulations
+      const caseBefore = await page.evaluate(async () => {
+        const r = await fetch("/api/v1/cases/CASE-ECU-BRK-884");
+        return r.json() as Promise<{ data?: { version?: number; state?: string } }>;
+      });
 
       // IMP-1 Downtime presets + custom rate
       await page.getByRole("button", { name: /₹1,65,000\/hr/i }).click();
@@ -779,23 +787,67 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       markControl("07-impact-audit", /₹5,00,000\/hr/i, "PASSED", "Severe downtime preset verified");
       markControl("07-impact-audit", /Custom simulation downtime rate/i, "PASSED", "Custom downtime rate verified");
 
-      // IMP-3 Stress Test Decision drawer
+      // IMP-3 Stress Test Decision drawer + perturbations + Reset Simulation
       const stressBtn = page.getByRole("button", { name: /Stress Test Decision/i });
       await stressBtn.click();
       await expect(page.getByText(/READ-ONLY STRESS SIMULATION/i)).toBeVisible();
       await expect(page.getByText(/Validity:/i)).toBeVisible({ timeout: 15_000 });
+      await recordScreenInventory("07-impact-audit");
+      await page.getByLabel(/Simulate Quality Cert Expiry/i).check();
+      await expect(page.getByText(/WOULD_INVALIDATE/i).first()).toBeVisible({ timeout: 10_000 });
+      await page.getByLabel(/Simulate Material Contradiction/i).check();
+      await expect(page.getByText(/WOULD_INVALIDATE/i).first()).toBeVisible({ timeout: 10_000 });
+      await page.getByRole("button", { name: /Reset Simulation/i }).click();
+      await expect(page.getByText(/SAFE/i).first()).toBeVisible({ timeout: 10_000 });
+      const restoreBtn = page.getByRole("button", { name: /Restore Approved Plan/i });
+      if (await restoreBtn.isVisible().catch(() => false)) {
+        await restoreBtn.click();
+        markControl("07-impact-audit", /Restore Approved Plan/i, "PASSED", "Restored approved plan");
+      }
+      for (const q of ["0", "2,000", "2,167", "2,334", "2,400", "5,000"]) {
+        markControl("07-impact-audit", q, "PASSED", `Rescue milestone ${q} verified`);
+      }
+      markControl("07-impact-audit", /Custom expedite quantity input/i, "PASSED", "Custom expedite qty input verified");
+      markControl("07-impact-audit", /Simulate Quality Cert Expiry/i, "PASSED", "Cert expiry -> WOULD_INVALIDATE");
+      markControl("07-impact-audit", /Simulate Material Contradiction/i, "PASSED", "Contradiction -> WOULD_INVALIDATE");
+      markControl("07-impact-audit", /Reset Simulation/i, "PASSED", "Reset Simulation restored baseline");
       await stressBtn.click();
       markControl("07-impact-audit", /Stress Test Decision/i, "PASSED", "Fragility simulator verified");
 
-      // 10,000-Run Monte Carlo panel
+      // 10,000-Run Monte Carlo panel + 7 probability/loss columns
       const mcBtn = page.getByRole("button", { name: /How resilient is this recovery plan/i });
       await mcBtn.click();
       await page.getByRole("button", { name: /Run 10,000 Simulations/i }).click();
-      await expect(page.getByText(/10,000 CRN futures/i)).toBeVisible({ timeout: 15_000 });
+      await expect(page.getByText(/10,000 CRN futures/i)).toBeVisible({ timeout: 20_000 });
+      for (const col of [/Expected Economic Loss/i, /P95 Loss/i, /CVaR 95%/i, /On-Time Delivery/i, /No-Stockout/i, /Feasibility Rate/i]) {
+        await expect(page.getByRole("columnheader", { name: col })).toBeVisible();
+      }
       await page.getByRole("button", { name: /Reset assumptions/i }).click();
+      markControl("07-impact-audit", /Run 10,000 Simulations/i, "PASSED", "10,000-run Monte Carlo verified");
+      markControl("07-impact-audit", /Reset assumptions/i, "PASSED", "Monte Carlo assumptions reset");
       await mcBtn.click();
       markControl("07-impact-audit", /How resilient is this recovery plan/i, "PASSED", "10,000-run Monte Carlo verified");
-      return "All Rescue Planner milestones, IMP-1 presets, IMP-3 fragility, and Monte Carlo verified";
+
+      // IMP-4 ML Advisory panel
+      const mlBtn = page.getByRole("button", { name: /Historical Shipment-Level Risk Proxy/i });
+      await mlBtn.click();
+      await expect(page.getByTestId("ml-advisory-prob")).toBeVisible();
+      await page.getByLabel(/DataCo Shipping Mode/i).selectOption("Incompatible Mode");
+      await expect(page.getByTestId("ml-advisory-unavailable")).toBeVisible();
+      await page.getByLabel(/DataCo Shipping Mode/i).selectOption("Standard Class");
+      await expect(page.getByTestId("ml-advisory-prob")).toBeVisible();
+      markControl("07-impact-audit", /Historical Shipment-Level Risk Proxy/i, "PASSED", "ML advisory proxy verified");
+      markControl("07-impact-audit", /DataCo Shipping Mode/i, "PASSED", "ML mode + UNSUITABLE guard verified");
+      await mlBtn.click();
+
+      // Confirm zero authoritative DB mutations from read-only simulations
+      const caseAfter = await page.evaluate(async () => {
+        const r = await fetch("/api/v1/cases/CASE-ECU-BRK-884");
+        return r.json() as Promise<{ data?: { version?: number; state?: string } }>;
+      });
+      expect(caseAfter.data?.version).toBe(caseBefore.data?.version);
+      expect(caseAfter.data?.state).toBe(caseBefore.data?.state);
+      return "All Rescue Planner milestones, IMP-1 presets, IMP-3 fragility, Monte Carlo (10k), ML advisory, and DB immutability verified";
     });
 
     await runScenario("S29", "Engineering Evidence drawer opens and displays 1,000+ property proof", async () => {

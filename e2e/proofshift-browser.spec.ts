@@ -50,6 +50,7 @@ test.beforeAll(async () => {
         ...process.env,
         NODE_ENV: "production",
         ENABLE_DEMO_ENDPOINTS: "true",
+        ERP_SANDBOX_ENABLED: "false",
         MONGODB_URI: cfg.mongoUri,
         MONGODB_DB_NAME: PW_DB_NAME,
         GEMINI_API_KEY: cfg.geminiApiKey,

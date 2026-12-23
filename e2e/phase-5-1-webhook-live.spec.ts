@@ -40,7 +40,12 @@ test.describe("Phase 5.1 — Live External ERP Webhook Delivery Verification", (
   test.beforeAll(async () => {
     serverProc = spawn("npx", ["next", "start", "-p", String(PORT)], {
       cwd: process.cwd(),
-      env: { ...process.env, ALLOWED_ORIGINS: BASE_URL, ENABLE_DEMO_ENDPOINTS: "true" },
+      env: {
+        ...process.env,
+        ALLOWED_ORIGINS: BASE_URL,
+        ENABLE_DEMO_ENDPOINTS: "true",
+        ERP_SANDBOX_ENABLED: "true",
+      },
       shell: true,
       stdio: "pipe",
     });
@@ -59,9 +64,7 @@ test.describe("Phase 5.1 — Live External ERP Webhook Delivery Verification", (
     const env = readEnvLocal();
     const sandboxUrl = env.ERP_SANDBOX_URL ?? process.env.ERP_SANDBOX_URL ?? "";
     const webhookSecret = env.ERP_WEBHOOK_SECRET ?? process.env.ERP_WEBHOOK_SECRET ?? "";
-    const sandboxEnabled = env.ERP_SANDBOX_ENABLED ?? process.env.ERP_SANDBOX_ENABLED ?? "";
 
-    expect(sandboxEnabled).toBe("true");
     expect(sandboxUrl.startsWith("https://webhook.site/")).toBe(true);
     expect(webhookSecret.length).toBeGreaterThanOrEqual(32);
 
@@ -99,8 +102,48 @@ test.describe("Phase 5.1 — Live External ERP Webhook Delivery Verification", (
     ]);
     await expect(page.getByText(/Approved SUP-B/i)).toBeVisible({ timeout: 20_000 });
 
-    // 3. Navigate to Impact & Audit (Screen 06) and click Generate Verified Recovery Pack (Screen 08)
+    // 3. Trigger controlled 7-day late supplier update -> REVIEW_HOLD -> QUALITY_LEAD Verify -> INVALIDATED_REOPENED
+    await page.goto(`${BASE_URL}/cases/CASE-ECU-BRK-884/review-hold`, { waitUntil: "networkidle" });
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes("/simulate-late-email") && r.status() === 201, { timeout: 25_000 }),
+      page.getByRole("button", { name: /Simulate Late Email/i }).click(),
+    ]);
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes("/api/v1/demo/switch-role") && r.status() === 200),
+      page.locator("#demo-role-select").selectOption("QUALITY_LEAD"),
+    ]);
+    const verifyBtns = page.getByRole("button", { name: /^Verify$/i });
+    await expect(verifyBtns.first()).toBeVisible({ timeout: 10_000 });
+    const verifyCount = await verifyBtns.count();
+    for (let i = 0; i < verifyCount; i += 1) {
+      await page.getByRole("button", { name: /^Verify$/i }).first().click();
+      await Promise.all([
+        page.waitForResponse((r) => r.url().includes("/verify") && r.status() === 200, { timeout: 20_000 }),
+        page.getByRole("button", { name: /Verify Evidence/i }).click(),
+      ]);
+      await expect(page.getByRole("dialog")).toBeHidden();
+    }
+
+    // 4. Navigate to Impact & Audit (Screen 07), select 2,334 bridge units, Fresh Approval, Execute, Generate Pack
     await page.goto(`${BASE_URL}/cases/CASE-ECU-BRK-884/impact-audit`, { waitUntil: "networkidle" });
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes("/api/v1/demo/switch-role") && r.status() === 200),
+      page.locator("#demo-role-select").selectOption("PROCUREMENT_MANAGER"),
+    ]);
+    await page.getByRole("button", { name: "2,334", exact: true }).click();
+    await page.getByRole("button", { name: /Fresh Human Approval/i }).click();
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes("/approve") && r.status() === 200),
+      page.getByRole("button", { name: /Approve Recovery Plan/i }).click(),
+    ]);
+    await expect(page.getByText(/Fresh approval recorded/i)).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: /Simulate Execution/i }).click();
+    await Promise.all([
+      page.waitForResponse((r) => r.url().includes("/execute") && r.status() === 200, { timeout: 25_000 }),
+      page.getByRole("button", { name: /Execute Simulated PO/i }).click(),
+    ]);
+    await expect(page.getByText(/Simulated procurement execution completed/i)).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("button", { name: "2,334", exact: true }).click();
     await Promise.all([
       page.waitForResponse((r) => r.url().includes("/recovery-pack") && r.status() === 201, { timeout: 25_000 }),
       page.getByRole("button", { name: /Generate Verified Recovery Pack/i }).first().click(),
@@ -149,8 +192,10 @@ test.describe("Phase 5.1 — Live External ERP Webhook Delivery Verification", (
     expect(d.signatureVerified).toBe(true);
     expect(d.deduplicated).toBe(false);
     expect(d.payloadPreview.syntheticOnly).toBe(true);
+    expect(d.payloadPreview.emergencyUnits).toBe(2334);
+    expect(d.payloadPreview.balanceUnits).toBe(2666);
     expect(d.payloadPreview.emergencyUnits + d.payloadPreview.balanceUnits).toBe(5000);
-    expect(Number(d.payloadPreview.totalCostInr)).toBeGreaterThan(0);
+    expect(Number(d.payloadPreview.totalCostInr)).toBe(3483400);
 
     // 5. Independently verify Webhook.site receiver evidence & HMAC-SHA256 signature
     let matchedReq: {

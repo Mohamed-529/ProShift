@@ -6,6 +6,10 @@ export interface MonteCarloConfig {
   readonly orderQuantityUnits: number;
   readonly baseStandardArrivalHours: number;
   readonly baseEmergencyArrivalHours: number;
+  readonly standardDeadlineHours?: number | undefined;
+  readonly emergencyDeadlineHours?: number | undefined;
+  readonly emergencyLateProbability?: number | undefined;
+  readonly meanEmergencyLateDelayHours?: number | undefined;
   readonly safetyBufferHours: number;
   readonly baseUnitPriceInr: number;
   readonly baseExpeditePremiumPerUnitInr: number;
@@ -17,7 +21,7 @@ export interface MonteCarloConfig {
   // User-adjustable stress assumptions (illustrative)
   readonly lateProbability: number; // e.g. 0.374 (1 - 0.626 Sea-Intelligence June 2026)
   readonly meanLateDelayHours: number; // e.g. 5.31 * 24 = 127.44h or calibrated corridor delay
-  readonly delayCv: 0.3 | 0.5 | 0.8;
+  readonly delayCv: 0 | 0.3 | 0.5 | 0.8;
   readonly capeShockProbability: number; // e.g. 0..0.25 (+20..28d shock)
   readonly scfiMultiplier: 1.0 | 1.38 | 2.27;
   readonly rankCorrelationRho: 0.0 | 0.35 | 0.7;
@@ -36,7 +40,8 @@ export interface MonteCarloStrategyStats {
   readonly expectedDowntimeHours: number;
   readonly expectedExpeditedSpendInr: number;
   readonly stockoutProbability: number;
-  readonly onTimeProbability: number;
+  readonly noStockoutProbability: number;
+  readonly onTimeDeliveryProbability: number;
   readonly bufferViolationProbability: number;
   readonly feasibleRate: number;
   readonly convergence: ReadonlyArray<{
@@ -116,6 +121,18 @@ export function runMonteCarloSensitivity(
     MINIMUM_SAFE_BRIDGE: 0,
     CUSTOM_QUANTITY: 0,
   };
+  const noStockoutCounts: Record<MonteCarloStrategyStats["strategy"], number> = {
+    ACCEPT_DELAY: 0,
+    EXPEDITE_ALL: 0,
+    MINIMUM_SAFE_BRIDGE: 0,
+    CUSTOM_QUANTITY: 0,
+  };
+  const onTimeCounts: Record<MonteCarloStrategyStats["strategy"], number> = {
+    ACCEPT_DELAY: 0,
+    EXPEDITE_ALL: 0,
+    MINIMUM_SAFE_BRIDGE: 0,
+    CUSTOM_QUANTITY: 0,
+  };
   const bufferViolCounts: Record<MonteCarloStrategyStats["strategy"], number> = {
     ACCEPT_DELAY: 0,
     EXPEDITE_ALL: 0,
@@ -168,6 +185,7 @@ export function runMonteCarloSensitivity(
     const uLate = rng();
     const uCape = rng();
     const uCapeDur = rng();
+    const uEmgLate = rng();
 
     let extraDelayHours = 0;
     if (uLate < cfg.lateProbability && cfg.meanLateDelayHours > 0) {
@@ -175,6 +193,11 @@ export function runMonteCarloSensitivity(
     }
     if (uCape < cfg.capeShockProbability) {
       extraDelayHours += (20 + 8 * uCapeDur) * 24; // +20..28 days
+    }
+
+    let extraEmgDelayHours = 0;
+    if ((cfg.emergencyLateProbability ?? 0) > 0 && uEmgLate < (cfg.emergencyLateProbability ?? 0)) {
+      extraEmgDelayHours += cfg.meanEmergencyLateDelayHours ?? 0;
     }
 
     const burnMult = cfg.consumptionCv > 0 ? Math.exp(muBurn + sigmaBurn * zBurn) : 1;
@@ -185,7 +208,9 @@ export function runMonteCarloSensitivity(
     const freightMult = cfg.freightCv > 0 ? Math.exp(muFreight + sigmaFreight * zFreight) : 1;
     const effPremium = cfg.baseExpeditePremiumPerUnitInr * cfg.scfiMultiplier * freightMult;
     const stdArrival = cfg.baseStandardArrivalHours + extraDelayHours;
-    const emgArrival = cfg.baseEmergencyArrivalHours;
+    const emgArrival = cfg.baseEmergencyArrivalHours + extraEmgDelayHours;
+    const stdDeadline = cfg.standardDeadlineHours ?? cfg.baseStandardArrivalHours;
+    const emgDeadline = cfg.emergencyDeadlineHours ?? cfg.baseEmergencyArrivalHours;
 
     for (const st of strategyDefs) {
       const q = st.units;
@@ -202,10 +227,18 @@ export function runMonteCarloSensitivity(
       const freightSpend = q * effPremium + (q > 0 ? cfg.fixedExpediteCostInr : 0);
       const totalCost = baseProc + freightSpend + downtime * cfg.downtimeCostPerHourInr;
 
+      const needsStdLeg = bal > 0;
+      const needsEmgLeg = q > 0;
+      const stdOnTime = !needsStdLeg || stdArrival <= stdDeadline;
+      const emgOnTime = !needsEmgLeg || emgArrival <= emgDeadline;
+      const legOnTime = stdOnTime && emgOnTime;
+
       costArrays[st.name][i] = totalCost;
       downtimeSums[st.name] += downtime;
       expSpendSums[st.name] += freightSpend;
       if (downtime > 0) stockoutCounts[st.name] += 1;
+      else noStockoutCounts[st.name] += 1;
+      if (legOnTime) onTimeCounts[st.name] += 1;
       if (bufViol) bufferViolCounts[st.name] += 1;
       if (feasible) feasibleCounts[st.name] += 1;
     }
@@ -251,7 +284,8 @@ export function runMonteCarloSensitivity(
       expectedDowntimeHours: Number((downtimeSums[st.name] / runs).toFixed(2)),
       expectedExpeditedSpendInr: Math.round(expSpendSums[st.name] / runs),
       stockoutProbability: stockoutProb,
-      onTimeProbability: Number((1 - stockoutProb).toFixed(4)),
+      noStockoutProbability: Number((noStockoutCounts[st.name] / runs).toFixed(4)),
+      onTimeDeliveryProbability: Number((onTimeCounts[st.name] / runs).toFixed(4)),
       bufferViolationProbability: Number((bufferViolCounts[st.name] / runs).toFixed(4)),
       feasibleRate: Number((feasibleCounts[st.name] / runs).toFixed(4)),
       convergence: convRecords[st.name],

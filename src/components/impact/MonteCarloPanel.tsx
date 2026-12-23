@@ -43,9 +43,11 @@ export function MonteCarloPanel({
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<MonteCarloResult | null>(null);
   const workerRef = useRef<Worker | null>(null);
+  const runIdRef = useRef(0);
 
   useEffect(() => {
     return () => {
+      runIdRef.current += 1;
       workerRef.current?.terminate();
       workerRef.current = null;
     };
@@ -79,6 +81,8 @@ export function MonteCarloPanel({
 
   const handleRun = () => {
     if (running) return;
+    runIdRef.current += 1;
+    const myRunId = runIdRef.current;
     setRunning(true);
     const cfg = buildConfig();
     if (typeof Worker !== "undefined") {
@@ -87,6 +91,10 @@ export function MonteCarloPanel({
         const worker = new Worker(new URL("../../workers/monte-carlo.worker.ts", import.meta.url));
         workerRef.current = worker;
         worker.onmessage = (ev: MessageEvent<{ type: string; result?: MonteCarloResult }>) => {
+          if (myRunId !== runIdRef.current) {
+            worker.terminate();
+            return;
+          }
           if (ev.data.type === "RESULT" && ev.data.result) {
             setResult(ev.data.result);
             setRunning(false);
@@ -99,6 +107,10 @@ export function MonteCarloPanel({
           }
         };
         worker.onerror = () => {
+          if (myRunId !== runIdRef.current) {
+            worker.terminate();
+            return;
+          }
           const fallback = runMonteCarloSensitivity(cfg);
           setResult(fallback);
           setRunning(false);
@@ -112,11 +124,14 @@ export function MonteCarloPanel({
       }
     }
     const res = runMonteCarloSensitivity(cfg);
-    setResult(res);
-    setRunning(false);
+    if (myRunId === runIdRef.current) {
+      setResult(res);
+      setRunning(false);
+    }
   };
 
   const handleCancel = () => {
+    runIdRef.current += 1;
     if (workerRef.current) {
       workerRef.current.postMessage({ type: "CANCEL" });
       workerRef.current.terminate();
@@ -259,10 +274,13 @@ export function MonteCarloPanel({
                 <thead className="border-b border-outline bg-surface-raised text-[10px] uppercase text-surface-secondary">
                   <tr>
                     <th className="px-3 py-2">Strategy</th>
-                    <th className="px-3 py-2">Expected Cost</th>
-                    <th className="px-3 py-2">P95 Cost</th>
+                    <th className="px-3 py-2">Expected Economic Loss</th>
+                    <th className="px-3 py-2">P95 Loss</th>
                     <th className="px-3 py-2">CVaR 95%</th>
-                    <th className="px-3 py-2">Stockout Prob</th>
+                    <th className="px-3 py-2">On-Time Delivery</th>
+                    <th className="px-3 py-2">No-Stockout</th>
+                    <th className="px-3 py-2">Stockout</th>
+                    <th className="px-3 py-2">Feasibility Rate</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-outline">
@@ -272,7 +290,10 @@ export function MonteCarloPanel({
                       <td className="px-3 py-2">{formatInr(s.expectedCostInr)}</td>
                       <td className="px-3 py-2">{formatInr(s.p95CostInr)}</td>
                       <td className="px-3 py-2">{formatInr(s.cvar95CostInr)}</td>
+                      <td className="px-3 py-2">{(s.onTimeDeliveryProbability * 100).toFixed(1)}%</td>
+                      <td className="px-3 py-2">{(s.noStockoutProbability * 100).toFixed(1)}%</td>
                       <td className="px-3 py-2">{(s.stockoutProbability * 100).toFixed(1)}%</td>
+                      <td className="px-3 py-2">{(s.feasibleRate * 100).toFixed(1)}%</td>
                     </tr>
                   ))}
                 </tbody>

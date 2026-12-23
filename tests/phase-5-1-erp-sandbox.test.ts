@@ -363,4 +363,50 @@ describe("Phase 5.1 — Signed ERP Sandbox Dispatch", () => {
       })
     ).rejects.toMatchObject({ status: 409 });
   }, 120_000);
+
+  it.skipIf(!hasMongo)("enforces ordinary-test isolation when ERP_SANDBOX_ENABLED=false even if URL/secret exist", async () => {
+    await seedSyntheticDemoWorkspace(db, { orgId, demoPassword: "TestPassword#51!", resetExisting: true });
+    await analyzeCase(db, analyst, "CASE-ECU-BRK-884");
+    await approveCaseDecision(db, pm, {
+      caseId: "CASE-ECU-BRK-884",
+      supplierId: "SUP-B",
+      expectedVersion: 2,
+      reason: "Isolation verification",
+    });
+    const pack = await generateRecoveryPack(db, pm, { caseId: "CASE-ECU-BRK-884", strategy: "ACCEPT_DELAY" });
+    let outboundCalls = 0;
+    const prevEnabled = process.env.ERP_SANDBOX_ENABLED;
+    const prevUrl = process.env.ERP_SANDBOX_URL;
+    const prevSec = process.env.ERP_WEBHOOK_SECRET;
+    process.env.ERP_SANDBOX_ENABLED = "false";
+    process.env.ERP_SANDBOX_URL = "https://example.invalid/webhook";
+    process.env.ERP_WEBHOOK_SECRET = "test-secret-012345678901234567890123";
+    try {
+      const res = await dispatchRecoveryPackToErpSandbox(
+        db,
+        pm,
+        {
+          caseId: "CASE-ECU-BRK-884",
+          receiptId: pack.receiptId,
+          idempotencyKey: "IDEMP-ISOLATION-1",
+        },
+        {
+          fetchImpl: () => {
+            outboundCalls += 1;
+            return Promise.resolve(new Response("should-not-be-called", { status: 500 }));
+          },
+        }
+      );
+      expect(res.mode).toBe("LOCAL_SANDBOX");
+      expect(res.isLocalSimulation).toBe(true);
+      expect(outboundCalls).toBe(0);
+    } finally {
+      if (prevEnabled === undefined) delete process.env.ERP_SANDBOX_ENABLED;
+      else process.env.ERP_SANDBOX_ENABLED = prevEnabled;
+      if (prevUrl === undefined) delete process.env.ERP_SANDBOX_URL;
+      else process.env.ERP_SANDBOX_URL = prevUrl;
+      if (prevSec === undefined) delete process.env.ERP_WEBHOOK_SECRET;
+      else process.env.ERP_WEBHOOK_SECRET = prevSec;
+    }
+  }, 60_000);
 });

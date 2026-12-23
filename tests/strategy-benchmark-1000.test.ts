@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { Decimal } from "decimal.js";
 import { describe, expect, it } from "vitest";
 import { evaluateRescuePlan } from "../src/domain/rescue-planner.js";
 
@@ -45,6 +46,8 @@ const REGIME_COUNTS: ReadonlyArray<readonly [Regime, number]> = [
   ["FULL_EXPEDITE_CHEAPER", 70],
 ];
 
+type PolicyName = "CHEAPEST_QUOTED" | "ACCEPT_DELAY" | "EXPEDITE_ALL" | "PROOFSHIFT_SAFE_BRIDGE";
+
 interface ScenarioInput {
   id: string;
   regime: Regime;
@@ -56,6 +59,9 @@ interface ScenarioInput {
   safetyBufferHours: number;
   unitPrice: number;
   cheapestQuotedPrice: number;
+  cheapestArrivalHours: number;
+  cheapestCertValid: boolean;
+  cheapestCapacityOk: boolean;
   expeditePremium: number;
   fixedExpediteCost: number;
   downtimeRate: number;
@@ -63,56 +69,107 @@ interface ScenarioInput {
   certValid: boolean;
 }
 
-function independentEvaluatePolicyCost(
-  s: ScenarioInput,
-  expeditedUnits: number
-): {
+interface IndependentEval {
   feasible: boolean;
-  totalCost: number;
+  totalCost: Decimal | null;
   downtimeHours: number;
   bufferViolated: boolean;
   stockout: boolean;
-} {
-  if (!s.certValid || expeditedUnits > s.confirmedCapacity || expeditedUnits < 0 || expeditedUnits > s.orderQty) {
-    // Infeasible or uncertified policy cannot be executed safely -> assign full delay/unverified penalty
-    const hourlyBurn = s.dailyConsumption / 24;
-    const runway = hourlyBurn > 0 ? s.availableInventory / hourlyBurn : 99999;
-    const downtime = Math.max(0, s.revisedArrivalHours - runway);
-    const proc = s.orderQty * s.unitPrice;
+  unsafeRecommended: boolean;
+}
+
+/** Independent Decimal.js financial reference evaluator (separate from production solver). */
+function independentDecimalEvaluate(params: {
+  availableInventory: number;
+  dailyConsumption: number;
+  orderQty: number;
+  arrivalHours: number;
+  emergencyArrivalHours: number;
+  safetyBufferHours: number;
+  unitPrice: number;
+  expeditePremium: number;
+  fixedExpediteCost: number;
+  downtimeRate: number;
+  confirmedCapacity: number;
+  certValid: boolean;
+  capacityVerified: boolean;
+  expeditedUnits: number;
+}): IndependentEval {
+  const { expeditedUnits } = params;
+  const feasible =
+    params.certValid &&
+    params.capacityVerified &&
+    expeditedUnits >= 0 &&
+    expeditedUnits <= params.orderQty &&
+    expeditedUnits <= params.confirmedCapacity;
+
+  const burn = new Decimal(params.dailyConsumption).div(24);
+  const runway = burn.gt(0) ? new Decimal(params.availableInventory).div(burn) : new Decimal(99999);
+  const balanceUnits = params.orderQty - expeditedUnits;
+
+  const initGap =
+    expeditedUnits > 0
+      ? Decimal.max(0, new Decimal(params.emergencyArrivalHours).minus(runway))
+      : Decimal.max(0, new Decimal(params.arrivalHours).minus(runway));
+  const covAfterBridge = burn.gt(0) ? runway.plus(new Decimal(expeditedUnits).div(burn)) : runway;
+  const balanceGap =
+    balanceUnits > 0 ? Decimal.max(0, new Decimal(params.arrivalHours).minus(covAfterBridge)) : new Decimal(0);
+  const downtime = initGap.plus(balanceGap);
+  const bufferViolated =
+    balanceUnits > 0
+      ? covAfterBridge.lt(new Decimal(params.arrivalHours).plus(params.safetyBufferHours))
+      : runway.lt(new Decimal(params.emergencyArrivalHours).plus(params.safetyBufferHours));
+
+  if (!feasible) {
     return {
       feasible: false,
-      totalCost: proc + downtime * s.downtimeRate,
-      downtimeHours: downtime,
-      bufferViolated: downtime > 0 || s.revisedArrivalHours > runway - s.safetyBufferHours,
-      stockout: downtime > 0,
+      totalCost: null, // Never assign fake or zero cost to infeasible strategies
+      downtimeHours: Number(downtime.toFixed(4)),
+      bufferViolated,
+      stockout: downtime.gt(0),
+      unsafeRecommended: true,
     };
   }
 
-  const hourlyBurn = s.dailyConsumption / 24;
-  const runway = hourlyBurn > 0 ? s.availableInventory / hourlyBurn : 99999;
-  const balanceUnits = s.orderQty - expeditedUnits;
-  const initialGap = expeditedUnits > 0 ? Math.max(0, s.emergencyArrivalHours - runway) : Math.max(0, s.revisedArrivalHours - runway);
-  const covAfterBridge = runway + (hourlyBurn > 0 ? expeditedUnits / hourlyBurn : 0);
-  const balanceGap = balanceUnits > 0 ? Math.max(0, s.revisedArrivalHours - covAfterBridge) : 0;
-  const downtime = initialGap + balanceGap;
-  const bufferViolated =
-    balanceUnits > 0
-      ? covAfterBridge < s.revisedArrivalHours + s.safetyBufferHours
-      : runway < s.emergencyArrivalHours + s.safetyBufferHours;
-  const proc = s.orderQty * s.unitPrice;
-  const freight = expeditedUnits * s.expeditePremium + (expeditedUnits > 0 ? s.fixedExpediteCost : 0);
-  const totalCost = proc + freight + downtime * s.downtimeRate;
+  const proc = new Decimal(params.orderQty).mul(params.unitPrice);
+  const freight =
+    expeditedUnits > 0
+      ? new Decimal(expeditedUnits).mul(params.expeditePremium).plus(params.fixedExpediteCost)
+      : new Decimal(0);
+  const downtimeCost = downtime.mul(params.downtimeRate);
+  const totalCost = proc.plus(freight).plus(downtimeCost).toDecimalPlaces(2, Decimal.ROUND_HALF_UP);
+
   return {
     feasible: true,
     totalCost,
-    downtimeHours: downtime,
+    downtimeHours: Number(downtime.toFixed(4)),
     bufferViolated,
-    stockout: downtime > 0,
+    stockout: downtime.gt(0),
+    unsafeRecommended: false,
   };
 }
 
+function pairedBootstrapCi(diffs: number[], seed = 99123, resamples = 500): [number, number] {
+  if (diffs.length === 0) return [0, 0];
+  const rng = mulberry32(seed);
+  const means: number[] = [];
+  for (let b = 0; b < resamples; b += 1) {
+    let sum = 0;
+    for (let i = 0; i < diffs.length; i += 1) {
+      sum += diffs[Math.floor(rng() * diffs.length)] ?? 0;
+    }
+    means.push(sum / diffs.length);
+  }
+  means.sort((a, b) => a - b);
+  return [
+    Math.round(means[Math.floor(resamples * 0.025)] ?? 0),
+    Math.round(means[Math.floor(resamples * 0.975)] ?? 0),
+  ];
+}
+
 describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => {
-  it("verifies controlled baseline and evaluates 1,000 frozen seeded scenarios across 13 regimes", () => {
+  it("verifies controlled baseline and evaluates 1,000 frozen seeded scenarios fairly across all 4 strategies", () => {
+    // 1. Controlled Chennai baseline verification
     const baseline = evaluateRescuePlan({
       currency: "INR",
       availableInventoryUnits: 5000,
@@ -129,9 +186,8 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
     const delayStrat = baseline.strategies.find((s) => s.strategy === "ACCEPT_DELAY");
     const expStrat = baseline.strategies.find((s) => s.strategy === "EXPEDITE_ALL");
     const bridgeStrat = baseline.strategies.find((s) => s.strategy === "MINIMUM_SAFE_BRIDGE");
-    if (!delayStrat || !expStrat || !bridgeStrat) {
-      throw new Error("Expected baseline strategies missing");
-    }
+    if (!delayStrat || !expStrat || !bridgeStrat) throw new Error("Expected baseline strategies missing");
+
     expect(delayStrat.totalOperationalCost.toNumber()).toBe(5_850_000);
     expect(expStrat.totalOperationalCost.toNumber()).toBe(3_750_000);
     expect(bridgeStrat.totalOperationalCost.toNumber()).toBe(3_483_400);
@@ -139,6 +195,7 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
     expect(expStrat.totalOperationalCost.minus(bridgeStrat.totalOperationalCost).toNumber()).toBe(266_600);
     expect(delayStrat.residualDowntimeHours.minus(bridgeStrat.residualDowntimeHours).toNumber()).toBe(52);
 
+    // 2. Generate frozen 1,000 scenarios across 13 regimes
     const rng = mulberry32(20261222);
     const scenarios: ScenarioInput[] = [];
     let idx = 0;
@@ -148,9 +205,7 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
         const orderQty = 3000 + Math.floor(rng() * 4000);
         const dailyConsumption = regime === "VARYING_BURN_RATE" ? 600 + Math.floor(rng() * 1200) : 900 + Math.floor(rng() * 300);
         const availableInventory =
-          regime === "INVENTORY_SHORTAGE"
-            ? 1500 + Math.floor(rng() * 1500)
-            : 4000 + Math.floor(rng() * 2500);
+          regime === "INVENTORY_SHORTAGE" ? 1500 + Math.floor(rng() * 1500) : 4000 + Math.floor(rng() * 2500);
         const revisedArrivalHours =
           regime === "NORMAL_NO_DELAY" || regime === "EARLY_ARRIVAL"
             ? 72 + Math.floor(rng() * 36)
@@ -170,6 +225,16 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
         const confirmedCapacity =
           regime === "PARTIAL_CAPACITY" ? Math.floor(orderQty * (0.25 + rng() * 0.35)) : orderQty;
         const certValid = regime === "CERT_EXPIRY" ? false : regime === "EVIDENCE_UNCERTAINTY" ? rng() > 0.4 : true;
+
+        // Genuine stochastic supplier attributes for CHEAPEST_QUOTED (never hardcoded false)
+        const cheapestCertValid =
+          regime === "CERT_EXPIRY" ? false : regime === "EVIDENCE_UNCERTAINTY" ? rng() > 0.45 : rng() > 0.35;
+        const cheapestCapacityOk = regime === "PARTIAL_CAPACITY" ? rng() > 0.6 : rng() > 0.3;
+        const cheapestArrivalHours =
+          regime === "NORMAL_NO_DELAY" || regime === "EARLY_ARRIVAL"
+            ? revisedArrivalHours
+            : revisedArrivalHours + Math.floor(rng() * 24);
+
         scenarios.push({
           id: `SCN-${String(idx).padStart(4, "0")}`,
           regime,
@@ -181,6 +246,9 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
           safetyBufferHours: 4,
           unitPrice: 650,
           cheapestQuotedPrice: 610,
+          cheapestArrivalHours,
+          cheapestCertValid,
+          cheapestCapacityOk,
           expeditePremium,
           fixedExpediteCost,
           downtimeRate,
@@ -191,27 +259,52 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
     }
     expect(scenarios.length).toBe(1000);
 
-    type PolicyName = "CHEAPEST_QUOTED" | "ACCEPT_DELAY" | "EXPEDITE_ALL" | "PROOFSHIFT_SAFE_BRIDGE";
     const stats: Record<
       PolicyName,
       {
-        costs: number[];
+        feasibleCosts: number[];
         downtimes: number[];
         feasibleCount: number;
         stockouts: number;
         bufferViolations: number;
+        unsafeRecommendations: number;
         expeditedPcts: number[];
-        wins: number;
+        strictWins: number;
+        soleFeasibleWins: number;
+        ties: number;
+        losses: number;
+        infeasible: number;
+        regrets: number[];
+        optGapsPct: number[];
+        losingExamples: Array<{ scenarioId: string; regime: Regime; cost: number; bestFeasibleCost: number }>;
       }
     > = {
-      CHEAPEST_QUOTED: { costs: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0, expeditedPcts: [], wins: 0 },
-      ACCEPT_DELAY: { costs: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0, expeditedPcts: [], wins: 0 },
-      EXPEDITE_ALL: { costs: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0, expeditedPcts: [], wins: 0 },
-      PROOFSHIFT_SAFE_BRIDGE: { costs: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0, expeditedPcts: [], wins: 0 },
+      CHEAPEST_QUOTED: {
+        feasibleCosts: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0,
+        unsafeRecommendations: 0, expeditedPcts: [], strictWins: 0, soleFeasibleWins: 0,
+        ties: 0, losses: 0, infeasible: 0, regrets: [], optGapsPct: [], losingExamples: [],
+      },
+      ACCEPT_DELAY: {
+        feasibleCosts: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0,
+        unsafeRecommendations: 0, expeditedPcts: [], strictWins: 0, soleFeasibleWins: 0,
+        ties: 0, losses: 0, infeasible: 0, regrets: [], optGapsPct: [], losingExamples: [],
+      },
+      EXPEDITE_ALL: {
+        feasibleCosts: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0,
+        unsafeRecommendations: 0, expeditedPcts: [], strictWins: 0, soleFeasibleWins: 0,
+        ties: 0, losses: 0, infeasible: 0, regrets: [], optGapsPct: [], losingExamples: [],
+      },
+      PROOFSHIFT_SAFE_BRIDGE: {
+        feasibleCosts: [], downtimes: [], feasibleCount: 0, stockouts: 0, bufferViolations: 0,
+        unsafeRecommendations: 0, expeditedPcts: [], strictWins: 0, soleFeasibleWins: 0,
+        ties: 0, losses: 0, infeasible: 0, regrets: [], optGapsPct: [], losingExamples: [],
+      },
     };
 
+    let noFeasiblePlanScenarios = 0;
     const latenciesMs: number[] = [];
-    const savingsVsDelay: number[] = [];
+    const pairedBridgeVsDelay: number[] = [];
+    const pairedBridgeVsExpAll: number[] = [];
 
     for (const s of scenarios) {
       const t0 = performance.now();
@@ -231,59 +324,147 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
       });
       latenciesMs.push(performance.now() - t0);
 
-      const bridgeQty =
-        !s.certValid
-          ? 0
-          : Math.min(s.confirmedCapacity, plan.minimumSafeBridgeUnits);
-      const delayEval = independentEvaluatePolicyCost(s, 0);
-      const cheapestEval = independentEvaluatePolicyCost(
-        { ...s, unitPrice: s.cheapestQuotedPrice, certValid: false },
-        0
-      );
-      const expAllEval = independentEvaluatePolicyCost(s, s.orderQty);
-      const bridgeEval = independentEvaluatePolicyCost(s, bridgeQty);
+      const bridgeQty = !s.certValid ? 0 : Math.min(s.confirmedCapacity, plan.minimumSafeBridgeUnits);
+      const baseEvalArgs = {
+        availableInventory: s.availableInventory,
+        dailyConsumption: s.dailyConsumption,
+        orderQty: s.orderQty,
+        arrivalHours: s.revisedArrivalHours,
+        emergencyArrivalHours: s.emergencyArrivalHours,
+        safetyBufferHours: s.safetyBufferHours,
+        unitPrice: s.unitPrice,
+        expeditePremium: s.expeditePremium,
+        fixedExpediteCost: s.fixedExpediteCost,
+        downtimeRate: s.downtimeRate,
+        confirmedCapacity: s.confirmedCapacity,
+        certValid: s.certValid,
+        capacityVerified: true,
+      };
 
-      const map: Record<PolicyName, { evalRes: ReturnType<typeof independentEvaluatePolicyCost>; qty: number }> = {
+      const cheapestEval = independentDecimalEvaluate({
+        ...baseEvalArgs,
+        unitPrice: s.cheapestQuotedPrice,
+        arrivalHours: s.cheapestArrivalHours,
+        certValid: s.cheapestCertValid,
+        capacityVerified: s.cheapestCapacityOk,
+        confirmedCapacity: s.orderQty,
+        expeditedUnits: 0,
+      });
+      const delayEval = independentDecimalEvaluate({ ...baseEvalArgs, expeditedUnits: 0 });
+      const expAllEval = independentDecimalEvaluate({ ...baseEvalArgs, expeditedUnits: s.orderQty });
+      const bridgeEval = independentDecimalEvaluate({ ...baseEvalArgs, expeditedUnits: bridgeQty });
+
+      const map: Record<PolicyName, { evalRes: IndependentEval; qty: number }> = {
         CHEAPEST_QUOTED: { evalRes: cheapestEval, qty: 0 },
         ACCEPT_DELAY: { evalRes: delayEval, qty: 0 },
         EXPEDITE_ALL: { evalRes: expAllEval, qty: s.orderQty },
         PROOFSHIFT_SAFE_BRIDGE: { evalRes: bridgeEval, qty: bridgeQty },
       };
 
-      const minCost = Math.min(
-        delayEval.totalCost,
-        expAllEval.totalCost,
-        bridgeEval.totalCost
-      );
-      for (const name of Object.keys(map) as PolicyName[]) {
-        const entry = map[name];
-        stats[name].costs.push(entry.evalRes.totalCost);
-        stats[name].downtimes.push(entry.evalRes.downtimeHours);
-        if (entry.evalRes.feasible) stats[name].feasibleCount += 1;
-        if (entry.evalRes.stockout) stats[name].stockouts += 1;
-        if (entry.evalRes.bufferViolated) stats[name].bufferViolations += 1;
-        stats[name].expeditedPcts.push((entry.qty / s.orderQty) * 100);
-        if (name !== "CHEAPEST_QUOTED" && Math.abs(entry.evalRes.totalCost - minCost) < 1e-6) {
-          stats[name].wins += 1;
+      const feasibleEntries = (Object.keys(map) as PolicyName[])
+        .map((name) => ({ name, ...map[name] }))
+        .filter((e) => e.evalRes.feasible && e.evalRes.totalCost !== null);
+
+      if (feasibleEntries.length === 0) {
+        noFeasiblePlanScenarios += 1;
+      }
+
+      let minFeasibleCost: Decimal | null = null;
+      let tiedWinnersCount = 0;
+      if (feasibleEntries.length > 0) {
+        const firstCost = feasibleEntries[0]?.evalRes.totalCost ?? null;
+        if (firstCost !== null) {
+          minFeasibleCost = feasibleEntries.reduce((min, e) => {
+            const c = e.evalRes.totalCost;
+            return c !== null && c.lt(min) ? c : min;
+          }, firstCost);
+          const minRef = minFeasibleCost;
+          tiedWinnersCount = feasibleEntries.filter((e) => e.evalRes.totalCost?.eq(minRef)).length;
         }
       }
-      savingsVsDelay.push(delayEval.totalCost - bridgeEval.totalCost);
+
+      for (const name of Object.keys(map) as PolicyName[]) {
+        const entry = map[name];
+        const st = stats[name];
+        st.downtimes.push(entry.evalRes.downtimeHours);
+        if (entry.evalRes.stockout) st.stockouts += 1;
+        if (entry.evalRes.bufferViolated) st.bufferViolations += 1;
+        if (entry.evalRes.unsafeRecommended) st.unsafeRecommendations += 1;
+        st.expeditedPcts.push((entry.qty / s.orderQty) * 100);
+
+        if (!entry.evalRes.feasible || entry.evalRes.totalCost === null || minFeasibleCost === null) {
+          st.infeasible += 1;
+        } else {
+          st.feasibleCount += 1;
+          const costNum = entry.evalRes.totalCost.toNumber();
+          const bestNum = minFeasibleCost.toNumber();
+          st.feasibleCosts.push(costNum);
+          st.regrets.push(costNum - bestNum);
+          st.optGapsPct.push(bestNum > 0 ? ((costNum - bestNum) / bestNum) * 100 : 0);
+
+          if (entry.evalRes.totalCost.eq(minFeasibleCost)) {
+            if (tiedWinnersCount === 1) {
+              st.strictWins += 1;
+              if (feasibleEntries.length === 1) st.soleFeasibleWins += 1;
+            } else {
+              st.ties += 1;
+            }
+          } else {
+            st.losses += 1;
+            if (st.losingExamples.length < 2) {
+              st.losingExamples.push({
+                scenarioId: s.id,
+                regime: s.regime,
+                cost: costNum,
+                bestFeasibleCost: bestNum,
+              });
+            }
+          }
+        }
+      }
+
+      if (bridgeEval.feasible && bridgeEval.totalCost && delayEval.feasible && delayEval.totalCost) {
+        pairedBridgeVsDelay.push(delayEval.totalCost.minus(bridgeEval.totalCost).toNumber());
+      }
+      if (bridgeEval.feasible && bridgeEval.totalCost && expAllEval.feasible && expAllEval.totalCost) {
+        pairedBridgeVsExpAll.push(expAllEval.totalCost.minus(bridgeEval.totalCost).toNumber());
+      }
     }
 
-    const avg = (arr: number[]) => arr.reduce((a, b) => a + b, 0) / arr.length;
+    // Strict accounting invariants for every strategy
+    for (const name of Object.keys(stats) as PolicyName[]) {
+      const st = stats[name];
+      expect(st.strictWins + st.ties + st.losses + st.infeasible).toBe(1000);
+      expect(st.strictWins).toBeLessThanOrEqual(st.feasibleCount);
+      expect(st.strictWins + st.ties).toBeLessThanOrEqual(st.feasibleCount);
+    }
+    expect(noFeasiblePlanScenarios).toBeLessThanOrEqual(stats.PROOFSHIFT_SAFE_BRIDGE.infeasible);
+
+    const avg = (arr: number[]) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
     const pct = (arr: number[], p: number) => {
+      if (arr.length === 0) return 0;
       const sorted = [...arr].sort((a, b) => a - b);
       return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * p))] ?? 0;
     };
 
     const bridgeSummary = {
-      meanCost: Math.round(avg(stats.PROOFSHIFT_SAFE_BRIDGE.costs)),
-      medianCost: Math.round(pct(stats.PROOFSHIFT_SAFE_BRIDGE.costs, 0.5)),
-      p95Cost: Math.round(pct(stats.PROOFSHIFT_SAFE_BRIDGE.costs, 0.95)),
-      meanSavingsVsDelay: Math.round(avg(savingsVsDelay)),
+      comparableFeasibleCount: stats.PROOFSHIFT_SAFE_BRIDGE.feasibleCount,
+      strictWins: stats.PROOFSHIFT_SAFE_BRIDGE.strictWins,
+      soleFeasibleWins: stats.PROOFSHIFT_SAFE_BRIDGE.soleFeasibleWins,
+      ties: stats.PROOFSHIFT_SAFE_BRIDGE.ties,
+      losses: stats.PROOFSHIFT_SAFE_BRIDGE.losses,
+      infeasible: stats.PROOFSHIFT_SAFE_BRIDGE.infeasible,
+      noFeasiblePlanScenarios,
+      meanCost: Math.round(avg(stats.PROOFSHIFT_SAFE_BRIDGE.feasibleCosts)),
+      medianCost: Math.round(pct(stats.PROOFSHIFT_SAFE_BRIDGE.feasibleCosts, 0.5)),
+      p95Cost: Math.round(pct(stats.PROOFSHIFT_SAFE_BRIDGE.feasibleCosts, 0.95)),
+      meanSavingsVsDelayPaired: Math.round(avg(pairedBridgeVsDelay)),
+      medianSavingsVsDelayPaired: Math.round(pct(pairedBridgeVsDelay, 0.5)),
+      pairedSavingsVsDelay95Ci: pairedBootstrapCi(pairedBridgeVsDelay),
+      meanSavingsVsExpAllPaired: Math.round(avg(pairedBridgeVsExpAll)),
+      pairedSavingsVsExpAll95Ci: pairedBootstrapCi(pairedBridgeVsExpAll),
       meanDowntimeHours: Number(avg(stats.PROOFSHIFT_SAFE_BRIDGE.downtimes).toFixed(2)),
       feasibleRate: Number((stats.PROOFSHIFT_SAFE_BRIDGE.feasibleCount / 1000).toFixed(4)),
-      wins: stats.PROOFSHIFT_SAFE_BRIDGE.wins,
       solverMedianMs: Number(pct(latenciesMs, 0.5).toFixed(4)),
       solverP95Ms: Number(pct(latenciesMs, 0.95).toFixed(4)),
     };
@@ -295,20 +476,31 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
         {
           seed: 20261222,
           totalScenarios: 1000,
+          noFeasiblePlanScenarios,
           regimes: Object.fromEntries(REGIME_COUNTS),
           policies: Object.fromEntries(
             (Object.keys(stats) as PolicyName[]).map((k) => [
               k,
               {
-                meanCost: Math.round(avg(stats[k].costs)),
-                medianCost: Math.round(pct(stats[k].costs, 0.5)),
-                p95Cost: Math.round(pct(stats[k].costs, 0.95)),
+                feasibleCount: stats[k].feasibleCount,
+                strictWins: stats[k].strictWins,
+                soleFeasibleWins: stats[k].soleFeasibleWins,
+                ties: stats[k].ties,
+                losses: stats[k].losses,
+                infeasible: stats[k].infeasible,
+                meanCostFeasible: Math.round(avg(stats[k].feasibleCosts)),
+                medianCostFeasible: Math.round(pct(stats[k].feasibleCosts, 0.5)),
+                p95CostFeasible: Math.round(pct(stats[k].feasibleCosts, 0.95)),
+                meanRegretInr: Math.round(avg(stats[k].regrets)),
+                p95LossInr: Math.round(pct(stats[k].regrets, 0.95)),
+                meanOptimalityGapPct: Number(avg(stats[k].optGapsPct).toFixed(2)),
                 meanDowntimeHours: Number(avg(stats[k].downtimes).toFixed(2)),
                 stockoutRate: Number((stats[k].stockouts / 1000).toFixed(4)),
                 bufferViolationRate: Number((stats[k].bufferViolations / 1000).toFixed(4)),
+                unsafeRecommendationRate: Number((stats[k].unsafeRecommendations / 1000).toFixed(4)),
                 feasibleRate: Number((stats[k].feasibleCount / 1000).toFixed(4)),
                 meanExpeditedPct: Number(avg(stats[k].expeditedPcts).toFixed(2)),
-                wins: stats[k].wins,
+                losingExamples: stats[k].losingExamples,
               },
             ])
           ),
@@ -319,7 +511,8 @@ describe("IMP-2 — Fair 1,000-Scenario Multi-Regime Strategy Benchmark", () => 
       )
     );
 
-    expect(bridgeSummary.meanSavingsVsDelay).toBeGreaterThan(0);
+    expect(bridgeSummary.meanSavingsVsDelayPaired).toBeGreaterThan(0);
     expect(bridgeSummary.meanDowntimeHours).toBeLessThan(avg(stats.ACCEPT_DELAY.downtimes));
+    expect(stats.CHEAPEST_QUOTED.strictWins).toBeGreaterThan(0);
   });
 });

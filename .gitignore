@@ -22,3 +22,6 @@ artifacts/
 .DS_Store
 Thumbs.db
 *.log
+
+data/
+.venv-ml/

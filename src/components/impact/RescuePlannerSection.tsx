@@ -19,6 +19,7 @@ import benchmarkProof from "@/lib/benchmark-proof.json";
 import { PortToPlantCorridorMap } from "@/components/home/PortToPlantCorridorMap";
 import { DecisionFragilityDrawer } from "@/components/impact/DecisionFragilityDrawer";
 import { MonteCarloPanel } from "@/components/impact/MonteCarloPanel";
+import { DeliveryRiskAdvisoryPanel } from "@/components/impact/DeliveryRiskAdvisoryPanel";
 import { useOperationProgress } from "@/components/ui/OperationProgressProvider";
 import { Drawer } from "@/components/ui/Drawer";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -750,6 +751,8 @@ export function RescuePlannerSection({
         customExpediteUnits={sliderQty}
         confirmedCapacityUnits={selectedSupplier?.confirmedCapacityUnits ?? orderQty}
       />
+
+      <DeliveryRiskAdvisoryPanel orderQuantityUnits={orderQty} />
     </section>
   );
 }

@@ -30,4 +30,6 @@
 
 ## 5. Known Gaps & Non-Claims
 - ProofShift makes **no** IATF certification/compliance guarantee and **no** legal block claim on customer-specific authorized deviations.
+- **Cutoff Semantics (18h vs. 14h):** At `T+2h` elapsed (`120h` runway, `4h` safety buffer), `18h` is the fallback cutoff to original `96h` standard delivery (`120 - 96 - 4 - 2 = 18h`), whereas `14h` is the emergency-bridge confirmation cutoff for `100h` expedited delivery (`120 - 100 - 4 - 2 = 14h`).
+- **Maritime vs. Automotive Scope:** Ocean schedule-reliability anchors (Sea-Intelligence Issue 179, June 2026: `62.6%` reliability, `5.31d` mean late-vessel delay) are illustrative maritime stress-simulation parameters, not automotive plant-level OTIF measurements.
 - Synthetic demo scenarios use illustrative operational parameters; real deployments must supply plant-specific hourly downtime, buffer, and contractual terms.

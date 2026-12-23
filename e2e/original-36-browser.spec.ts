@@ -22,7 +22,7 @@ async function waitForServer(url: string, timeoutMs = 45_000): Promise<void> {
 test.beforeAll(async () => {
   serverProc = spawn("npx", ["next", "start", "-p", String(PORT)], {
     cwd: process.cwd(),
-    env: { ...process.env, ALLOWED_ORIGINS: BASE_URL, ENABLE_DEMO_ENDPOINTS: "true" },
+    env: { ...process.env, ALLOWED_ORIGINS: BASE_URL, ENABLE_DEMO_ENDPOINTS: "true", ERP_SANDBOX_ENABLED: "false" },
     shell: true,
     stdio: "pipe",
   });

@@ -34,6 +34,7 @@ test.beforeAll(async () => {
       NODE_ENV: "production",
       ALLOWED_ORIGINS: `${BASE_URL},http://localhost:${PORT}`,
       ENABLE_DEMO_ENDPOINTS: "true",
+      ERP_SANDBOX_ENABLED: "false",
     },
   });
   await waitForServer(BASE_URL);

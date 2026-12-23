@@ -1,10 +1,12 @@
-# ProofShift — 10,000-Run Monte Carlo Sensitivity Simulation
+# ProofShift — 10,000-Run Monte Carlo Sensitivity Engine
 
-## 1. Purpose & Non-Claims
-- Evaluates decision resilience across `10,000` Common Random Number (`mulberry32`) futures with **zero hindsight leakage** (decisions `0`, `orderQuantity`, `minimumSafeBridgeUnits`, `customExpediteUnits` are fixed before sampling).
-- Labeled **"User-Adjustable Stress Assumptions — Illustrative Sensitivity Simulation"**. Global maritime figures cannot establish Chennai regional supplier risk; all parameters are user-adjustable.
-
-## 2. Sampling Equations (`src/domain/monte-carlo.ts`)
-- **Two-part delay:** Bernoulli `u < lateProbability` (`0.374` illustrative anchor from *Sea-Intelligence Issue 179, June 2026*: `62.6%` global schedule reliability, `5.31d` conditional mean late-vessel delay) × Lognormal severity (`sigma^2 = ln(1 + CV^2)`, `mu = ln(mean) - sigma^2 / 2`, `CV ∈ {0.3, 0.5, 0.8}`), plus optional Cape rerouting shock (`+20..28d`).
-- **Correlated burn & freight:** Gaussian rank correlation `rho ∈ {0.0, 0.35, 0.70}` across delay, daily consumption (`consumptionCv`), and `SCFI` freight multipliers (`1.0x / 1.38x / 2.27x`).
-- **Metrics:** Expected Cost, P50, P95, CVaR 95%, 95% CI half-width, Stockout/On-Time/Buffer-Violation probabilities, feasible rate, and `1,000 / 5,000 / 10,000` convergence diagnostics.
+## Methodology (`src/domain/monte-carlo.ts`)
+- **Label:** `User-Adjustable Stress Assumptions — Illustrative Sensitivity Simulation`.
+- **Execution:** Non-blocking Web Worker (`src/workers/monte-carlo.worker.ts`) with `runIdRef` stale-response prevention, `Cancel`, `Reset assumptions`, and Common Random Numbers (CRN, seeded `mulberry32`) across all 4 strategies (`ACCEPT_DELAY`, `EXPEDITE_ALL`, `MINIMUM_SAFE_BRIDGE`, `CUSTOM_QUANTITY`).
+- **Probability Separation (Independent Concepts):**
+  - **On-Time Delivery Probability:** Evaluates actual arrival vs committed deadline for active legs only (`q = 0`: `stdArrival <= stdDeadline`; `q = orderQty`: `emgArrival <= emgDeadline`; split `0 < q < orderQty`: both legs on time).
+  - **No-Stockout Probability:** Fraction of simulated futures with `downtime === 0`.
+  - **Stockout Probability:** Fraction of simulated futures with `downtime > 0` (`noStockoutProbability + stockoutProbability = 1`).
+- **Mandatory Fixture Verification (`tests/monte-carlo-sensitivity.test.ts`):**
+  - Promised `96h`, actual `110h`, inventory runway `120h`: `onTimeDeliveryProbability = 0`, `stockoutProbability = 0`, `noStockoutProbability = 1`.
+  - Additional verified cases: on-time delivery with insufficient runway (`130h <= 130h`, `120h` runway), split shipment with one late leg, exact deadline equality (`110h === 110h`), zero-variance deterministic parity (`₹58,50,000` / `₹37,50,000` / `₹34,83,400` / `₹34,90,000`), and convergence checkpoints (`1k / 5k / 10k`).

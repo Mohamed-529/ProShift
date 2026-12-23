@@ -55,7 +55,11 @@ describe("10,000-Run Monte Carlo Sensitivity Engine", () => {
       expect(s.p95CostInr).toBeGreaterThanOrEqual(s.p50CostInr);
       expect(s.stockoutProbability).toBeGreaterThanOrEqual(0);
       expect(s.stockoutProbability).toBeLessThanOrEqual(1);
-      expect(s.onTimeProbability + s.stockoutProbability).toBeCloseTo(1, 4);
+      expect(s.noStockoutProbability).toBeGreaterThanOrEqual(0);
+      expect(s.noStockoutProbability).toBeLessThanOrEqual(1);
+      expect(s.onTimeDeliveryProbability).toBeGreaterThanOrEqual(0);
+      expect(s.onTimeDeliveryProbability).toBeLessThanOrEqual(1);
+      expect(s.noStockoutProbability + s.stockoutProbability).toBeCloseTo(1, 4);
       expect(s.convergence.map((c) => c.runs)).toEqual([1000, 5000, 10000]);
     }
 
@@ -98,5 +102,84 @@ describe("10,000-Run Monte Carlo Sensitivity Engine", () => {
         return calls > 5;
       })
     ).toThrow("MONTE_CARLO_CANCELLED");
+  });
+
+  it("separates On-Time Delivery, No-Stockout, and Stockout probabilities across all leg and deadline regimes", () => {
+    // 1. MANDATORY FIXTURE: Promised 96h, Actual 110h, Runway 120h -> On-time=false, Stockout=false, No-stockout=true
+    const delayedNoStockout = runMonteCarloSensitivity({
+      ...BASE_MC,
+      runs: 100,
+      availableInventoryUnits: 5000,
+      dailyConsumptionUnits: 1000, // 120h runway
+      baseStandardArrivalHours: 96,
+      standardDeadlineHours: 96,
+      lateProbability: 1,
+      meanLateDelayHours: 14, // 96 + 14 = 110h actual
+      delayCv: 0,
+      capeShockProbability: 0,
+      consumptionCv: 0,
+      freightCv: 0,
+    });
+    const d0 = Object.fromEntries(delayedNoStockout.strategies.map((s) => [s.strategy, s]));
+    expect(d0["ACCEPT_DELAY"]?.onTimeDeliveryProbability).toBe(0);
+    expect(d0["ACCEPT_DELAY"]?.stockoutProbability).toBe(0);
+    expect(d0["ACCEPT_DELAY"]?.noStockoutProbability).toBe(1);
+    // Full expedition unused standard leg (100h <= 100h emergency deadline) -> On-time=1
+    expect(d0["EXPEDITE_ALL"]?.onTimeDeliveryProbability).toBe(1);
+    expect(d0["EXPEDITE_ALL"]?.noStockoutProbability).toBe(1);
+
+    // 2. On-time delivery (130h <= 130h) but stockout (120h runway < 130h)
+    const onTimeButStockout = runMonteCarloSensitivity({
+      ...BASE_MC,
+      runs: 50,
+      baseStandardArrivalHours: 130,
+      standardDeadlineHours: 130,
+      lateProbability: 0,
+      capeShockProbability: 0,
+      consumptionCv: 0,
+      freightCv: 0,
+    });
+    const d1 = Object.fromEntries(onTimeButStockout.strategies.map((s) => [s.strategy, s]));
+    expect(d1["ACCEPT_DELAY"]?.onTimeDeliveryProbability).toBe(1);
+    expect(d1["ACCEPT_DELAY"]?.stockoutProbability).toBe(1);
+    expect(d1["ACCEPT_DELAY"]?.noStockoutProbability).toBe(0);
+
+    // 3. Split shipment with one late emergency leg (emergency late, standard on time)
+    const splitLateEmg = runMonteCarloSensitivity({
+      ...BASE_MC,
+      runs: 50,
+      baseStandardArrivalHours: 172,
+      standardDeadlineHours: 172,
+      baseEmergencyArrivalHours: 100,
+      emergencyDeadlineHours: 100,
+      emergencyLateProbability: 1,
+      meanEmergencyLateDelayHours: 5, // 105h > 100h
+      lateProbability: 0,
+      capeShockProbability: 0,
+      consumptionCv: 0,
+      freightCv: 0,
+    });
+    const d2 = Object.fromEntries(splitLateEmg.strategies.map((s) => [s.strategy, s]));
+    // ACCEPT_DELAY has q=0 (unused emergency leg) -> standard leg 172<=172 -> On-time=1
+    expect(d2["ACCEPT_DELAY"]?.onTimeDeliveryProbability).toBe(1);
+    // MINIMUM_SAFE_BRIDGE has both legs -> emergency 105>100 -> On-time=0, yet no stockout (105<=120)
+    expect(d2["MINIMUM_SAFE_BRIDGE"]?.onTimeDeliveryProbability).toBe(0);
+    expect(d2["MINIMUM_SAFE_BRIDGE"]?.noStockoutProbability).toBe(1);
+    expect(d2["MINIMUM_SAFE_BRIDGE"]?.stockoutProbability).toBe(0);
+
+    // 4. Exact deadline equality (110h === 110h) -> On-time=true
+    const exactDeadline = runMonteCarloSensitivity({
+      ...BASE_MC,
+      runs: 25,
+      baseStandardArrivalHours: 110,
+      standardDeadlineHours: 110,
+      lateProbability: 0,
+      capeShockProbability: 0,
+      consumptionCv: 0,
+      freightCv: 0,
+    });
+    const d3 = Object.fromEntries(exactDeadline.strategies.map((s) => [s.strategy, s]));
+    expect(d3["ACCEPT_DELAY"]?.onTimeDeliveryProbability).toBe(1);
+    expect(d3["ACCEPT_DELAY"]?.noStockoutProbability).toBe(1);
   });
 });
