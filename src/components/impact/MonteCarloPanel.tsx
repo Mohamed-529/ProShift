@@ -248,16 +248,15 @@ export function MonteCarloPanel({
               <Play className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{running ? "Running 10,000 Simulations..." : "Run 10,000 Simulations"}</span>
             </button>
-            {running && (
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="inline-flex items-center gap-1 rounded-[6px] border border-critical/40 bg-critical-container px-2.5 py-1.5 text-[11px] font-medium text-critical"
-              >
-                <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Cancel</span>
-              </button>
-            )}
+            <button
+              type="button"
+              disabled={!running}
+              onClick={handleCancel}
+              className="inline-flex items-center gap-1 rounded-[6px] border border-critical/40 bg-critical-container px-2.5 py-1.5 text-[11px] font-medium text-critical disabled:opacity-40"
+            >
+              <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Cancel</span>
+            </button>
             <button
               type="button"
               onClick={handleReset}
