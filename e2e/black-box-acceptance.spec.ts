@@ -104,6 +104,7 @@ test.beforeAll(async () => {
       ...process.env,
       ALLOWED_ORIGINS: BASE_URL,
       ENABLE_DEMO_ENDPOINTS: "true",
+      ERP_SANDBOX_ENABLED: "false",
     },
     shell: true,
     stdio: "pipe",

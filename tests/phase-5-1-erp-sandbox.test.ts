@@ -130,11 +130,16 @@ describe("Phase 5.1 — Signed ERP Sandbox Dispatch", () => {
       })
     ).rejects.toMatchObject({ status: 403 });
 
-    const first = await dispatchRecoveryPackToErpSandbox(db, pm, {
-      caseId: "CASE-ECU-BRK-884",
-      receiptId: pack.receiptId,
-      idempotencyKey: "IDEMP-LOCAL-1",
-    });
+    const first = await dispatchRecoveryPackToErpSandbox(
+      db,
+      pm,
+      {
+        caseId: "CASE-ECU-BRK-884",
+        receiptId: pack.receiptId,
+        idempotencyKey: "IDEMP-LOCAL-1",
+      },
+      { sandboxEnabled: false }
+    );
     expect(first.mode).toBe("LOCAL_SANDBOX");
     expect(first.isLocalSimulation).toBe(true);
     expect(first.simulationLabel).toBe("ERP SANDBOX — SIMULATED PROCUREMENT");
@@ -142,11 +147,16 @@ describe("Phase 5.1 — Signed ERP Sandbox Dispatch", () => {
     expect(first.signatureVerified).toBe(true);
     expect(first.deduplicated).toBe(false);
 
-    const dup = await dispatchRecoveryPackToErpSandbox(db, pm, {
-      caseId: "CASE-ECU-BRK-884",
-      receiptId: pack.receiptId,
-      idempotencyKey: "IDEMP-LOCAL-1",
-    });
+    const dup = await dispatchRecoveryPackToErpSandbox(
+      db,
+      pm,
+      {
+        caseId: "CASE-ECU-BRK-884",
+        receiptId: pack.receiptId,
+        idempotencyKey: "IDEMP-LOCAL-1",
+      },
+      { sandboxEnabled: false }
+    );
     expect(dup.deduplicated).toBe(true);
     expect(dup.dispatchId).toBe(first.dispatchId);
 

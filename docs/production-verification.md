@@ -11,9 +11,9 @@
 - **Domain & AI Coverage (`vitest run --coverage`, 16 files, 106 tests):** PASS (`99.38%` statements/lines, `95.00%` branches `>=95%`, `100%` functions; `gemini-adapter.ts` `98.18%` branches)
 - **Backend Service Coverage (`npm run test:backend:coverage`, 9 files, 32 tests):** PASS (`97.62%` statements/lines, `90.12%` branches `>=90%`, `97.05%` functions)
 - **Gemini Fallback & Cache Isolation (`tests/phase-5-1-gemini-cache.test.ts`):** PASS — `GEMINI_FALLBACK` on `429`/`503`, `PROVIDER_UNAVAILABLE` when both fail (never cached), 10-request concurrent deduplication (`9/10` provider calls avoided), tenant/registry/document/version SHA-256 isolation, and MongoDB TTL expiry
-- **ERP Sandbox Dispatch (`tests/phase-5-1-erp-sandbox.test.ts`):**
+- **ERP Sandbox Dispatch (`tests/phase-5-1-erp-sandbox.test.ts` + `e2e/phase-5-1-webhook-live.spec.ts`):**
   - Local sandbox + mocked HTTPS (`HMAC-SHA256`, no-redirect, timeout/`503`/`422`, idempotency, `REVIEW_HOLD`/`INVALIDATED_REOPENED` `409`, RBAC `403`): PASS (`4/4`)
-  - Live external Webhook.site outbound delivery: **BLOCKED** (`ERP_SANDBOX_URL` and `ERP_WEBHOOK_SECRET` are not configured in `.env.local`)
+  - **Live External Webhook.site Delivery (`e2e/phase-5-1-webhook-live.spec.ts` against `next start`):** **PASS** — `mode: "EXTERNAL_SANDBOX"`, `httpStatus: 200`, `latencyMs: 559`, `hmacVerified: true` (canonical `${ts}.${eventId}.${canonicalJson(payload)}` verified against Webhook.site receiver payload/headers), `deduplicated: true` (`externalDeliveriesForEvent: 1`), `unauthorizedHttpStatus: 403` (`ANALYST`), synthetic payload (`emergencyUnits: 0`, `balanceUnits: 5000`, `totalCostInr: "3250000.00"`), receipt integrity `INTACT`.
 
 ## 3. Guided 7/7 Journey, Navigation & Black-Box E2E (Local `next start`)
 - **Complete 7/7 Guided Journey (`e2e/guided-journey.spec.ts`):** PASS (`01/07`–`07/07`, `Back`, `Next`, `Exit`, `Resume Guided Mode`, `Restart`, keyboard `ArrowLeft`/`ArrowRight`, page refresh recovery, role switches, `SUP-B` approval, late email -> `INVALIDATED_REOPENED`, rescue slider, fresh approval, simulated PO execution, Recovery Pack, SHA-256 verify, ERP Sandbox `202 ACKNOWLEDGED`)
