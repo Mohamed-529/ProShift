@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Compass, RotateCcw, X } from "lucide-react";
 import type { CaseDocument, PlatformRole } from "@/lib/api/types";
@@ -85,7 +85,6 @@ export function GuidedIncidentBar({
   onRestartDemo?: (() => Promise<unknown>) | undefined;
 }) {
   const router = useRouter();
-  const pathname = usePathname();
   const [active, setActive] = useState(false);
   const [stepIdx, setStepIdx] = useState(0);
   const [switchingRole, setSwitchingRole] = useState(false);

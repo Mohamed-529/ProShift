@@ -6,6 +6,7 @@ import { api } from "@/lib/api/client";
 import { OverviewRunwaySection } from "@/components/home/OverviewRunwaySection";
 import { ScrollytellingWalkthrough } from "@/components/home/ScrollytellingWalkthrough";
 import { HowItWorksEditorialSection } from "@/components/home/HowItWorksEditorialSection";
+import { ProofShiftLogo } from "@/components/ui/ProofShiftLogo";
 
 let readinessPrewarmStarted = false;
 
@@ -72,13 +73,8 @@ export function ProofShiftHomepage({
       {/* Consistent Minimal Header */}
       <header className="sticky top-0 z-30 border-b border-outline bg-[#F5F6F3]/95 backdrop-blur-xs">
         <div className="mx-auto flex max-w-[1260px] items-center justify-between px-4 py-3 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005A4E]">
-            <span className="flex h-7 w-7 items-center justify-center rounded-[5px] bg-[#005A4E] font-mono text-[12px] font-semibold text-white">
-              PS
-            </span>
-            <span className="text-[15px] font-semibold tracking-tight text-[#11181C]">
-              ProofShift
-            </span>
+          <Link href="/" aria-label="ProofShift Home" className="flex items-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005A4E]">
+            <ProofShiftLogo size={36} showWordmark />
           </Link>
 
           <nav aria-label="Homepage sections" className="hidden items-center gap-7 text-[13px] font-medium text-[#475569] md:flex">

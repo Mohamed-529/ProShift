@@ -26,6 +26,7 @@ import type { RolePermissions } from "@/hooks/useAuthSession";
 import { CreateCaseModal } from "@/components/demo/CaseAndSupplierModals";
 import { FivePillarRail, type ScreenKey } from "@/components/layout/FivePillarRail";
 import { GuidedIncidentBar } from "@/components/layout/GuidedIncidentBar";
+import { ProofShiftLogo } from "@/components/ui/ProofShiftLogo";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 
 const ROLE_LABELS: Record<PlatformRole, string> = {
@@ -205,17 +206,14 @@ export function AppShell({
           <Link
             href="/"
             title="ProofShift Home"
-            className="flex min-w-0 items-center gap-2.5 text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
+            aria-label="ProofShift Home"
+            className="flex min-w-0 items-center text-on-surface focus-visible:outline-2 focus-visible:outline-primary"
           >
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-primary font-mono text-[13px] font-semibold text-on-primary">
-              PS
-            </span>
-            {expanded && (
-              <div className="min-w-0">
-                <span className="block truncate text-[14px] font-semibold leading-4">ProofShift</span>
-                <span className="block truncate text-[11px] text-surface-muted">Recovery Engine</span>
-              </div>
-            )}
+            <ProofShiftLogo
+              size={34}
+              showWordmark={expanded}
+              subtitle={expanded ? "Recovery Engine" : undefined}
+            />
           </Link>
           {isMobile ? (
             <button
@@ -258,7 +256,7 @@ export function AppShell({
                   href={item.href}
                   prefetch
                   aria-label={item.label}
-                  title={`${item.step} ${item.label}`}
+                  title={item.label}
                   onClick={() => {
                     if (isMobile) setMobileOpen(false);
                   }}
@@ -283,7 +281,6 @@ export function AppShell({
                     />
                     {expanded && <span className="truncate">{item.label}</span>}
                   </span>
-                  {expanded && <span className="font-mono text-[11px] text-surface-muted">{item.step}</span>}
                 </Link>
               );
             })}

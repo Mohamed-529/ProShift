@@ -102,18 +102,18 @@ export function HowItWorksEditorialSection({
 
         {/* Right: Single Curved Arc + 3 Numbered Editorial Steps */}
         <div className="relative pl-6 sm:pl-10">
-          {/* Single clean decorative arc passing through nodes 01–03 */}
+          {/* Single clean decorative arc passing through nodes 01–03 and extending above 01 */}
           <svg
             aria-hidden="true"
             viewBox="0 0 80 420"
-            className="pointer-events-none absolute top-0 left-3 hidden h-full w-16 overflow-visible sm:left-7 sm:block"
+            className="pointer-events-none absolute -top-6 left-4 hidden h-[calc(100%+24px)] w-16 overflow-visible sm:left-8 sm:block"
           >
             <path
-              d="M 10 -10 Q 62 210 10 430"
+              d="M 4 -24 Q 54 185 8 430"
               fill="none"
-              stroke="#005A4E"
+              stroke="#0F4C5C"
               strokeOpacity="0.45"
-              strokeWidth="1.25"
+              strokeWidth="1.35"
               pathLength={500}
               strokeDasharray="500"
               strokeDashoffset={revealed ? 0 : 0}
