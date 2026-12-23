@@ -125,8 +125,9 @@ export function assertPermission(session: AuthenticatedSession, permission: Perm
 }
 
 export function assertCsrfOrigin(req: NextRequest): void {
-  const origin = req.headers.get("origin");
-  if (!origin) return; // Non-browser/server HTTP clients without Origin header
+  const rawOrigin = req.headers.get("origin");
+  if (!rawOrigin) return; // Non-browser/server HTTP clients without Origin header
+  const origin = rawOrigin.trim().replace(/\/+$/, "");
   const cfg = getConfig();
   if (!cfg.allowedOrigins.includes(origin)) {
     throw new ApiError(403, "CSRF_ORIGIN_BLOCKED", "Request origin is not permitted.");

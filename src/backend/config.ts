@@ -52,15 +52,30 @@ export function getConfig(overrides?: Partial<Record<string, string>>): AppConfi
   const geminiModel = env["GEMINI_MODEL"] ?? "gemini-3.5-flash-lite";
   const geminiFallbackModel = env["GEMINI_FALLBACK_MODEL"] ?? "";
   const sessionTtlHours = Number(env["SESSION_TTL_HOURS"] ?? "12");
-  const demoEnabled = env["ENABLE_DEMO_ENDPOINTS"] === "true" || !isProd;
+  const demoEnabled =
+    (env["ENABLE_DEMO_ENDPOINTS"] ?? "").trim().toLowerCase() === "true" || !isProd;
   const originsRaw = env["ALLOWED_ORIGINS"] ?? "http://localhost:3000,http://127.0.0.1:3000";
-  const erpSandboxEnabled = env["ERP_SANDBOX_ENABLED"] === "true";
-  const erpSandboxUrl = env["ERP_SANDBOX_URL"] ?? "";
-  const erpWebhookSecret = env["ERP_WEBHOOK_SECRET"] ?? "";
-  const allowedOrigins = originsRaw
-    .split(",")
-    .map((o) => o.trim())
-    .filter(Boolean);
+  const erpSandboxEnabled = (env["ERP_SANDBOX_ENABLED"] ?? "").trim().toLowerCase() === "true";
+  const erpSandboxUrl = (env["ERP_SANDBOX_URL"] ?? "").trim();
+  const erpWebhookSecret = (env["ERP_WEBHOOK_SECRET"] ?? "").trim();
+  const originSet = new Set(
+    originsRaw
+      .split(",")
+      .map((o) => o.trim().replace(/\/+$/, ""))
+      .filter(Boolean)
+  );
+  if (env["VERCEL"] === "1" || env["VERCEL_URL"] || env["VERCEL_PROJECT_PRODUCTION_URL"]) {
+    originSet.add("https://pro-shift-sigma.vercel.app");
+    if (env["VERCEL_URL"]) {
+      originSet.add(`https://${env["VERCEL_URL"].trim().replace(/^https?:\/\//, "").replace(/\/+$/, "")}`);
+    }
+    if (env["VERCEL_PROJECT_PRODUCTION_URL"]) {
+      originSet.add(
+        `https://${env["VERCEL_PROJECT_PRODUCTION_URL"].trim().replace(/^https?:\/\//, "").replace(/\/+$/, "")}`
+      );
+    }
+  }
+  const allowedOrigins = [...originSet];
 
   return {
     nodeEnv,

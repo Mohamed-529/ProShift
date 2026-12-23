@@ -267,4 +267,44 @@ describe.skipIf(!hasMongo)("Phase 4.7 — Recovery Pack Governance, Binding, Val
       })
     ).rejects.toMatchObject({ status: 409, code: "APPROVED_PLAN_MISMATCH" });
   }, 20_000);
+
+  it("Vercel production regression: POST /api/v1/demo/session succeeds with normalized ENABLE_DEMO_ENDPOINTS and VERCEL origin", async () => {
+    const { NextRequest } = await import("next/server");
+    const { POST } = await import("../src/app/api/v1/demo/session/route.js");
+    const envMutable = process.env as Record<string, string | undefined>;
+    const prevNodeEnv = envMutable["NODE_ENV"];
+    const prevDemo = envMutable["ENABLE_DEMO_ENDPOINTS"];
+    const prevVercel = envMutable["VERCEL"];
+    const prevAllowed = envMutable["ALLOWED_ORIGINS"];
+    try {
+      envMutable["NODE_ENV"] = "production";
+      envMutable["ENABLE_DEMO_ENDPOINTS"] = " TRUE ";
+      envMutable["VERCEL"] = "1";
+      envMutable["ALLOWED_ORIGINS"] = "https://pro-shift-sigma.vercel.app/";
+
+      const req = new NextRequest("https://pro-shift-sigma.vercel.app/api/v1/demo/session", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          origin: "https://pro-shift-sigma.vercel.app/",
+        },
+        body: "{}",
+      });
+      const res = await POST(req);
+      expect(res.status).toBe(201);
+      const body = (await res.json()) as { ok: boolean; data: { orgId: string; caseId: string } };
+      expect(body.ok).toBe(true);
+      expect(body.data.orgId).toMatch(/^ORG-DEMO-/);
+      expect(body.data.caseId).toBe("CASE-ECU-BRK-884");
+    } finally {
+      if (prevNodeEnv === undefined) delete envMutable["NODE_ENV"];
+      else envMutable["NODE_ENV"] = prevNodeEnv;
+      if (prevDemo === undefined) delete envMutable["ENABLE_DEMO_ENDPOINTS"];
+      else envMutable["ENABLE_DEMO_ENDPOINTS"] = prevDemo;
+      if (prevVercel === undefined) delete envMutable["VERCEL"];
+      else envMutable["VERCEL"] = prevVercel;
+      if (prevAllowed === undefined) delete envMutable["ALLOWED_ORIGINS"];
+      else envMutable["ALLOWED_ORIGINS"] = prevAllowed;
+    }
+  }, 20_000);
 });
