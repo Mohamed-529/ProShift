@@ -87,3 +87,30 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## PROOFSHIFT — PERMANENT FINAL ENGINEERING RULES
+
+Project: Mohamed-529/ProShift  
+Branch: `main`  
+Mode: Autonomous, evidence-first, minimum tokens.
+
+1. Never trust previous agent summaries, PASS labels or documentation without inspecting actual implementation and runtime evidence.
+2. Never declare completion solely because commands exit 0.
+3. Every claimed capability requires: Requirement -> implementation -> executable test -> independent expected result -> actual result -> evidence.
+4. Never weaken assertions, silently skip tests, remove difficult cases, hardcode results, inflate metrics or change expected values merely to obtain PASS.
+5. Never mark controls PASSED from discovery, visibility, navigation inventory or unrelated actions.
+6. Every interactive control requires actual interaction and intended outcome assertion. Permission restrictions require explicit RBAC verification.
+7. Distinguish: `IMPLEMENTED` / `VERIFIED` / `FAILED` / `BLOCKED` / `UNTESTED` / `SIMULATED` / `EXTERNAL-DEPENDENCY`.
+8. Mathematical verification must use independent reference calculations, boundary tests, negative tests and counterexamples. Never use production functions to generate their own expected answers.
+9. Preserve existing five pillars, routes, design system, guided demo, strict human approval, tenant isolation and simulation-only procurement.
+10. Never represent synthetic benchmarks as customer results, shipment proxies as automotive supplier accuracy, sandbox dispatch as real ERP execution, or illustrative simulations as empirical forecasts.
+11. Test production builds using `next build` + `next start` and actual Playwright. Development-mode success is insufficient.
+12. Fresh-clone verification must use committed files only, clean dependencies and securely injected required environment variables.
+13. Preserve >=95% domain/AI and >=90% backend branch coverage. Never exclude difficult files to increase coverage.
+14. Never commit credentials, raw datasets, private documents, database exports, `node_modules`, temporary artifacts or local environment files.
+15. Never modify unrelated features, rewrite working architecture or introduce unnecessary dependencies.
+16. Inspect Git diff before committing. Push only verified changes to `main`. Never force-push or discard existing work.
+17. External services must fail safely. Never bypass validation when Gemini, MongoDB or webhook services fail.
+18. If blocked, continue independent work and explicitly report remaining blockers. Never fabricate closure.
+19. Token discipline: Reuse existing artifacts. Targeted file reads, filtered logs, concise progress, no repeated explanations, no unnecessary research or large outputs.
+20. Final reports <=180 words with actual measured counts, failures, skips, blockers and remote SHA.
