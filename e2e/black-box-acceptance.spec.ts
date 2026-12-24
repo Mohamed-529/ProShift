@@ -249,6 +249,9 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       await page.getByRole("link", { name: /^Impact$|^Five stages$/i }).click();
       await expect(page.locator("#workflow-walkthrough").getByRole("heading", { name: /Find the proof\./i })).toBeVisible();
       markControl("01-homepage", /^Impact$/i, "PASSED", "Navigated to Chapter 01");
+      await page.getByRole("link", { name: /^Proof & AI$/i }).click();
+      await expect(page.locator("#impact-trust")).toBeInViewport();
+      markControl("01-homepage", /Proof & AI/i, "PASSED", "Scrolled to #impact-trust");
       await page.getByRole("link", { name: /^How it works$/i }).click();
       await expect(page.locator("#how-it-works")).toBeInViewport();
       markControl("01-homepage", /How it works/i, "PASSED", "Scrolled to #how-it-works");

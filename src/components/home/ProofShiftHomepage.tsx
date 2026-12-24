@@ -85,6 +85,9 @@ export function ProofShiftHomepage({
             <a href="#workflow-walkthrough" className="transition-colors duration-150 hover:text-[#11181C]">
               Impact
             </a>
+            <a href="#impact-trust" className="transition-colors duration-150 hover:text-[#11181C]">
+              Proof &amp; AI
+            </a>
             <a href="#how-it-works" className="transition-colors duration-150 hover:text-[#11181C]">
               How it works
             </a>
