@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type RefObject } from "react";
-import { Maximize2, Pause, Play, RotateCcw, X } from "lucide-react";
+import { Box, Maximize2, Pause, Play, RotateCcw, X } from "lucide-react";
+import { MapLibreCorridorCanvas } from "@/components/home/MapLibreCorridorCanvas";
 import {
   CORRIDOR_HUBS,
   CORRIDOR_ROUTES,
@@ -99,6 +100,8 @@ export function PortToPlantCorridorMap({
   const [hoveredHubId, setHoveredHubId] = useState<CorridorHub["id"] | null>(null);
   const [selectedHubId, setSelectedHubId] = useState<CorridorHub["id"] | null>(null);
   const [hoveredRouteId, setHoveredRouteId] = useState<CorridorRoute["id"] | null>(null);
+  const [is3D, setIs3D] = useState(true);
+  const [mapReady, setMapReady] = useState(false);
 
   const isControlled = activeStageIndex !== undefined || caseTelemetry !== undefined;
   const stageIndex = caseTelemetry
@@ -310,53 +313,74 @@ export function PortToPlantCorridorMap({
         </div>
       </div>
 
-      {/* Top-Right Compact Playback & Fullscreen Controls */}
-      {showControls && (
-        <div className="pointer-events-auto absolute right-3 top-3 z-20 flex items-center gap-1.5">
-          {!isControlled && (
-            <>
-              <button
-                type="button"
-                onClick={() => { setPaused((p) => !p); }}
-                aria-label={paused ? "Resume corridor simulation" : "Pause corridor simulation"}
-                className="inline-flex items-center gap-1 rounded-[6px] border border-[#DCE3DF] bg-white/95 px-2 py-1 font-mono text-[11px] font-medium text-[#182D30] hover:bg-[#EEF3F0]"
-              >
-                {paused ? <Play className="h-3 w-3 text-[#0F4C5C]" /> : <Pause className="h-3 w-3 text-[#0F4C5C]" />}
-                <span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setInternalStage(0);
-                  setPaused(false);
-                }}
-                aria-label="Replay corridor simulation"
-                className="inline-flex items-center gap-1 rounded-[6px] border border-[#DCE3DF] bg-white/95 px-2 py-1 font-mono text-[11px] font-medium text-[#182D30] hover:bg-[#EEF3F0]"
-              >
-                <RotateCcw className="h-3 w-3 text-[#0F4C5C]" />
-              </button>
-            </>
-          )}
-          {onOpenFullscreen && (
+      {/* Top-Right Compact Playback, 2D/3D & Fullscreen Controls */}
+      <div className="pointer-events-auto absolute right-3 top-3 z-20 flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => { setIs3D((prev) => !prev); }}
+          aria-pressed={is3D}
+          aria-label={is3D ? "Switch corridor map to 2D view" : "Switch corridor map to 3D view"}
+          className="inline-flex items-center gap-1 rounded-[6px] border border-[#DCE3DF] bg-white/95 px-2 py-1 font-mono text-[11px] font-semibold text-[#0F4C5C] hover:bg-[#EEF3F0]"
+        >
+          <Box className="h-3 w-3" aria-hidden="true" />
+          <span>{is3D ? "3D" : "2D"}</span>
+        </button>
+        {showControls && !isControlled && (
+          <>
             <button
               type="button"
-              onClick={onOpenFullscreen}
-              aria-label="Expand fullscreen corridor simulation"
-              className="inline-flex items-center gap-1 rounded-[6px] border border-[#BACBC5] bg-white/95 px-2 py-1 font-mono text-[11px] font-medium text-[#0F4C5C] hover:bg-[#E1F1EB]"
+              onClick={() => { setPaused((p) => !p); }}
+              aria-label={paused ? "Resume corridor simulation" : "Pause corridor simulation"}
+              className="inline-flex items-center gap-1 rounded-[6px] border border-[#DCE3DF] bg-white/95 px-2 py-1 font-mono text-[11px] font-medium text-[#182D30] hover:bg-[#EEF3F0]"
             >
-              <Maximize2 className="h-3 w-3" />
-              <span className="hidden sm:inline">Fullscreen</span>
+              {paused ? <Play className="h-3 w-3 text-[#0F4C5C]" /> : <Pause className="h-3 w-3 text-[#0F4C5C]" />}
+              <span className="hidden sm:inline">{paused ? "Resume" : "Pause"}</span>
             </button>
-          )}
-        </div>
-      )}
+            <button
+              type="button"
+              onClick={() => {
+                setInternalStage(0);
+                setPaused(false);
+              }}
+              aria-label="Replay corridor simulation"
+              className="inline-flex items-center gap-1 rounded-[6px] border border-[#DCE3DF] bg-white/95 px-2 py-1 font-mono text-[11px] font-medium text-[#182D30] hover:bg-[#EEF3F0]"
+            >
+              <RotateCcw className="h-3 w-3 text-[#0F4C5C]" />
+            </button>
+          </>
+        )}
+        {showControls && onOpenFullscreen && (
+          <button
+            type="button"
+            onClick={onOpenFullscreen}
+            aria-label="Expand fullscreen corridor simulation"
+            className="inline-flex items-center gap-1 rounded-[6px] border border-[#BACBC5] bg-white/95 px-2 py-1 font-mono text-[11px] font-medium text-[#0F4C5C] hover:bg-[#E1F1EB]"
+          >
+            <Maximize2 className="h-3 w-3" />
+            <span className="hidden sm:inline">Fullscreen</span>
+          </button>
+        )}
+      </div>
 
-      {/* Full-bleed Geographically Accurate Tamil Nadu Corridor SVG */}
+      {/* Natural MapLibre 2D/3D Base Map (falls back cleanly to vector SVG if WebGL/tiles unavailable) */}
+      <MapLibreCorridorCanvas
+        stageIndex={stageIndex}
+        is3D={is3D}
+        seaDisrupted={stage.seaRouteStatus === "disrupted" || Boolean(caseTelemetry?.isDisrupted)}
+        airActive={stage.airRouteStatus === "active_rescue" || Boolean(caseTelemetry && caseTelemetry.emergencyUnits > 0)}
+        airCandidate={stage.airRouteStatus === "candidate"}
+        reducedMotion={reducedMotion}
+        onReadyChange={setMapReady}
+      />
+
+      {/* Full-bleed Geographically Accurate Tamil Nadu Corridor SVG (fallback / reduced-motion layer) */}
       <svg
         ref={svgRef}
         viewBox="0 0 960 560"
         preserveAspectRatio={caseTelemetry || scrollProgressRef ? "xMidYMid meet" : "xMidYMid slice"}
-        className="h-full w-full flex-1"
+        className={`relative z-10 h-full w-full flex-1 transition-opacity duration-300 ${
+          mapReady ? "pointer-events-none opacity-0" : "opacity-100"
+        }`}
         role="img"
         aria-label="Tamil Nadu Port-to-Plant Logistics Map showing Ennore Port, Coimbatore Express Air Hub, and Chennai Assembly Plant Line B"
       >

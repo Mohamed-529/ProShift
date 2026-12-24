@@ -296,6 +296,13 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
         await expect(page.locator("#workflow-walkthrough").getByRole("heading", { name: heading })).toBeVisible();
       }
       await nav.getByRole("button", { name: "01", exact: true }).click();
+      const mapToggleHome = page.locator("#workflow-walkthrough").getByRole("button", { name: /Switch corridor map to (2D|3D) view/i });
+      await expect(mapToggleHome).toBeVisible();
+      await mapToggleHome.click();
+      await expect(mapToggleHome).toHaveText("2D");
+      await mapToggleHome.click();
+      await expect(mapToggleHome).toHaveText("3D");
+      markControl("01-homepage", /Switch corridor map to (2D|3D) view/i, "PASSED", "Toggled 3D/2D MapLibre corridor view");
       await page.getByRole("button", { name: /Next stage/i }).click();
       await expect(page.locator("#workflow-walkthrough").getByRole("heading", { name: /Beat the clock\./i })).toBeVisible();
       for (const n of ["01", "02", "03", "04", "05"]) {
@@ -814,6 +821,13 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       screensTested.add("07-impact-audit");
       pillarsTested.add("P4-rescue-planner");
       await recordScreenInventory("07-impact-audit");
+      const mapToggleImpact = page.getByRole("button", { name: /Switch corridor map to (2D|3D) view/i });
+      await expect(mapToggleImpact).toBeVisible();
+      await mapToggleImpact.click();
+      await expect(mapToggleImpact).toHaveText("2D");
+      await mapToggleImpact.click();
+      await expect(mapToggleImpact).toHaveText("3D");
+      markControl("07-impact-audit", /Switch corridor map to (2D|3D) view/i, "PASSED", "Toggled 3D/2D MapLibre corridor view");
       // 2,334 baseline & 2,400 incremental protection assertions
       await page.getByRole("button", { name: "0", exact: true }).click();
       await page.getByRole("button", { name: "2,000", exact: true }).click();
