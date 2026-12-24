@@ -51,7 +51,7 @@ test("Original 36 Mandatory Browser Scenarios (S23, S25–S30, S33, S34, S36)", 
   await pageA.goto(BASE_URL, { waitUntil: "networkidle" });
   await Promise.all([
     pageA.waitForURL(/\/cases\/CASE-ECU-BRK-884/, { timeout: 20_000 }),
-    pageA.getByRole("button", { name: /Enter Recovery Desk/i }).first().click(),
+    pageA.getByRole("button", { name: /Try Chennai Plant Rescue|Enter Recovery Desk/i }).first().click(),
   ]);
   await Promise.all([
     pageA.waitForResponse((r) => r.url().includes("/api/v1/demo/switch-role") && r.status() === 200),

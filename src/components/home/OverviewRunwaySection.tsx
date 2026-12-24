@@ -97,7 +97,7 @@ export function OverviewRunwaySection({
               onClick={onEnterDesk}
               className="inline-flex items-center gap-2 rounded-[6px] bg-[#005A4E] px-5 py-2.5 text-[14px] font-medium text-white shadow-xs transition-all duration-200 hover:bg-[#00463D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005A4E] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              <span>{entering ? "Entering Recovery Desk..." : "Enter Recovery Desk"}</span>
+              <span>{entering ? "Loading Chennai Plant Rescue..." : "Try Chennai Plant Rescue (₹23.66L Saved)"}</span>
               <span aria-hidden="true">↗</span>
             </button>
 
@@ -122,6 +122,9 @@ export function OverviewRunwaySection({
               <span aria-hidden="true">↓</span>
             </a>
           </div>
+          <p className="mt-2.5 text-[12px] font-medium text-[#64748B]">
+            One click. No sign-up required.
+          </p>
 
           {showSignIn && (
             <form

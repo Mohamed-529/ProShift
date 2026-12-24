@@ -339,7 +339,7 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       await page.getByRole("button", { name: /Exit guided mode/i }).click();
       markControl("01-homepage", /Start guided demo/i, "PASSED", "Started guided demo & verified 7-step bar");
       markControl("02-recovery-desk", /Resume Guided Mode/i, "PASSED", "Exited & resumed guided mode");
-      markControl("01-homepage", /Enter Recovery Desk/i, "PASSED", "Created demo session & navigated");
+      markControl("01-homepage", /Try Chennai Plant Rescue|Enter Recovery Desk/i, "PASSED", "Created demo session & navigated");
       return "Session created and Recovery Desk loaded";
     });
 

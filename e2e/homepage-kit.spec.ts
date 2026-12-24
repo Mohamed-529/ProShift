@@ -100,7 +100,7 @@ test("Homepage Kit: Overview + How it works visual fit, guest/active controls, h
   await page.getByRole("link", { name: /^Overview$/i }).click();
   await Promise.all([
     page.waitForURL(/\/cases\/CASE-ECU-BRK-884/, { timeout: 20_000 }),
-    page.getByRole("button", { name: /Enter Recovery Desk/i }).first().dblclick(),
+    page.getByRole("button", { name: /Try Chennai Plant Rescue|Enter Recovery Desk/i }).first().dblclick(),
   ]);
   expect(demoCalls).toBe(1);
 

@@ -352,7 +352,7 @@ export function ScrollytellingWalkthrough({
           </button>
         ) : (
           <AdaptiveButton disabled={entering} onClick={() => void onEnterDesk()}>
-            <span>{entering ? "Entering..." : "Enter Recovery Desk"}</span>
+            <span>{entering ? "Loading..." : "Try Chennai Plant Rescue"}</span>
             <ArrowRight className="ps-arrow h-3.5 w-3.5" aria-hidden="true" />
           </AdaptiveButton>
         )}
