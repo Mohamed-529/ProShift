@@ -8,6 +8,7 @@ import { ScrollytellingWalkthrough } from "@/components/home/ScrollytellingWalkt
 import { HowItWorksEditorialSection } from "@/components/home/HowItWorksEditorialSection";
 import { ImpactAndTrustBand } from "@/components/home/ImpactAndTrustBand";
 import { ProofShiftLogo } from "@/components/ui/ProofShiftLogo";
+import { TelemetryBootOverlay } from "@/components/ui/TelemetryBootOverlay";
 
 let readinessPrewarmStarted = false;
 
@@ -174,6 +175,17 @@ export function ProofShiftHomepage({
           </nav>
         </div>
       </footer>
+
+      {entering && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#F5F6F3]/90 p-6 backdrop-blur-sm"
+          aria-live="polite"
+        >
+          <div className="w-full max-w-[540px]">
+            <TelemetryBootOverlay caption="INITIALIZING RECOVERY DESK" />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

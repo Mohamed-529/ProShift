@@ -306,7 +306,7 @@ export const api = {
 
   // Pillar 4 & 5: Rescue Planner, Recovery Pack & Scenario Presets
   switchDemoPreset: (preset: "A_CHENNAI_ECU" | "B_EV_BATTERY" | "C_ZERO_BUFFER") =>
-    apiFetch<{ preset: string; caseId: string; incidentTimestampIso: string }>("/api/v1/demo/preset", {
+    apiFetch<{ preset: string; caseId: string; incidentTimestampIso: string; initialWorkspace?: unknown }>("/api/v1/demo/preset", {
       method: "POST",
       body: JSON.stringify({ preset }),
     }),

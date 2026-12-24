@@ -214,6 +214,18 @@ export function useCaseWorkspace(caseId: string, enabled = true) {
     return addHoursClientIso(data.caseDoc.inventory.incidentTimestampIso, simElapsedHours);
   }, [data, simElapsedHours]);
 
+  const applyHydratedWorkspace = useCallback(
+    (nextData: CaseWorkspaceData) => {
+      loadSeqRef.current += 1;
+      initialWorkspaceCache.set(caseId, nextData);
+      setData(nextData);
+      setSimElapsedHours(0);
+      setError(null);
+      setLoading(false);
+    },
+    [caseId]
+  );
+
   const reload = useCallback(
     (elapsedOverride?: number) => load(elapsedOverride, true),
     [load]
@@ -227,5 +239,6 @@ export function useCaseWorkspace(caseId: string, enabled = true) {
     setSimElapsedHours,
     simulationTimestampIso,
     reload,
+    applyHydratedWorkspace,
   };
 }

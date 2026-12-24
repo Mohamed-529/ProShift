@@ -22,6 +22,7 @@ interface WorkspaceContextValue {
   setSimElapsedHours: (h: number) => void;
   simulationTimestampIso: string | undefined;
   reload: (elapsedOverride?: number) => Promise<void>;
+  applyHydratedWorkspace: (nextData: CaseWorkspaceData) => void;
 }
 
 const WorkspaceContext = createContext<WorkspaceContextValue | null>(null);
@@ -114,6 +115,7 @@ export function WorkspaceProvider({
         setSimElapsedHours: workspace.setSimElapsedHours,
         simulationTimestampIso: workspace.simulationTimestampIso,
         reload: workspace.reload,
+        applyHydratedWorkspace: workspace.applyHydratedWorkspace,
       }}
     >
       <AppShell

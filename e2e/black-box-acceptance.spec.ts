@@ -434,11 +434,27 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       await expect(page).toHaveURL(/\/cases\/CASE-ECU-BRK-884/);
       markControl("02-recovery-desk", /ProofShift Home/i, "PASSED", "Navigated to / and back");
 
-      // Verify Top Five-Pillar Status Strip is non-clickable and future pillars are not green
+      // Verify Top Five-Pillar Status Strip is non-clickable, has '?' help tooltips, and future pillars are not green
       const pillarStrip = page.getByRole("region", { name: /Five-pillar workflow progress/i });
       await expect(pillarStrip).toBeVisible();
-      expect(await pillarStrip.locator("a, button").count()).toBe(0);
+      expect(await pillarStrip.locator("a").count()).toBe(0);
+      const helpChecks = [
+        [/01 Evidence Intelligence status help/i, /Ranks missing supplier proofs by expected ₹\/hr savings\./i],
+        [/02 Decision Deadline status help/i, /Tracks 18h\/14h safe decision cutoff before stockout\./i],
+        [/03 Self-Invalidating Approval status help/i, /Locked until evidence is verified; auto-reopens if supplier terms change\./i],
+        [/04 Rescue Planner status help/i, /Unlocks when an approval is invalidated or a shortage requires a split bridge\./i],
+        [/05 Verified Recovery Pack status help/i, /Locked until rescue allocation is approved and all required evidence is verified\./i],
+        [/Workflow progress indicator help/i, /Shows live case stage status/i],
+      ] as const;
+      for (const [btnPat, tipPat] of helpChecks) {
+        const btn = pillarStrip.getByRole("button", { name: btnPat });
+        await expect(btn).toBeVisible();
+        await btn.click();
+        await expect(pillarStrip.getByText(tipPat)).toBeVisible();
+        markControl("02-recovery-desk", btnPat, "PASSED", "Verified '?' status tooltip");
+      }
       await expect(pillarStrip.locator("div").filter({ hasText: /04\s*Rescue Planner/i }).first()).not.toHaveClass(/15803D/);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 
       // Verify Left Sidebar primary route navigation links
       for (const [hrefSuffix, label] of [

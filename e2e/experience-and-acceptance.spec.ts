@@ -163,7 +163,7 @@ test("35-check acceptance: homepage, 25s cinematic, 50-transition nav/API stabil
   // 03: Enter Recovery Desk from homepage
   await page.getByRole("button", { name: /Try Chennai Plant Rescue|Enter Recovery Desk/i }).first().click();
   await expect(page).toHaveURL(/\/cases\/CASE-ECU-BRK-884/, { timeout: 30_000 });
-  await expect(page.getByText(/Five days of inventory/i)).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByRole("heading", { name: /Five days of inventory/i })).toBeVisible({ timeout: 20_000 });
   await page.screenshot({ path: path.join(ARTIFACT_DIR, "12-recovery-desk.png"), fullPage: true });
 
   // 13-14: Adaptive sidebar hover expansion without layout shift
@@ -174,8 +174,10 @@ test("35-check acceptance: homepage, 25s cinematic, 50-transition nav/API stabil
   await sidebar.hover();
   await page.waitForTimeout(250);
   expect(await sidebar.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(220);
+  const sidebarRight = await sidebar.evaluate((el) => el.getBoundingClientRect().right);
   const mainLeftAfter = await page.locator("main").evaluate((el) => el.getBoundingClientRect().left);
-  expect(Math.abs(mainLeftAfter - mainLeftBefore)).toBeLessThanOrEqual(1);
+  expect(mainLeftAfter).toBeGreaterThanOrEqual(sidebarRight - 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.screenshot({ path: path.join(ARTIFACT_DIR, "09-sidebar-expanded.png") });
 
   // 20-21, 29, 33: 50 repeated route transitions across all 6 screens (0 duplicate API requests)
@@ -256,7 +258,7 @@ test("35-check acceptance: homepage, 25s cinematic, 50-transition nav/API stabil
     page.getByRole("button", { name: /Reset Demo/i }).click(),
   ]);
   await expect(page.getByText("INVESTIGATING").first()).toBeVisible({ timeout: 10_000 });
-  await page.getByRole("link", { name: /03.*Self-Invalidating Approval/i }).click();
+  await sidebar.getByRole("link", { name: /Approval & Graph/i }).first().click();
   await expect(page).toHaveURL(/\/approval/);
   await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/v1/demo/switch-role") && r.status() === 200),
@@ -287,7 +289,7 @@ test("35-check acceptance: homepage, 25s cinematic, 50-transition nav/API stabil
   await expect(page).toHaveURL(/\/reopening/);
   await page.screenshot({ path: path.join(ARTIFACT_DIR, "16-auto-reopening.png"), fullPage: true });
 
-  await page.getByRole("link", { name: /04.*Rescue Planner/i }).click();
+  await sidebar.getByRole("link", { name: /Impact & Audit/i }).first().click();
   await expect(page).toHaveURL(/\/impact-audit/);
   await Promise.all([
     page.waitForResponse((r) => r.url().includes("/api/v1/demo/switch-role") && r.status() === 200),

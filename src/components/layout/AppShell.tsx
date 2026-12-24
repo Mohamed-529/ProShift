@@ -366,10 +366,10 @@ export function AppShell({
 
   return (
     <div className={`flex min-h-screen bg-canvas ${hiddenTab ? "ps-paused-anim" : ""}`}>
-      {/* Desktop Adaptive Left Rail — fixed 68px footprint, overlay expansion on hover/focus/pin */}
+      {/* Desktop Adaptive Left Rail — matches expanded width so sidebar never clips main content */}
       <div
         className={`relative hidden shrink-0 transition-[width] duration-200 ease-[var(--ps-ease)] lg:block ${
-          pinned ? "w-[244px]" : "w-[68px]"
+          isDesktopExpanded ? "w-56" : "w-[68px]"
         }`}
       >
         <aside
@@ -383,7 +383,7 @@ export function AppShell({
             }
           }}
           className={`fixed bottom-0 left-0 top-0 z-40 border-r border-outline bg-nav-surface transition-[width,box-shadow] duration-200 ease-[var(--ps-ease)] ${
-            isDesktopExpanded ? "w-[244px] shadow-[0_8px_24px_rgba(24,45,48,0.08)]" : "w-[68px]"
+            isDesktopExpanded ? "w-56 shadow-[0_8px_24px_rgba(24,45,48,0.08)]" : "w-[68px]"
           }`}
         >
           {renderSidebarContent(isDesktopExpanded, false)}
@@ -499,7 +499,7 @@ export function AppShell({
 
         <main
           id="main-content"
-          className={`mx-auto w-full min-w-0 max-w-[1360px] flex-1 overflow-x-hidden p-4 transition-opacity duration-150 sm:p-6 lg:p-8 ${
+          className={`mx-auto w-full min-w-0 max-w-[1360px] flex-1 overflow-x-hidden px-4 py-4 transition-opacity duration-150 sm:px-6 sm:py-6 lg:px-8 lg:py-8 ${
             isRefreshing ? "opacity-70" : "opacity-100"
           }`}
         >

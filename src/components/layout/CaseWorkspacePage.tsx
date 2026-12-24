@@ -85,6 +85,7 @@ export function CaseWorkspacePage({
             data={workspace.data}
             permissions={workspace.permissions}
             onReload={workspace.reload}
+            onApplyHydrated={workspace.applyHydratedWorkspace}
           />
         )}
         {screen === "evidence-priority" && (

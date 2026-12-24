@@ -35,10 +35,12 @@ export function RecoveryDeskView({
   data,
   permissions,
   onReload,
+  onApplyHydrated,
 }: {
   data: CaseWorkspaceData;
   permissions: RolePermissions;
   onReload: () => Promise<void>;
+  onApplyHydrated?: (nextData: CaseWorkspaceData) => void;
 }) {
   const { caseDoc, suppliers, analysis } = data;
   const inv = caseDoc.inventory;
@@ -117,8 +119,12 @@ export function RecoveryDeskView({
     setAnalyzing(true);
     setToast(null);
     try {
-      await api.switchDemoPreset(preset);
-      await onReload();
+      const res = await api.switchDemoPreset(preset);
+      if (res.initialWorkspace && onApplyHydrated) {
+        onApplyHydrated(res.initialWorkspace as CaseWorkspaceData);
+      } else {
+        await onReload();
+      }
       setToast({ tone: "success", text: `Loaded scenario preset: ${preset}` });
     } catch (err) {
       setToast({

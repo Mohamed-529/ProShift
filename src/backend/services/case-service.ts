@@ -104,12 +104,6 @@ export async function seedSyntheticDemoWorkspace(
     ]);
   }
 
-  await db.collection("organizations").updateOne(
-    { orgId: opts.orgId },
-    { $set: { orgId: opts.orgId, name: "Chennai Automotive Demo Plant (SYNTHETIC)", updatedAtIso: now } },
-    { upsert: true }
-  );
-
   const pwd = opts.demoPassword ?? randomUUID();
   const emailSuffix =
     opts.orgId === "ORG-DEMO-CHENNAI"
@@ -124,29 +118,40 @@ export async function seedSyntheticDemoWorkspace(
   ] as const;
 
   const pwdHash = hashPassword(pwd);
-  await Promise.all(
-    demoUsers.map((u) =>
-      db.collection("users").updateOne(
-        { email: u.email },
-        {
-          $set: {
-            userId: u.userId,
-            orgId: opts.orgId,
-            email: u.email,
-            name: u.name,
-            role: u.role,
-            passwordHash: pwdHash,
-            active: true,
-          },
-        },
-        { upsert: true }
-      )
-    )
-  );
+  const existingCase = opts.resetExisting
+    ? null
+    : await db.collection("recovery_cases").findOne({ orgId: opts.orgId, caseId });
 
-  const existingCase = await db.collection("recovery_cases").findOne({ orgId: opts.orgId, caseId });
+  const orgAndUsersWrite = Promise.all([
+    db.collection("organizations").updateOne(
+      { orgId: opts.orgId },
+      { $set: { orgId: opts.orgId, name: "Chennai Automotive Demo Plant (SYNTHETIC)", updatedAtIso: now } },
+      { upsert: true }
+    ),
+    db.collection("users").bulkWrite(
+      demoUsers.map((u) => ({
+        updateOne: {
+          filter: { email: u.email },
+          update: {
+            $set: {
+              userId: u.userId,
+              orgId: opts.orgId,
+              email: u.email,
+              name: u.name,
+              role: u.role,
+              passwordHash: pwdHash,
+              active: true,
+            },
+          },
+          upsert: true,
+        },
+      })),
+      { ordered: false }
+    ),
+  ]);
+
   if (!existingCase) {
-    await repo.createCase({
+    const caseSeedPromise = repo.createCase({
       orgId: opts.orgId,
       caseId,
       title: "Chennai Automotive Plant — ECU-BRK-884 Shortage Recovery (SYNTHETIC)",
@@ -222,9 +227,7 @@ export async function seedSyntheticDemoWorkspace(
         updatedAtIso: now,
       },
     ];
-    for (const sup of suppliers) {
-      await repo.upsertSupplier(sup);
-    }
+    const suppliersPromise = Promise.all(suppliers.map((sup) => repo.upsertSupplier(sup)));
 
     const baseEv: StoredEvidence[] = [
       {
@@ -296,11 +299,9 @@ export async function seedSyntheticDemoWorkspace(
         isSyntheticAssumption: true,
       },
     ];
-    for (const ev of baseEv) {
-      await repo.saveEvidence(ev);
-    }
+    const evidencePromise = Promise.all(baseEv.map((ev) => repo.saveEvidence(ev)));
 
-    await repo.appendAuditEvents([
+    const auditPromise = repo.appendAuditEvents([
       {
         orgId: opts.orgId,
         eventId: `EVT-${caseId}-V1`,
@@ -358,9 +359,14 @@ export async function seedSyntheticDemoWorkspace(
         rawText: "Chennai Rapid Components — ECU-BRK-884\nIndicative unit price: ₹450 per unit.\nEstimated delivery: 2 days (48 hours).\nProduction capacity confirmation pending.",
       },
     ];
-    for (const d of baseDocs) {
-      await repo.saveSourceDocument(d);
-    }
+    await Promise.all([
+      orgAndUsersWrite,
+      caseSeedPromise,
+      suppliersPromise,
+      evidencePromise,
+      auditPromise,
+      Promise.all(baseDocs.map((d) => repo.saveSourceDocument(d))),
+    ]);
 
     return {
       orgId: opts.orgId,
@@ -369,6 +375,8 @@ export async function seedSyntheticDemoWorkspace(
       users: demoUsers.map((u) => ({ email: u.email, role: u.role })),
     };
   }
+
+  await orgAndUsersWrite;
 
   const existingInv = existingCase["inventory"] as { incidentTimestampIso?: string } | undefined;
   return {
