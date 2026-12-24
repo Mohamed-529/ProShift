@@ -246,9 +246,9 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
     });
 
     await runScenario("S02", "Header 'Five stages' link jumps to Chapter 01", async () => {
-      await page.getByRole("link", { name: /^Five stages$/i }).click();
+      await page.getByRole("link", { name: /^Impact$|^Five stages$/i }).click();
       await expect(page.locator("#workflow-walkthrough").getByRole("heading", { name: /Find the proof\./i })).toBeVisible();
-      markControl("01-homepage", /Five stages/i, "PASSED", "Navigated to Chapter 01");
+      markControl("01-homepage", /^Impact$/i, "PASSED", "Navigated to Chapter 01");
       await page.getByRole("link", { name: /^How it works$/i }).click();
       await expect(page.locator("#how-it-works")).toBeInViewport();
       markControl("01-homepage", /How it works/i, "PASSED", "Scrolled to #how-it-works");
@@ -298,9 +298,9 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
 
     await runScenario("S05", "Explore five stages CTA scrolls to walkthrough", async () => {
       await page.goto(BASE_URL, { waitUntil: "networkidle" });
-      await page.getByRole("link", { name: /Explore five stages/i }).click();
+      await page.getByRole("link", { name: /Explore impact|Explore five stages/i }).click();
       await expect(page.locator("#workflow-walkthrough")).toBeInViewport();
-      markControl("01-homepage", /Explore five stages/i, "PASSED", "Scrolled to #workflow-walkthrough");
+      markControl("01-homepage", /Explore impact/i, "PASSED", "Scrolled to #workflow-walkthrough");
       return "Walkthrough scrolled into viewport";
     });
 

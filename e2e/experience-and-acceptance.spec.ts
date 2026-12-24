@@ -116,7 +116,7 @@ test("35-check acceptance: homepage, 25s cinematic, 50-transition nav/API stabil
   expect(bg).toBe("rgb(245, 246, 243)");
   await expect(page.getByText(/Keep production moving\./i)).toBeVisible();
   await expect(page.getByRole("button", { name: /Enter Recovery Desk/i }).first()).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Five stages$/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Impact$|^Five stages$/i })).toBeVisible();
   await page.screenshot({ path: path.join(ARTIFACT_DIR, "01-homepage-desktop.png"), fullPage: false });
 
   // Button hover adaptive border check (10)
@@ -124,7 +124,7 @@ test("35-check acceptance: homepage, 25s cinematic, 50-transition nav/API stabil
   await page.screenshot({ path: path.join(ARTIFACT_DIR, "10-button-hover.png"), fullPage: false });
 
   // Click "Five stages" nav link -> jumps to Chapter 01 of #workflow-walkthrough
-  await page.getByRole("link", { name: /^Five stages$/i }).click();
+  await page.getByRole("link", { name: /^Impact$|^Five stages$/i }).click();
   await expect(page.locator("#workflow-walkthrough").getByRole("heading", { name: /Find the proof\./i })).toBeVisible();
 
   // 04-09: Continuous scroll-driven 5-chapter scrollytelling (forward, reverse, camera viewBox interpolation)

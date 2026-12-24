@@ -59,7 +59,7 @@ test("Homepage Kit: Overview + How it works visual fit, guest/active controls, h
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
   await expect(page.getByRole("button", { name: /^Sign in/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /^Overview$/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Five stages$/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Impact$|^Five stages$/i })).toBeVisible();
   await expect(page.getByRole("link", { name: /^How it works$/i })).toBeVisible();
   await expect(page.getByText("₹23,66,600 projected savings", { exact: true })).toBeVisible();
   await page.screenshot({ path: path.join(ARTIFACT_DIR, "overview-1440x900.png"), fullPage: false });
@@ -87,7 +87,7 @@ test("Homepage Kit: Overview + How it works visual fit, guest/active controls, h
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${BASE_URL}/#how-it-works`, { waitUntil: "networkidle" });
   await expect(page.locator("#how-it-works")).toBeInViewport();
-  await page.getByRole("link", { name: /^Five stages$/i }).click();
+  await page.getByRole("link", { name: /^Impact$|^Five stages$/i }).click();
   await expect(page.locator("#workflow-walkthrough")).toBeInViewport();
   await page.goBack();
   await page.goForward();

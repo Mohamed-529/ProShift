@@ -11,7 +11,7 @@ const STEPS = [
   {
     num: "01",
     title: "Read the supplier update",
-    desc: "ProofShift links each claim to the exact line in the email.",
+    desc: "Paste any supplier email, PDF, or CSV in English, Tamil, or Tanglish. ProofShift pulls out dates, prices, and unit counts, and highlights the exact [start:end] line so nothing is guessed.",
     badge: "Delivery revised from 4 to 7 days.",
     badgeTone: "mint",
     active: false,
@@ -19,7 +19,7 @@ const STEPS = [
   {
     num: "02",
     title: "Reopen the approval",
-    desc: "Execution pauses. Once Quality verifies the delay, the old approval reopens.",
+    desc: "If a supplier slips from 4 days to 7 days after sign-off, ProofShift freezes execution in Review Hold. Once Quality verifies the delay, the old approval automatically reopens.",
     badge: "REVIEW HOLD → REOPENED",
     badgeTone: "orange",
     active: true,
@@ -27,7 +27,7 @@ const STEPS = [
   {
     num: "03",
     title: "Approve the split delivery",
-    desc: "Expedite 2,334 units. Ship 2,666 by standard freight.",
+    desc: "Instead of air-shipping all 5,000 parts, ProofShift sizes the exact 2,334-unit air bridge to keep the factory running, sends 2,666 by sea, and seals a tamper-proof SHA-256 PDF.",
     badge: "₹23,66,600 PROJECTED SAVINGS",
     badgeTone: "mint",
     active: false,

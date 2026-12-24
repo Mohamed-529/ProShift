@@ -6,6 +6,7 @@ import { api } from "@/lib/api/client";
 import { OverviewRunwaySection } from "@/components/home/OverviewRunwaySection";
 import { ScrollytellingWalkthrough } from "@/components/home/ScrollytellingWalkthrough";
 import { HowItWorksEditorialSection } from "@/components/home/HowItWorksEditorialSection";
+import { ImpactAndTrustBand } from "@/components/home/ImpactAndTrustBand";
 import { ProofShiftLogo } from "@/components/ui/ProofShiftLogo";
 
 let readinessPrewarmStarted = false;
@@ -82,7 +83,7 @@ export function ProofShiftHomepage({
               Overview
             </a>
             <a href="#workflow-walkthrough" className="transition-colors duration-150 hover:text-[#11181C]">
-              Five stages
+              Impact
             </a>
             <a href="#how-it-works" className="transition-colors duration-150 hover:text-[#11181C]">
               How it works
@@ -136,13 +137,16 @@ export function ProofShiftHomepage({
           onSignIn={onSignIn}
         />
 
-        {/* Middle — Strictly Preserved 5-Stage Scrollytelling Walkthrough */}
+        {/* Middle — 5-Stage Impact Walkthrough */}
         <div className="mx-auto max-w-[1320px] px-4 py-12 sm:px-6">
           <ScrollytellingWalkthrough
             onEnterDesk={handleEnterDesk}
             entering={entering}
           />
         </div>
+
+        {/* Original Data, AI Response & Moving Tech Stack */}
+        <ImpactAndTrustBand />
 
         {/* 02 — Static Full-Screen How It Works Editorial Composition */}
         <HowItWorksEditorialSection

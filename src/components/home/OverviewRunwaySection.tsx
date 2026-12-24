@@ -118,7 +118,7 @@ export function OverviewRunwaySection({
               href="#workflow-walkthrough"
               className="inline-flex items-center gap-2 rounded-[6px] border border-[#CBD5E1] bg-white px-5 py-2.5 text-[14px] font-medium text-[#11181C] transition-colors duration-200 hover:border-[#94A3B8] hover:bg-[#F8FAFC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#005A4E]"
             >
-              <span>Explore five stages</span>
+              <span>Explore impact</span>
               <span aria-hidden="true">↓</span>
             </a>
           </div>

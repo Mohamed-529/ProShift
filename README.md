@@ -87,7 +87,7 @@ All figures below are computed dynamically by `src/domain/rescue-planner.ts` (`D
 
 ## Architecture & Tech Stack
 
-- **Frontend:** Next.js 16 (App Router, Webpack, `experimental.staleTimes` 300s), React 19, TypeScript (strict), Tailwind CSS v4, Lucide icons, single-call `demo/session` workspace hydration, `TelemetryBootOverlay`, idle route prefetching (`0` extra API calls on warm tab transitions), non-clickable sequential `FivePillarRail`, and 5-column SVG Dependency Graph.
+- **Frontend:** Next.js 16 (App Router, Webpack, `experimental.staleTimes` 300s), React 19, TypeScript (strict), Tailwind CSS v4, Lucide icons, `ImpactAndTrustBand` (original data provenance, AI response guardrails, moving tech stack ticker), single-call `demo/session` workspace hydration, `TelemetryBootOverlay`, idle route prefetching (`0` extra API calls on warm tab transitions), non-clickable sequential `FivePillarRail`, and 5-column SVG Dependency Graph.
 - **Domain Engine (`src/domain/`):** Pure deterministic `Decimal.js` modules (`money`, `inventory`, `eligibility`, `financial`, `voi`, `deadline`, `evidence-request`, `dependency-graph`, `state-machine`, `invalidation`, `rescue-planner`, `recovery-pack`).
 - **AI Extraction & Grounding (`src/ai/`):** Official `@google/genai` SDK (`gemini-3.5-flash-lite` with `responseJsonSchema`) + deterministic offline multilingual adapter + strict provenance/negation/injection validator (`src/ai/validator.ts`).
 - **Backend & Persistence (`src/backend/`, `src/app/api/v1/`):** 30+ Next.js Route Handlers, MongoDB Atlas (`mongodb` driver with multi-document transactions and pooled `globalThis` client caching), scrypt session auth + 4-role RBAC (`ANALYST`, `PROCUREMENT_MANAGER`, `QUALITY_LEAD`, `AUDITOR`), and Zod v4 request validation.
