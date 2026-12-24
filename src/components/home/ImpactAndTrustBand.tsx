@@ -1,6 +1,6 @@
 "use client";
 
-import { Database, ShieldCheck } from "lucide-react";
+import { Database, ExternalLink, ShieldCheck } from "lucide-react";
 
 const TECH_ITEMS = [
   { label: "Next.js 16 App Router", dot: "bg-[#0F4C5C]", pill: "border-[#0F4C5C]/25 bg-[#0F4C5C]/8 text-[#0F4C5C]" },
@@ -19,30 +19,67 @@ const TECH_ITEMS = [
   { label: "Playwright 36/36 E2E", dot: "bg-[#0F4C5C]", pill: "border-[#0F4C5C]/25 bg-[#0F4C5C]/8 text-[#0F4C5C]" },
 ] as const;
 
+const DATA_SOURCES = [
+  {
+    code: "01",
+    title: "DataCo Smart Supply Chain V5 (62,897 Real Orders)",
+    detail: "Chronologically trained delivery-risk model (ROC-AUC 0.746976) to flag late-shipment patterns.",
+    href: "https://data.mendeley.com/datasets/8gx2fvg2k6/5",
+    sourceLabel: "Mendeley Data",
+  },
+  {
+    code: "02",
+    title: "Open-Meteo Live Marine & Weather Feed",
+    detail: "Fetches real-time wind, gusts, and temperature at Ennore Port (13.21°N, 80.32°E) with fallback.",
+    href: "https://open-meteo.com/",
+    sourceLabel: "Open-Meteo API",
+  },
+  {
+    code: "03",
+    title: "Sea-Intelligence Global Liner Performance",
+    detail: "Anchors Monte Carlo delay assumptions to real maritime reliability (62.6% on-time, 5.31d avg delay).",
+    href: "https://www.sea-intelligence.com/",
+    sourceLabel: "Sea-Intelligence",
+  },
+  {
+    code: "04",
+    title: "Independent Decimal.js & BigInt Math Oracles",
+    detail: "Cross-checks every split-delivery rupee saving (₹23,66,600) with zero rounding drift across 1,000+ property tests.",
+    href: null,
+    sourceLabel: "Verified Offline",
+  },
+] as const;
+
 const AI_STEPS = [
   {
     step: "01",
-    title: "Read Messy Updates",
-    desc: "Gemini reads supplier emails, PDFs, and CSVs in English, Tamil, and Tanglish to pull out dates, prices, and unit counts.",
-    stat: "Structured JSON",
+    title: "Multi-Language Evidence Reading",
+    tag: "Gemini Structured JSON",
+    desc: "Reads English, Tamil, and Tanglish supplier emails, PDFs, and CSVs to extract delivery dates, unit prices, and capacity numbers into strict JSON.",
   },
   {
     step: "02",
-    title: "Verify Every Word",
-    desc: "Every number must match an exact [start:end] quote in the email. Paraphrased or negative lines like 'cannot confirm' are blocked.",
-    stat: "0 Unsafe Confirms",
+    title: "Exact Source Grounding",
+    tag: "[start:end] Verifier",
+    desc: "Checks every extracted number against its exact verbatim character span in the email, blocking paraphrased, negated ('cannot confirm'), or prompt-injected claims (0 unsafe confirmations).",
   },
   {
     step: "03",
-    title: "Safe Backup Rules",
-    desc: "8/9 live Gemini checks passed strict grounding. If the AI service is busy, ProofShift switches to deterministic rules without guessing.",
-    stat: "108/108 Guardrail Pass",
+    title: "Commitment Drift & Contradiction",
+    tag: "96h -> 168h Guard",
+    desc: "Compares incoming lead times and prices against the approved PO commitment to detect drift and automatically trigger REVIEW_HOLD -> INVALIDATED_REOPENED.",
   },
   {
     step: "04",
-    title: "Humans Keep Control",
-    desc: "AI never spends money or sends orders. Quality Lead verifies delays and Procurement Manager signs every split delivery.",
-    stat: "4-Role RBAC Lock",
+    title: "Targeted Recovery Questioning",
+    tag: "VoI Clarification",
+    desc: "When supplier evidence is missing, drafts the exact English & Tamil clarification question ranked highest by rupee decision value.",
+  },
+  {
+    step: "05",
+    title: "Calibrated Delivery-Risk ML",
+    tag: "DataCo V5 Proxy",
+    desc: "Chronologically trained & Platt-calibrated model predicting shipment on-time probability P(actual <= scheduled) as an advisory risk score.",
   },
 ] as const;
 
@@ -54,8 +91,8 @@ export function ImpactAndTrustBand() {
       className="scroll-mt-14 border-y border-outline bg-[#F8FAFC]"
     >
       <div className="mx-auto max-w-[1320px] space-y-6 px-4 py-10 sm:px-6">
-        {/* 1. Full-Width Grounded Data & Math Card (Indirect, Plain English) */}
-        <article className="rounded-[10px] border border-outline bg-white p-6 shadow-[0_1px_2px_rgba(17,24,28,0.04)]">
+        {/* 1. Line-by-Line Grounded Data & Sources (No Boxes) */}
+        <article className="px-1 py-2">
           <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0F4C5C]">
             <Database className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Grounded in Real Data</span>
@@ -63,60 +100,66 @@ export function ImpactAndTrustBand() {
           <h2 className="mt-2 text-[22px] font-semibold tracking-tight text-[#11181C]">
             Real supply history, live port weather, and exact rupee math — never guessed.
           </h2>
-          <p className="mt-2 max-w-4xl text-[14px] leading-relaxed text-[#475569]">
-            Most AI tools make up estimates on the fly. ProofShift separates the demo story from real-world shipping data and checks every rupee with exact calculator math:
+          <p className="mt-1.5 max-w-4xl text-[14px] leading-relaxed text-[#475569]">
+            ProofShift separates the demo story from real-world shipping baselines and verifies every number against public sources:
           </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            <div className="rounded-[8px] border border-outline bg-[#F8FAFC] p-4">
-              <div className="font-mono text-[12px] font-semibold text-[#0F4C5C]">62,897 Real Past Orders</div>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#475569]">
-                Our delivery-risk score is trained on the real DataCo supply-chain dataset (<span className="font-mono text-[12px]">ROC-AUC 0.746976</span>) to flag late-shipment patterns.
-              </p>
-            </div>
-            <div className="rounded-[8px] border border-outline bg-[#F8FAFC] p-4">
-              <div className="font-mono text-[12px] font-semibold text-[#0F4C5C]">Live Ennore Port Weather</div>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#475569]">
-                Pulls live wind, gusts, and temperature at Ennore Port (<span className="font-mono text-[12px]">13.21°N, 80.32°E</span>) via Open-Meteo alongside Sea-Intelligence delay benchmarks (<span className="font-mono text-[12px]">62.6%</span> on-time).
-              </p>
-            </div>
-            <div className="rounded-[8px] border border-outline bg-[#F8FAFC] p-4">
-              <div className="font-mono text-[12px] font-semibold text-[#0F4C5C]">Exact Checked Math</div>
-              <p className="mt-1 text-[13px] leading-relaxed text-[#475569]">
-                Every split-delivery saving (<span className="font-mono text-[12px]">₹23,66,600</span>) is calculated with <span className="font-mono text-[12px]">Decimal.js</span> and double-checked against independent BigInt math tests.
-              </p>
-            </div>
-          </div>
+
+          <ol className="mt-4 divide-y divide-outline border-l-2 border-[#0F4C5C]/40 pl-4">
+            {DATA_SOURCES.map((src) => (
+              <li key={src.code} className="flex flex-col justify-between gap-2 py-2.5 sm:flex-row sm:items-center">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[11px] font-bold text-[#0F4C5C]">{src.code}</span>
+                    <span className="text-[14px] font-semibold text-[#11181C]">{src.title}</span>
+                  </div>
+                  <p className="mt-0.5 text-[13px] text-[#475569]">{src.detail}</p>
+                </div>
+                {src.href ? (
+                  <a
+                    href={src.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-[#0F4C5C] underline decoration-[#0F4C5C]/40 underline-offset-2 hover:text-[#075E54]"
+                  >
+                    <span>{src.sourceLabel}</span>
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <span className="shrink-0 font-mono text-[11px] font-semibold text-[#15803D]">
+                    {src.sourceLabel}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ol>
         </article>
 
-        {/* 2. Full-Width Line-by-Line Boxed AI Response & Responsible Use */}
+        {/* 2. Line-by-Line Boxed AI Response & Responsible Use (5 Exact Capabilities) */}
         <article className="rounded-[10px] border border-outline bg-white p-6 shadow-[0_1px_2px_rgba(17,24,28,0.04)]">
           <div className="flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-wider text-[#15803D]">
             <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>AI Response &amp; Responsible Use</span>
           </div>
           <h2 className="mt-2 text-[22px] font-semibold tracking-tight text-[#11181C]">
-            How ProofShift uses AI — and stops it from making costly mistakes.
+            Exactly how ProofShift uses AI — and keeps every decision safe.
           </h2>
-          <p className="mt-2 max-w-4xl text-[14px] leading-relaxed text-[#475569]">
-            Here is the exact 4-step path every supplier message goes through before it can change a factory order:
-          </p>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-4 space-y-2.5">
             {AI_STEPS.map((s) => (
               <div
                 key={s.step}
-                className="flex flex-col justify-between rounded-[8px] border border-outline bg-[#F8FAFC] p-4"
+                className="flex flex-col gap-1.5 rounded-[8px] border border-outline bg-[#F8FAFC] px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[11px] font-bold text-[#0F4C5C]">STEP {s.step}</span>
-                    <span className="rounded bg-[#ECFDF5] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#15803D]">
-                      {s.stat}
-                    </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono text-[11px] font-bold text-[#0F4C5C]">{s.step}</span>
+                    <h3 className="text-[14px] font-semibold text-[#11181C]">{s.title}</h3>
                   </div>
-                  <h3 className="mt-2 text-[15px] font-semibold text-[#11181C]">{s.title}</h3>
                   <p className="mt-1 text-[13px] leading-relaxed text-[#475569]">{s.desc}</p>
                 </div>
+                <span className="shrink-0 self-start rounded bg-[#ECFDF5] px-2.5 py-1 font-mono text-[10.5px] font-semibold text-[#15803D]">
+                  {s.tag}
+                </span>
               </div>
             ))}
           </div>

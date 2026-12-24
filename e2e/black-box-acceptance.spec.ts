@@ -252,6 +252,17 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       await page.getByRole("link", { name: /^Proof & AI$/i }).click();
       await expect(page.locator("#impact-trust")).toBeInViewport();
       markControl("01-homepage", /Proof & AI/i, "PASSED", "Scrolled to #impact-trust");
+      for (const [linkPat, expectedHref] of [
+        [/Mendeley Data/i, "https://data.mendeley.com/datasets/8gx2fvg2k6/5"],
+        [/Open-Meteo API/i, "https://open-meteo.com/"],
+        [/Sea-Intelligence/i, "https://www.sea-intelligence.com/"],
+      ] as const) {
+        const ext = page.getByRole("link", { name: linkPat });
+        await expect(ext).toBeVisible();
+        await expect(ext).toHaveAttribute("href", expectedHref);
+        await expect(ext).toHaveAttribute("target", "_blank");
+        markControl("01-homepage", linkPat, "PASSED", `Verified external source link ${expectedHref}`);
+      }
       await page.getByRole("link", { name: /^How it works$/i }).click();
       await expect(page.locator("#how-it-works")).toBeInViewport();
       markControl("01-homepage", /How it works/i, "PASSED", "Scrolled to #how-it-works");
