@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Database, ExternalLink, ShieldCheck } from "lucide-react";
 
 const TECH_ITEMS = [
@@ -83,7 +84,70 @@ const AI_STEPS = [
   },
 ] as const;
 
+const BENCHMARK_POLICIES = [
+  {
+    id: "PROOFSHIFT_SAFE_BRIDGE",
+    name: "ProofShift Safe Bridge",
+    feasible: 908,
+    strictWins: 537,
+    ties: 220,
+    p95Cost: "₹72,85,881",
+    meanRegret: "₹1,30,188",
+    meanDowntime: "15.7h",
+    barPct: 100,
+    barColor: "bg-[#0F4C5C]",
+    summary:
+      "Ships only the exact minimum air bridge needed to survive until standard freight arrives. Wins 537/1,000 scenarios outright (220 ties) with the lowest mean regret (₹1,30,188).",
+  },
+  {
+    id: "CHEAPEST_QUOTED",
+    name: "Cheapest Quoted",
+    feasible: 373,
+    strictWins: 89,
+    ties: 0,
+    p95Cost: "₹1,97,48,436",
+    meanRegret: "₹49,33,370",
+    meanDowntime: "114.25h",
+    barPct: 17,
+    barColor: "bg-[#64748B]",
+    summary:
+      "Picks the lowest quoted unit price without verifying certificates or capacity. Fails feasibility in 627/1,000 scenarios and averages 114.25h factory downtime.",
+  },
+  {
+    id: "ACCEPT_DELAY",
+    name: "Accept Delay",
+    feasible: 908,
+    strictWins: 70,
+    ties: 106,
+    p95Cost: "₹1,86,92,366",
+    meanRegret: "₹43,59,486",
+    meanDowntime: "95.35h",
+    barPct: 13,
+    barColor: "bg-[#D95D39]",
+    summary:
+      "Waits for the delayed standard shipment with no air bridge. Rarely optimal (70 wins) because factory downtime averages 95.35h and P95 total cost hits ₹1.87 Cr.",
+  },
+  {
+    id: "EXPEDITE_ALL",
+    name: "Expedite All (100% Air)",
+    feasible: 828,
+    strictWins: 0,
+    ties: 114,
+    p95Cost: "₹1,03,77,607",
+    meanRegret: "₹10,11,858",
+    meanDowntime: "4.76h",
+    barPct: 4,
+    barColor: "bg-[#94A3B8]",
+    summary:
+      "Air-ships the entire order regardless of inventory runway. Wins 0 strict scenarios because it overpays freight on units the factory doesn't need yet (172 infeasible).",
+  },
+] as const;
+
 export function ImpactAndTrustBand() {
+  const [activePolicyId, setActivePolicyId] = useState<string>("PROOFSHIFT_SAFE_BRIDGE");
+  const selectedPolicy =
+    BENCHMARK_POLICIES.find((p) => p.id === activePolicyId) ?? BENCHMARK_POLICIES[0];
+
   return (
     <section
       id="impact-trust"
@@ -132,6 +196,108 @@ export function ImpactAndTrustBand() {
               </li>
             ))}
           </ol>
+
+          {/* Editorial 1,000-Scenario Benchmark Table (Interactive Row Inspection) */}
+          <div className="mt-7 rounded-[10px] border border-outline bg-white p-5 shadow-[0_1px_2px_rgba(17,24,28,0.04)]">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[#D95D39]">
+                  1,000 SEEDED SCENARIOS · SEED 20261222 · SYNTHETIC BENCHMARK
+                </p>
+                <h3 className="mt-1 text-[17px] font-semibold text-[#11181C]">
+                  Four recovery policies tested across 1,000 disruption scenarios.
+                </h3>
+              </div>
+              <span className="rounded border border-outline bg-[#F8FAFC] px-2.5 py-1 font-mono text-[10.5px] font-medium text-[#475569]">
+                Click any row to inspect
+              </span>
+            </div>
+
+            <div className="mt-4 overflow-x-auto">
+              <table className="w-full min-w-[640px] border-collapse text-left text-[13px]">
+                <thead>
+                  <tr className="border-y border-outline bg-[#F8FAFC] font-mono text-[10.5px] uppercase tracking-wider text-[#64748B]">
+                    <th className="px-3 py-2.5 font-semibold">Recovery Policy</th>
+                    <th className="px-3 py-2.5 text-right font-semibold">Feasible (/1,000)</th>
+                    <th className="px-3 py-2.5 text-right font-semibold">Strict Wins</th>
+                    <th className="px-3 py-2.5 text-right font-semibold">P95 Total Cost</th>
+                    <th className="px-3 py-2.5 font-semibold">Strict Win Share</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-outline">
+                  {BENCHMARK_POLICIES.map((row) => {
+                    const isActive = row.id === selectedPolicy.id;
+                    return (
+                      <tr
+                        key={row.id}
+                        tabIndex={0}
+                        role="button"
+                        aria-pressed={isActive}
+                        onClick={() => { setActivePolicyId(row.id); }}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" || e.key === " ") {
+                            e.preventDefault();
+                            setActivePolicyId(row.id);
+                          }
+                        }}
+                        className={`cursor-pointer transition-colors ${
+                          isActive ? "bg-[#0F4C5C]/6" : "hover:bg-[#F8FAFC]"
+                        }`}
+                      >
+                        <td className="px-3 py-3 font-medium text-[#11181C]">
+                          <span className="inline-flex items-center gap-2">
+                            <span
+                              className={`h-2 w-2 rounded-full ${
+                                isActive ? "bg-[#0F4C5C]" : "bg-[#CBD5E1]"
+                              }`}
+                              aria-hidden="true"
+                            />
+                            {row.name}
+                          </span>
+                        </td>
+                        <td className="px-3 py-3 text-right font-mono tabular-nums text-[#475569]">
+                          {row.feasible}
+                        </td>
+                        <td className="px-3 py-3 text-right font-mono font-semibold tabular-nums text-[#11181C]">
+                          {row.strictWins}
+                        </td>
+                        <td className="px-3 py-3 text-right font-mono tabular-nums text-[#475569]">
+                          {row.p95Cost}
+                        </td>
+                        <td className="px-3 py-3">
+                          <div className="flex items-center gap-3">
+                            <div className="h-2 flex-1 overflow-hidden rounded-full bg-[#E2E8F0]">
+                              <div
+                                className={`h-full rounded-full transition-all duration-300 ${row.barColor}`}
+                                style={{ width: `${row.barPct}%` }}
+                              />
+                            </div>
+                            <span className="w-12 text-right font-mono text-[12px] font-semibold tabular-nums text-[#11181C]">
+                              {((row.strictWins / 1000) * 100).toFixed(1)}%
+                            </span>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Interactive Row Explanation */}
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#0F4C5C]/20 bg-[#F8FAFC] px-4 py-3 text-[13px]">
+              <div className="min-w-0 flex-1">
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#0F4C5C]">
+                  {selectedPolicy.name}
+                </span>
+                <p className="mt-0.5 text-[#334155]">{selectedPolicy.summary}</p>
+              </div>
+              <div className="flex shrink-0 gap-4 font-mono text-[11.5px] text-[#475569] tabular-nums">
+                <span>Mean regret: <strong className="text-[#11181C]">{selectedPolicy.meanRegret}</strong></span>
+                <span>Mean downtime: <strong className="text-[#11181C]">{selectedPolicy.meanDowntime}</strong></span>
+              </div>
+            </div>
+          </div>
         </article>
 
         {/* 2. Line-by-Line Boxed AI Response & Responsible Use (5 Exact Capabilities) */}

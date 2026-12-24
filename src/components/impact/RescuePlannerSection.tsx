@@ -739,6 +739,35 @@ export function RescuePlannerSection({
               ))}
             </div>
           </div>
+
+          <div className="rounded-[8px] border border-outline bg-canvas p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-[12px] font-semibold text-on-surface">
+                1,000-Scenario Benchmark Reference
+              </h3>
+              <span className="font-mono text-[10px] text-surface-muted">SEED 20261222</span>
+            </div>
+            <div className="mt-2.5 space-y-2 text-[11.5px]">
+              {[
+                { name: "ProofShift Safe Bridge", wins: 537, feasible: 908, p95: "₹72.86L", pct: 100, bar: "bg-primary" },
+                { name: "Cheapest Quoted", wins: 89, feasible: 373, p95: "₹1.97Cr", pct: 17, bar: "bg-surface-muted" },
+                { name: "Accept Delay", wins: 70, feasible: 908, p95: "₹1.87Cr", pct: 13, bar: "bg-warning" },
+                { name: "Expedite All", wins: 0, feasible: 828, p95: "₹1.04Cr", pct: 4, bar: "bg-outline-strong" },
+              ].map((r) => (
+                <div key={r.name} className="space-y-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-medium text-on-surface">{r.name}</span>
+                    <span className="font-mono text-[11px] text-surface-secondary tabular-nums">
+                      {r.wins} wins · {r.feasible}/1k · P95 {r.p95}
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-outline/50">
+                    <div className={`h-full rounded-full ${r.bar}`} style={{ width: `${r.pct}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </Drawer>
 

@@ -263,6 +263,17 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
         await expect(ext).toHaveAttribute("target", "_blank");
         markControl("01-homepage", linkPat, "PASSED", `Verified external source link ${expectedHref}`);
       }
+      for (const [rowPat, detailPat] of [
+        [/ProofShift Safe Bridge/i, /Wins 537\/1,000 scenarios outright/i],
+        [/Cheapest Quoted/i, /Fails feasibility in 627\/1,000 scenarios/i],
+        [/Accept Delay/i, /averages 95\.35h/i],
+        [/Expedite All/i, /Wins 0 strict scenarios/i],
+      ] as const) {
+        const rowBtn = page.locator("#impact-trust").getByRole("button", { name: rowPat });
+        await rowBtn.click();
+        await expect(page.locator("#impact-trust").getByText(detailPat)).toBeVisible();
+        markControl("01-homepage", rowPat, "PASSED", "Interactive benchmark row inspected");
+      }
       await page.getByRole("link", { name: /^How it works$/i }).first().click();
       await expect(page.locator("#how-it-works")).toBeInViewport();
       markControl("01-homepage", /How it works/i, "PASSED", "Scrolled to #how-it-works");
