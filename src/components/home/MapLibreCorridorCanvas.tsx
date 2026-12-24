@@ -83,6 +83,16 @@ function canUseWebGL(): boolean {
   }
 }
 
+function interpolateArc(arc: readonly [number, number][], t: number): [number, number] {
+  const clamped = Math.max(0, Math.min(1, t));
+  const scaled = clamped * (arc.length - 1);
+  const idx = Math.floor(scaled);
+  const frac = scaled - idx;
+  const p0 = arc[idx] ?? arc[0] ?? [80.18, 13.06];
+  const p1 = arc[Math.min(idx + 1, arc.length - 1)] ?? p0;
+  return [p0[0] + (p1[0] - p0[0]) * frac, p0[1] + (p1[1] - p0[1]) * frac];
+}
+
 export function MapLibreCorridorCanvas({
   stageIndex,
   is3D,
@@ -94,6 +104,7 @@ export function MapLibreCorridorCanvas({
 }: MapLibreCorridorCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
+  const vehicleMarkerRef = useRef<MapLibreMarker | null>(null);
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
@@ -212,6 +223,17 @@ export function MapLibreCorridorCanvas({
           );
         }
 
+        const vehicleEl = document.createElement("div");
+        vehicleEl.className =
+          "flex h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-[#0F4C5C] text-white shadow-md";
+        vehicleEl.innerHTML =
+          '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>';
+        const vehicleMarker = new MapLibreMarker({ element: vehicleEl, anchor: "center" })
+          .setLngLat(ENNORE)
+          .addTo(map);
+        markers.push(vehicleMarker);
+        vehicleMarkerRef.current = vehicleMarker;
+
         mapRef.current = map;
         setLoaded(true);
         onReadyChange?.(true);
@@ -225,6 +247,7 @@ export function MapLibreCorridorCanvas({
       disposed = true;
       window.clearTimeout(initTimer);
       for (const m of markers) m.remove();
+      vehicleMarkerRef.current = null;
       map?.remove();
       mapRef.current = null;
     };
@@ -266,6 +289,31 @@ export function MapLibreCorridorCanvas({
       );
     }
   }, [stageIndex, is3D, seaDisrupted, airActive, airCandidate, reducedMotion, loaded]);
+
+  useEffect(() => {
+    const marker = vehicleMarkerRef.current;
+    if (!marker || !loaded) return;
+
+    const el = marker.getElement();
+    el.style.backgroundColor = airActive ? "#15803D" : seaDisrupted ? "#B91C1C" : "#0F4C5C";
+    const activeArc = airActive ? AIR_ARC : SEA_ARC;
+
+    if (reducedMotion) {
+      marker.setLngLat(interpolateArc(activeArc, 0.55));
+      return;
+    }
+
+    let rafId = 0;
+    const periodMs = airActive ? 3200 : 4800;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = ((now - start) % periodMs) / periodMs;
+      marker.setLngLat(interpolateArc(activeArc, t));
+      rafId = window.requestAnimationFrame(tick);
+    };
+    rafId = window.requestAnimationFrame(tick);
+    return () => { window.cancelAnimationFrame(rafId); };
+  }, [airActive, seaDisrupted, reducedMotion, loaded]);
 
   return (
     <div

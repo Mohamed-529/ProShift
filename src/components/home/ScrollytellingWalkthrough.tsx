@@ -250,11 +250,15 @@ export function ScrollytellingWalkthrough({
                             ? "text-[#D95D39]"
                             : "text-on-surface";
                     return (
-                      <div key={m.label} className="rounded-[8px] border border-outline bg-canvas p-2.5">
+                      <div key={m.label} className="min-w-0 rounded-[8px] border border-outline bg-canvas p-2.5">
                         <dt className="text-[10px] font-medium uppercase tracking-wider text-surface-muted">
                           {m.label}
                         </dt>
-                        <dd className={`mt-1 font-mono text-[13px] font-semibold tabular-nums ${valColor}`}>
+                        <dd
+                          className={`mt-1 break-words font-mono font-semibold tabular-nums ${
+                            m.value.length > 14 ? "text-[10.5px] leading-tight" : "text-[13px]"
+                          } ${valColor}`}
+                        >
                           {m.value}
                         </dd>
                       </div>
