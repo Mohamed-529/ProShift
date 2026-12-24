@@ -7,19 +7,21 @@ import "maplibre-gl/dist/maplibre-gl.css";
 const CARTO_VOYAGER_RASTER_STYLE: StyleSpecification = {
   version: 8,
   sources: {
-    "carto-voyager": {
+    "esri-light-gray": {
       type: "raster",
-      tiles: ["https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png"],
+      tiles: [
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+      ],
       tileSize: 256,
       maxzoom: 14,
     },
   },
   layers: [
     {
-      id: "carto-voyager-tiles",
+      id: "esri-light-gray-tiles",
       type: "raster",
-      source: "carto-voyager",
-      paint: { "raster-saturation": -0.15, "raster-contrast": 0.05 },
+      source: "esri-light-gray",
+      paint: { "raster-contrast": 0.08, "raster-brightness-min": 0.02 },
     },
   ],
 };
