@@ -157,6 +157,23 @@ export function ProofShiftHomepage({
           onEnterDesk={() => void handleEnterDesk()}
         />
       </main>
+
+      <footer className="border-t border-outline bg-[#F5F6F3] px-4 py-6 sm:px-6">
+        <div className="mx-auto flex max-w-[1260px] flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex flex-wrap items-center gap-3">
+            <ProofShiftLogo size={26} showWordmark />
+            <span className="text-[12px] text-[#64748B]">
+              © 2026 ProofShift · Simulation only — no real POs or supplier emails sent.
+            </span>
+          </div>
+          <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-4 text-[12px] font-medium text-[#475569]">
+            <a href="#overview" className="hover:text-[#0F4C5C]">Overview</a>
+            <a href="#workflow-walkthrough" className="hover:text-[#0F4C5C]">Impact</a>
+            <a href="#impact-trust" className="hover:text-[#0F4C5C]">Proof &amp; AI</a>
+            <a href="#how-it-works" className="hover:text-[#0F4C5C]">How it works</a>
+          </nav>
+        </div>
+      </footer>
     </div>
   );
 }

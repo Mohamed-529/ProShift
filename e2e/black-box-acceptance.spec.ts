@@ -246,10 +246,10 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
     });
 
     await runScenario("S02", "Header 'Five stages' link jumps to Chapter 01", async () => {
-      await page.getByRole("link", { name: /^Impact$|^Five stages$/i }).click();
+      await page.getByRole("link", { name: /^Impact$|^Five stages$/i }).first().click();
       await expect(page.locator("#workflow-walkthrough").getByRole("heading", { name: /Find the proof\./i })).toBeVisible();
       markControl("01-homepage", /^Impact$/i, "PASSED", "Navigated to Chapter 01");
-      await page.getByRole("link", { name: /^Proof & AI$/i }).click();
+      await page.getByRole("link", { name: /^Proof & AI$/i }).first().click();
       await expect(page.locator("#impact-trust")).toBeInViewport();
       markControl("01-homepage", /Proof & AI/i, "PASSED", "Scrolled to #impact-trust");
       for (const [linkPat, expectedHref] of [
@@ -263,10 +263,10 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
         await expect(ext).toHaveAttribute("target", "_blank");
         markControl("01-homepage", linkPat, "PASSED", `Verified external source link ${expectedHref}`);
       }
-      await page.getByRole("link", { name: /^How it works$/i }).click();
+      await page.getByRole("link", { name: /^How it works$/i }).first().click();
       await expect(page.locator("#how-it-works")).toBeInViewport();
       markControl("01-homepage", /How it works/i, "PASSED", "Scrolled to #how-it-works");
-      await page.getByRole("link", { name: /^Overview$/i }).click();
+      await page.getByRole("link", { name: /^Overview$/i }).first().click();
       markControl("01-homepage", /Overview/i, "PASSED", "Scrolled to #overview");
       markControl("01-homepage", /ProofShift/i, "PASSED", "Logo link verified");
       return "Navigated to #workflow-walkthrough Chapter 01";

@@ -58,9 +58,9 @@ test("Homepage Kit: Overview + How it works visual fit, guest/active controls, h
   // 1. Guest session at 1440x900
   await page.goto(BASE_URL, { waitUntil: "networkidle" });
   await expect(page.getByRole("button", { name: /^Sign in/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Overview$/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^Impact$|^Five stages$/i })).toBeVisible();
-  await expect(page.getByRole("link", { name: /^How it works$/i })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Overview$/i }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Impact$|^Five stages$/i }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: /^How it works$/i }).first()).toBeVisible();
   await expect(page.getByText("₹23,66,600 projected savings", { exact: true })).toBeVisible();
   await page.screenshot({ path: path.join(ARTIFACT_DIR, "overview-1440x900.png"), fullPage: false });
 
@@ -70,8 +70,8 @@ test("Homepage Kit: Overview + How it works visual fit, guest/active controls, h
 
   await page.locator("#how-it-works").scrollIntoViewIfNeeded();
   await expect(page.getByRole("heading", { name: /From a late email/i })).toBeVisible();
-  await expect(page.getByText("REVIEW HOLD → REOPENED")).toBeVisible();
-  await expect(page.getByText("₹23,66,600 PROJECTED SAVINGS", { exact: true })).toBeVisible();
+  await expect(page.getByText("REVIEW HOLD → REOPENED").first()).toBeVisible();
+  await expect(page.getByText("₹23,66,600 PROJECTED SAVINGS", { exact: true }).first()).toBeVisible();
   await page.screenshot({ path: path.join(ARTIFACT_DIR, "how-it-works-1440x900.png"), fullPage: false });
 
   // 2. 1366x768 viewport fit + screenshots
@@ -87,7 +87,7 @@ test("Homepage Kit: Overview + How it works visual fit, guest/active controls, h
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${BASE_URL}/#how-it-works`, { waitUntil: "networkidle" });
   await expect(page.locator("#how-it-works")).toBeInViewport();
-  await page.getByRole("link", { name: /^Impact$|^Five stages$/i }).click();
+  await page.getByRole("link", { name: /^Impact$|^Five stages$/i }).first().click();
   await expect(page.locator("#workflow-walkthrough")).toBeInViewport();
   await page.goBack();
   await page.goForward();
@@ -97,7 +97,7 @@ test("Homepage Kit: Overview + How it works visual fit, guest/active controls, h
   page.on("request", (req) => {
     if (req.url().includes("/api/v1/demo/session") && req.method() === "POST") demoCalls += 1;
   });
-  await page.getByRole("link", { name: /^Overview$/i }).click();
+  await page.getByRole("link", { name: /^Overview$/i }).first().click();
   await Promise.all([
     page.waitForURL(/\/cases\/CASE-ECU-BRK-884/, { timeout: 20_000 }),
     page.getByRole("button", { name: /Try Chennai Plant Rescue|Enter Recovery Desk/i }).first().dblclick(),
@@ -137,7 +137,7 @@ test("Homepage Kit: Overview + How it works visual fit, guest/active controls, h
   await rmPage.goto(BASE_URL, { waitUntil: "networkidle" });
   await expect(rmPage.getByText("₹23,66,600 projected savings", { exact: true })).toBeVisible();
   await rmPage.locator("#how-it-works").scrollIntoViewIfNeeded();
-  await expect(rmPage.getByText("₹23,66,600 PROJECTED SAVINGS", { exact: true })).toBeVisible();
+  await expect(rmPage.getByText("₹23,66,600 PROJECTED SAVINGS", { exact: true }).first()).toBeVisible();
   await rmCtx.close();
 
   await ctx.close();
