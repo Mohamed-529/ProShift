@@ -55,9 +55,10 @@ export async function getMongoClient(uriOverride?: string): Promise<MongoClient>
   let pending = cache.get(uri);
   if (!pending) {
     const t0 = performance.now();
+    const isConstrainedContainer = Boolean(process.env["APP_NAME"]);
     const client = new MongoClient(uri, {
-      maxPoolSize: 10,
-      minPoolSize: 1,
+      maxPoolSize: isConstrainedContainer ? 4 : 10,
+      minPoolSize: isConstrainedContainer ? 0 : 1,
       serverSelectionTimeoutMS: 8000,
     });
     pending = client

@@ -75,6 +75,9 @@ export function getConfig(overrides?: Partial<Record<string, string>>): AppConfi
       );
     }
   }
+  if (env["PUBLIC_APP_URL"]) {
+    originSet.add(env["PUBLIC_APP_URL"].trim().replace(/\/+$/, ""));
+  }
   const allowedOrigins = [...originSet];
 
   return {
