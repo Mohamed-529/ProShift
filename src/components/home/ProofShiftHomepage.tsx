@@ -63,9 +63,10 @@ export function ProofShiftHomepage({
       } else {
         await onEnterDemo();
       }
+      // Keep TelemetryBootOverlay mounted until Next.js finishes navigating
+      // to /cases/CASE-ECU-BRK-884 so the homepage never flashes back in between.
     } catch (e) {
       setLocalErr(e instanceof Error ? e.message : "Failed to enter guided demo.");
-    } finally {
       setEntering(false);
     }
   };

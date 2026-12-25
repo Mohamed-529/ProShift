@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthSession } from "@/hooks/useAuthSession";
 import { ProofShiftHomepage } from "@/components/home/ProofShiftHomepage";
@@ -7,6 +8,10 @@ import { ProofShiftHomepage } from "@/components/home/ProofShiftHomepage";
 export default function HomePage() {
   const router = useRouter();
   const { user, loading, authError, signIn, enterDemo } = useAuthSession();
+
+  useEffect(() => {
+    router.prefetch("/cases/CASE-ECU-BRK-884");
+  }, [router]);
 
   if (loading) {
     return (
