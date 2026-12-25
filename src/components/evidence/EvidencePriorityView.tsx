@@ -10,6 +10,7 @@ import type { EvidenceRequestDraft } from "@/lib/api/types";
 import { formatInr, formatTimestampShort } from "@/lib/format";
 import { useOperationProgress } from "@/components/ui/OperationProgressProvider";
 import { Drawer } from "@/components/ui/Drawer";
+import { SupplierQuotePortalSection } from "@/components/evidence/SupplierQuotePortalSection";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ToastBanner, type ToastMessage } from "@/components/ui/ToastBanner";
 
@@ -460,6 +461,13 @@ export function EvidencePriorityView({
           </section>
         </div>
       )}
+
+      {/* Live Shareable Supplier Counter-Quote Portal & Walk-Away Guardrails */}
+      <SupplierQuotePortalSection
+        caseId={caseDoc.caseId}
+        suppliers={suppliers}
+        permissions={permissions}
+      />
 
       {/* Footer Navigation to Pillar 03 */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-outline bg-surface px-5 py-3">

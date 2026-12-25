@@ -15,6 +15,7 @@ import { api, ApiClientError } from "@/lib/api/client";
 import { formatInr, formatNumberIn, formatTimestampShort } from "@/lib/format";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { OdometerNumber } from "@/components/ui/OdometerNumber";
+import { MultiSupplierOptimizerSection } from "@/components/impact/MultiSupplierOptimizerSection";
 import { RescuePlannerSection } from "@/components/impact/RescuePlannerSection";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ToastBanner, type ToastMessage } from "@/components/ui/ToastBanner";
@@ -247,6 +248,12 @@ export function ImpactAuditView({
         selectedSupId={selectedSupId}
         simElapsedHours={simElapsedHours}
         onReload={onReload}
+      />
+
+      {/* Dynamic N-Supplier Capacity, MOQ & Landed-Cost Split Optimizer */}
+      <MultiSupplierOptimizerSection
+        caseId={caseDoc.caseId}
+        supplierCount={suppliers.length}
       />
 
       {/* Recovery Loop Actions */}

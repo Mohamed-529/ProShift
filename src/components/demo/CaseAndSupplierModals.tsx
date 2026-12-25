@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type SyntheticEvent } from "react";
+import { useEffect, useState, type SyntheticEvent } from "react";
 import { X } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api/client";
 import type { StoredSupplier } from "@/lib/api/types";
@@ -16,6 +16,7 @@ export function CreateCaseModal({
 }) {
   const [title, setTitle] = useState("");
   const [componentId, setComponentId] = useState("ECU-BRK-884");
+  const [plantCity, setPlantCity] = useState("Chennai");
   const [availableInventoryUnits, setAvailableInventoryUnits] = useState(5000);
   const [dailyConsumptionUnits, setDailyConsumptionUnits] = useState(1000);
   const [requiredQuantityUnits, setRequiredQuantityUnits] = useState(5000);
@@ -46,6 +47,7 @@ export function CreateCaseModal({
           revenueExposurePerUnit,
           currency: "INR",
           isSyntheticAssumption: false,
+          plantCity: plantCity.trim() || "Chennai",
         },
       });
       onCreated(created.caseId);
@@ -163,6 +165,18 @@ export function CreateCaseModal({
               className="mt-1 w-full rounded-[6px] border border-outline-strong px-3 py-2 font-mono text-[14px]"
             />
           </div>
+          <div className="sm:col-span-2">
+            <label htmlFor="cc-city" className="block text-[12px] font-medium text-on-surface">Plant destination city (live weather corridor)</label>
+            <input
+              id="cc-city"
+              required
+              minLength={2}
+              value={plantCity}
+              onChange={(e) => { setPlantCity(e.target.value); }}
+              placeholder="e.g., Chennai, Pune, Bengaluru, Stuttgart"
+              className="mt-1 w-full rounded-[6px] border border-outline-strong px-3 py-2 text-[14px]"
+            />
+          </div>
           <div className="mt-2 flex justify-end gap-2 sm:col-span-2">
             <button type="button" onClick={onClose} className="rounded-[6px] border border-outline-strong px-4 py-2 text-[14px]">
               Cancel
@@ -199,8 +213,32 @@ export function SupplierModal({
       ? String(initial.confirmedCapacityUnits)
       : ""
   );
+  const [originCity, setOriginCity] = useState(initial?.originCity ?? "Coimbatore");
+  const [corridorMode, setCorridorMode] = useState<"SEA" | "AIR" | "ROAD">(initial?.corridorMode ?? "ROAD");
+  const [moqUnits, setMoqUnits] = useState(initial?.moqUnits ?? 0);
+  const [freightPerUnit, setFreightPerUnit] = useState(initial?.freightPerUnit ?? 0);
+  const [dutyTaxPct, setDutyTaxPct] = useState(initial?.dutyTaxPct ?? 0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setId(initial?.id ?? "SUP-D");
+    setName(initial?.name ?? "");
+    setUnitPrice(initial?.unitPrice ?? 550);
+    setDeliveryHours(initial?.deliveryHours ?? 72);
+    setConfirmedCapacityUnits(
+      initial?.confirmedCapacityUnits !== null && initial?.confirmedCapacityUnits !== undefined
+        ? String(initial.confirmedCapacityUnits)
+        : ""
+    );
+    setOriginCity(initial?.originCity ?? "Coimbatore");
+    setCorridorMode(initial?.corridorMode ?? "ROAD");
+    setMoqUnits(initial?.moqUnits ?? 0);
+    setFreightPerUnit(initial?.freightPerUnit ?? 0);
+    setDutyTaxPct(initial?.dutyTaxPct ?? 0);
+    setError(null);
+  }, [open, initial]);
 
   if (!open) return null;
 
@@ -221,6 +259,11 @@ export function SupplierModal({
         evidenceStatus: initial?.evidenceStatus ?? "UNVERIFIED",
         missingEvidenceFields: initial?.missingEvidenceFields ?? [],
         evidenceIds: initial?.evidenceIds ?? [],
+        originCity: originCity.trim() || "Chennai",
+        corridorMode,
+        moqUnits,
+        freightPerUnit,
+        dutyTaxPct,
       });
       onSaved();
       onClose();
@@ -240,7 +283,7 @@ export function SupplierModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-md rounded-[10px] border border-outline bg-surface p-6 shadow-xl"
+        className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-[10px] border border-outline bg-surface p-4 shadow-xl sm:p-6"
         onClick={(e) => { e.stopPropagation(); }}
       >
         <div className="flex items-center justify-between border-b border-outline pb-3">
@@ -257,7 +300,7 @@ export function SupplierModal({
           </p>
         )}
         <form onSubmit={(e) => void submit(e)} className="mt-4 space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="sup-id" className="block text-[12px] font-medium">Supplier ID</label>
               <input
@@ -292,7 +335,7 @@ export function SupplierModal({
               className="mt-1 w-full rounded-[6px] border border-outline-strong px-3 py-2 text-[14px]"
             />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label htmlFor="sup-del" className="block text-[12px] font-medium">Delivery (hours)</label>
               <input
@@ -318,7 +361,70 @@ export function SupplierModal({
               />
             </div>
           </div>
-          <div className="mt-3 flex justify-end gap-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="sup-origin" className="block text-[12px] font-medium">Origin city (live weather)</label>
+              <input
+                id="sup-origin"
+                required
+                minLength={2}
+                value={originCity}
+                onChange={(e) => { setOriginCity(e.target.value); }}
+                placeholder="e.g., Coimbatore, Shenzhen, Pune"
+                className="mt-1 w-full rounded-[6px] border border-outline-strong px-3 py-2 text-[14px]"
+              />
+            </div>
+            <div>
+              <label htmlFor="sup-mode" className="block text-[12px] font-medium">Freight corridor mode</label>
+              <select
+                id="sup-mode"
+                value={corridorMode}
+                onChange={(e) => { setCorridorMode(e.target.value as "SEA" | "AIR" | "ROAD"); }}
+                className="mt-1 w-full rounded-[6px] border border-outline-strong bg-surface px-3 py-2 text-[14px]"
+              >
+                <option value="ROAD">ROAD (Highway Freight)</option>
+                <option value="SEA">SEA (Port &amp; Marine)</option>
+                <option value="AIR">AIR (Air Cargo)</option>
+              </select>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label htmlFor="sup-moq" className="block text-[12px] font-medium">MOQ units</label>
+              <input
+                id="sup-moq"
+                type="number"
+                min={0}
+                value={moqUnits}
+                onChange={(e) => { setMoqUnits(Number(e.target.value)); }}
+                className="mt-1 w-full rounded-[6px] border border-outline-strong px-3 py-2 font-mono text-[14px]"
+              />
+            </div>
+            <div>
+              <label htmlFor="sup-freight" className="block text-[12px] font-medium">Freight ₹/unit</label>
+              <input
+                id="sup-freight"
+                type="number"
+                min={0}
+                value={freightPerUnit}
+                onChange={(e) => { setFreightPerUnit(Number(e.target.value)); }}
+                className="mt-1 w-full rounded-[6px] border border-outline-strong px-3 py-2 font-mono text-[14px]"
+              />
+            </div>
+            <div>
+              <label htmlFor="sup-duty" className="block text-[12px] font-medium">Duty / GST %</label>
+              <input
+                id="sup-duty"
+                type="number"
+                min={0}
+                max={100}
+                value={dutyTaxPct}
+                onChange={(e) => { setDutyTaxPct(Number(e.target.value)); }}
+                className="mt-1 w-full rounded-[6px] border border-outline-strong px-3 py-2 font-mono text-[14px]"
+              />
+            </div>
+          </div>
+          <div className="mt-3 flex flex-col-reverse justify-end gap-2 sm:flex-row">
             <button type="button" onClick={onClose} className="rounded-[6px] border border-outline-strong px-4 py-2 text-[14px]">
               Cancel
             </button>

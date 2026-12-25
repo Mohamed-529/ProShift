@@ -27,6 +27,18 @@ export interface CaseInventory {
   revenueExposurePerUnit: number;
   currency: string;
   isSyntheticAssumption: boolean;
+  plantCity?: string;
+}
+
+export interface StoredBomSku {
+  skuId: string;
+  skuName: string;
+  componentsPerSku: number;
+  dailyDemandSkus: number;
+  contributionMarginPerSku: number;
+  revenuePerSku: number;
+  contractPenaltyPerUnservedSku: number;
+  priorityOverride: "CRITICAL" | "STANDARD";
 }
 
 export interface CaseDocument {
@@ -37,6 +49,7 @@ export interface CaseDocument {
   version: number;
   policyVersion: string;
   inventory: CaseInventory;
+  bomSkus?: StoredBomSku[];
   createdAtIso: string;
   updatedAtIso: string;
   createdByUserId: string;
@@ -55,6 +68,13 @@ export interface StoredSupplier {
   evidenceStatus: string;
   missingEvidenceFields: string[];
   evidenceIds: string[];
+  moqUnits?: number;
+  lotSizeUnits?: number;
+  toolingSetupCost?: number;
+  freightPerUnit?: number;
+  dutyTaxPct?: number;
+  originCity?: string;
+  corridorMode?: "SEA" | "AIR" | "ROAD";
 }
 
 export interface StoredEvidence {
@@ -336,4 +356,174 @@ export interface StoredRecoveryPack {
       expeditedQuantityReductionPct: string;
     };
   };
+}
+
+export interface BomBlastRadiusPayload {
+  caseId: string;
+  componentId: string;
+  source: "CONFIGURED_CASE_BOM" | "DERIVED_INVENTORY_BASELINE";
+  currency: string;
+  availableComponentUnits: number;
+  planningHorizonHours: string;
+  unrationedDailyComponentBurn: string;
+  unrationedRunwayHours: string;
+  topPriorityDailyComponentBurn: string;
+  topPriorityOnlyRunwayHours: string;
+  runwayExtensionHours: string;
+  totalHorizonComponentDemand: number;
+  totalAllocatedComponents: number;
+  unusedComponentUnits: number;
+  totalProtectedMargin: string;
+  totalProtectedRevenue: string;
+  totalUnservedPenalty: string;
+  netEconomicGainVsUniformCut: string;
+  skus: StoredBomSku[];
+  allocations: Array<{
+    skuId: string;
+    skuName: string;
+    priorityOverride: "CRITICAL" | "STANDARD";
+    componentsPerSku: number;
+    dailyDemandSkus: number;
+    horizonDemandSkus: number;
+    allocatedSkus: number;
+    unservedSkus: number;
+    allocatedComponents: number;
+    fillRatePct: string;
+    economicYieldPerComponent: string;
+    protectedMargin: string;
+    protectedRevenue: string;
+    unservedPenalty: string;
+    action: "FULL_RATE" | "THROTTLE" | "PAUSE_LINE";
+  }>;
+}
+
+export interface MultiSupplierPlanPayload {
+  caseId: string;
+  componentId: string;
+  currency: string;
+  onlyEligible: boolean;
+  includeCorridorWeatherDelay: boolean;
+  status:
+    | "OPTIMAL_MULTI_SUPPLIER_SPLIT"
+    | "OPTIMAL_SINGLE_SUPPLIER"
+    | "PARTIAL_CAPACITY_SHORTFALL"
+    | "NO_ELIGIBLE_SUPPLIERS";
+  requiredQuantityUnits: number;
+  totalAllocatedUnits: number;
+  unfilledShortfallUnits: number;
+  activeSupplierCount: number;
+  totalLandedProcurementCost: string;
+  residualDowntimeHours: string;
+  residualDowntimeCost: string;
+  totalPortfolioOperationalCost: string;
+  bestSingleSupplierId: string | null;
+  bestSingleSupplierOperationalCost: string | null;
+  savingsVsBestSingleSupplier: string | null;
+  meetsSafetyBuffer: boolean;
+  allocations: Array<{
+    supplierId: string;
+    supplierName: string;
+    eligibilityStatus: string;
+    allocatedUnits: number;
+    sharePct: string;
+    arrivalHours: string;
+    baseUnitPrice: string;
+    landedUnitCost: string;
+    baseMerchandiseCost: string;
+    dutyTaxCost: string;
+    freightCost: string;
+    fixedSetupCost: string;
+    totalSupplierLandedCost: string;
+    role: "FAST_BRIDGE" | "PRIMARY_BULK" | "SECONDARY_CAPACITY";
+  }>;
+}
+
+export interface CorridorRiskPayload {
+  caseId: string;
+  plantCity: string;
+  baseSafeCutoffHours: string | null;
+  worstShockDelayHours: string;
+  corridors: Array<{
+    supplierId: string;
+    supplierName: string;
+    originCity: string;
+    destinationCity: string;
+    corridorMode: "SEA" | "AIR" | "ROAD";
+    weatherSource: "OPEN_METEO_LIVE" | "DETERMINISTIC_FALLBACK";
+    originWeather: {
+      temperatureC: number;
+      windSpeedKmh: number;
+      windGustsKmh: number;
+      precipitationMm: number;
+    };
+    destinationWeather: {
+      temperatureC: number;
+      windSpeedKmh: number;
+      windGustsKmh: number;
+      precipitationMm: number;
+    };
+    distanceKm: string;
+    severity: "NOMINAL" | "MODERATE_DISRUPTION" | "SEVERE_CORRIDOR_SHOCK";
+    baseDeliveryHours: string;
+    weatherDelayHours: string;
+    delayStdDevHours: string;
+    adjustedDeliveryHours: string;
+    baseSafeCutoffHours: string | null;
+    shockedSafeCutoffHours: string | null;
+    cutoffCompressionHours: string;
+    advisorySummary: string;
+  }>;
+}
+
+export interface SupplierQuoteLinkItem {
+  tokenPreview: string;
+  supplierId: string;
+  supplierName: string;
+  componentId: string;
+  status: "OPEN" | "SUBMITTED" | "REVOKED";
+  createdAtIso: string;
+  expiresAtIso: string;
+  submittedAtIso: string | null;
+  submittedQuote: {
+    unitPrice: number;
+    confirmedCapacityUnits: number;
+    deliveryHours: number;
+    qualityCertConfirmed: boolean;
+    notes: string;
+    extractionMode: string;
+    contradictionsDetected: number;
+    createdEvidenceIds: string[];
+  } | null;
+  buyerGuardrails: {
+    maxWalkAwayUnitPrice: string;
+    maxSafeDeliveryHours: string;
+    evaluationStatus: string;
+    projectedSavingsVsBaseline: string | null;
+  };
+}
+
+export interface CreatedSupplierQuoteLink {
+  token: string;
+  portalPath: string;
+  tokenPreview: string;
+  supplierId: string;
+  supplierName: string;
+  expiresAtIso: string;
+  buyerInternalGuardrails: {
+    maxWalkAwayUnitPrice: string;
+    maxSafeDeliveryHours: string;
+    baselineTotalLoss: string;
+  };
+}
+
+export interface PublicSupplierQuoteContext {
+  caseId: string;
+  supplierId: string;
+  supplierName: string;
+  componentId: string;
+  requiredQuantityUnits: number;
+  currency: string;
+  status: "OPEN" | "SUBMITTED" | "REVOKED";
+  expiresAtIso: string;
+  submittedAtIso: string | null;
 }

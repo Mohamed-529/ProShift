@@ -2,16 +2,23 @@ import type { CaseWorkspaceData } from "@/hooks/useCaseWorkspace";
 import type {
   ApprovalSnapshot,
   AuditEvent,
+  BomBlastRadiusPayload,
   CaseAnalysisPayload,
   CaseDocument,
+  CorridorRiskPayload,
+  CreatedSupplierQuoteLink,
   EvidenceRequestDraft,
+  MultiSupplierPlanPayload,
   PlatformRole,
+  PublicSupplierQuoteContext,
   SerializedRescuePlan,
   SessionUser,
+  StoredBomSku,
   StoredEvidence,
   StoredRecoveryPack,
   StoredSourceDocument,
   StoredSupplier,
+  SupplierQuoteLinkItem,
 } from "./types";
 
 export class ApiClientError extends Error {
@@ -135,7 +142,9 @@ export const api = {
       revenueExposurePerUnit: number;
       currency?: string;
       isSyntheticAssumption?: boolean;
+      plantCity?: string;
     };
+    bomSkus?: StoredBomSku[];
   }) =>
     apiFetch<CaseDocument>("/api/v1/cases", {
       method: "POST",
@@ -413,6 +422,78 @@ export const api = {
         body: JSON.stringify(body),
       }
     ),
+
+  // Enterprise Dynamic Expansions (All Cases & All Suppliers)
+  getCaseBom: (caseId: string, planningHorizonHours?: number) =>
+    apiFetch<BomBlastRadiusPayload>(
+      `/api/v1/cases/${encodeURIComponent(caseId)}/bom${
+        planningHorizonHours !== undefined ? `?planningHorizonHours=${planningHorizonHours}` : ""
+      }`
+    ),
+  updateCaseBom: (
+    caseId: string,
+    body: { skus?: StoredBomSku[]; csvContent?: string; planningHorizonHours?: number }
+  ) =>
+    apiFetch<BomBlastRadiusPayload>(`/api/v1/cases/${encodeURIComponent(caseId)}/bom`, {
+      method: "PUT",
+      body: JSON.stringify(body),
+    }),
+  getMultiSupplierPlan: (
+    caseId: string,
+    opts?: { onlyEligible?: boolean; includeCorridorWeatherDelay?: boolean }
+  ) => {
+    const p = new URLSearchParams();
+    if (opts?.onlyEligible !== undefined) p.set("onlyEligible", String(opts.onlyEligible));
+    if (opts?.includeCorridorWeatherDelay !== undefined) {
+      p.set("includeCorridorWeatherDelay", String(opts.includeCorridorWeatherDelay));
+    }
+    const qs = p.toString();
+    return apiFetch<MultiSupplierPlanPayload>(
+      `/api/v1/cases/${encodeURIComponent(caseId)}/multi-supplier-plan${qs ? `?${qs}` : ""}`
+    );
+  },
+  getCorridorRisk: (caseId: string, opts?: { simulateStormShock?: boolean }) =>
+    apiFetch<CorridorRiskPayload>(
+      `/api/v1/cases/${encodeURIComponent(caseId)}/corridor-risk${
+        opts?.simulateStormShock ? "?simulateStormShock=true" : ""
+      }`
+    ),
+  listQuoteLinks: (caseId: string) =>
+    apiFetch<{ items: SupplierQuoteLinkItem[] }>(
+      `/api/v1/cases/${encodeURIComponent(caseId)}/quote-links`
+    ),
+  createQuoteLink: (caseId: string, body: { supplierId: string; expiresInHours?: number }) =>
+    apiFetch<CreatedSupplierQuoteLink>(
+      `/api/v1/cases/${encodeURIComponent(caseId)}/quote-links`,
+      {
+        method: "POST",
+        body: JSON.stringify(body),
+      }
+    ),
+  getPublicQuoteContext: (token: string) =>
+    apiFetch<PublicSupplierQuoteContext>(`/api/v1/public/supplier-quote/${encodeURIComponent(token)}`),
+  submitPublicQuote: (
+    token: string,
+    body: {
+      unitPrice: number;
+      confirmedCapacityUnits: number;
+      deliveryHours: number;
+      qualityCertConfirmed: boolean;
+      notes: string;
+    }
+  ) =>
+    apiFetch<{
+      submitted: boolean;
+      caseId: string;
+      supplierId: string;
+      submittedAtIso: string;
+      createdEvidenceCount: number;
+      contradictionsDetected: number;
+      reviewHoldQueued: boolean;
+    }>(`/api/v1/public/supplier-quote/${encodeURIComponent(token)}`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
 };
 
 export interface FragilitySimulationResult {

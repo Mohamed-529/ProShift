@@ -18,6 +18,7 @@ import { formatCountdownHms, formatInr, formatInrCompact, formatNumberIn } from 
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ToastBanner, type ToastMessage } from "@/components/ui/ToastBanner";
 import { SupplierModal } from "@/components/demo/CaseAndSupplierModals";
+import { BomAndCorridorSection } from "@/components/recovery/BomAndCorridorSection";
 
 interface PortConditionsState {
   portName: string;
@@ -509,6 +510,14 @@ export function RecoveryDeskView({
           All eligibility, deadline, and financial values are computed deterministically by the backend domain engine.
         </span>
       </div>
+
+      {/* Dynamic Multi-Corridor Weather Telemetry + Multi-SKU BOM Blast-Radius */}
+      <BomAndCorridorSection
+        caseId={caseDoc.caseId}
+        supplierCount={suppliers.length}
+        permissions={permissions}
+        onReload={onReload}
+      />
 
       <SupplierModal
         open={supplierModalOpen}
