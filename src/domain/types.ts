@@ -85,6 +85,13 @@ export interface SupplierProfile {
   readonly missingEvidenceFields: readonly string[];
   readonly evidenceIds: readonly string[];
   readonly freshnessExpired?: boolean | undefined;
+  readonly moqUnits?: number | undefined;
+  readonly lotSizeUnits?: number | undefined;
+  readonly toolingSetupCost?: Decimal.Value | undefined;
+  readonly freightPerUnit?: Decimal.Value | undefined;
+  readonly dutyTaxPct?: Decimal.Value | undefined;
+  readonly originCity?: string | undefined;
+  readonly corridorMode?: "SEA" | "AIR" | "ROAD" | undefined;
 }
 
 export interface InventoryParams {
@@ -100,6 +107,7 @@ export interface InventoryParams {
   readonly revenueExposurePerUnit: Decimal.Value;
   readonly currency: CurrencyCode;
   readonly isSyntheticAssumption: boolean;
+  readonly plantCity?: string | undefined;
 }
 
 export interface EvidenceOutcome {
