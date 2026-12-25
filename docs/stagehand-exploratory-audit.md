@@ -1,4 +1,4 @@
-# ProofShift — Stagehand Exploratory Judge Audit
+# ProofShift — Stagehand Exploratory Product Audit
 
 **Target:** https://pro-shift-sigma.vercel.app/  
 **Engine:** `@browserbasehq/stagehand` (Local Chromium, `google/gemini-3.5-flash-lite`)  

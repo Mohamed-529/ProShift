@@ -74,7 +74,7 @@ export function AuthAndDemoGate({
         )}
 
         <div className="grid gap-6 md:grid-cols-2">
-          {/* Isolated Judge Demo */}
+          {/* Isolated Guided Demo */}
           <section className="rounded-[10px] border border-outline bg-surface p-6">
             <span className="inline-flex items-center gap-1.5 rounded-[4px] border border-outline-strong bg-primary-container px-2 py-0.5 text-[12px] font-medium text-on-primary-container">
               Guided Synthetic Scenario

@@ -1,4 +1,4 @@
-# ProofShift — Isolated Judge Demo Flow
+# ProofShift — Isolated Guided Demo Flow
 
 1. **Launch**: Open `/` and click **Enter Guided Demo** (or **Start Clean Scenario**). `POST /api/v1/demo/session` creates an isolated `ORG-DEMO-<id>` workspace with `CASE-ECU-BRK-884` (`incidentTimestampIso = now`) and sets an `HttpOnly` session cookie without exposing passwords or tokens.
 2. **01 Recovery Desk (Analyst)**: Observe `120h` runway (`5,000` units @ `1,000/day`), `18h` safe decision cutoff, and `SUP-A`/`SUP-C` conditional vs `SUP-B` eligible.

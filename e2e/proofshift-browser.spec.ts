@@ -81,7 +81,7 @@ test.afterAll(async () => {
   }
 });
 
-test("Complete 6-screen ProofShift judge journey, responsive viewports, and MongoDB persistence", async ({
+test("Complete 6-screen ProofShift operator journey, responsive viewports, and MongoDB persistence", async ({
   page,
 }) => {
   test.setTimeout(120_000);
@@ -121,11 +121,11 @@ test("Complete 6-screen ProofShift judge journey, responsive viewports, and Mong
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, "02-evidence-priority-drawer.png"), fullPage: true });
   await page.getByRole("button", { name: /Close drawer/i }).click();
 
-  // 3. Screen 03: Decision Graph (Judge vs Engineering view) + Procurement Manager Approval
+  // 3. Screen 03: Decision Graph (Executive vs Engineering view) + Procurement Manager Approval
   await page.getByRole("link", { name: /Approval & Graph/i }).first().click();
   await expect(page).toHaveURL(/\/approval/);
   await expect(page.getByRole("img", { name: /Evidence dependency graph/i })).toBeVisible();
-  await page.getByRole("button", { name: /3-Second Judge View/i }).click();
+  await page.getByRole("button", { name: /Executive Summary View/i }).click();
   await expect(page.getByRole("button", { name: /Detailed Engineering View/i })).toBeVisible();
   await page.screenshot({ path: path.join(SCREENSHOT_DIR, "03-approval-graph-desktop.png"), fullPage: true });
 

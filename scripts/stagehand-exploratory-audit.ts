@@ -213,7 +213,7 @@ async function main() {
       reports.push({ pillar: "5. Verified Recovery Pack & Reset", status: "WARN", details: String(err), uxNotes: ["Recovery Pack or Reset Demo step had friction."] });
     }
 
-    writeReport(overallStatus, reports, "Completed all 5 unguided Stagehand judge pillars on live Vercel deployment.");
+    writeReport(overallStatus, reports, "Completed all 5 unguided Stagehand workflow pillars on live Vercel deployment.");
   } finally {
     await stagehand.close().catch(() => undefined);
     await browser.close().catch(() => undefined);
@@ -223,7 +223,7 @@ async function main() {
 
 function writeReport(status: string, reports: PillarReport[], summary: string) {
   const lines = [
-    "# ProofShift — Stagehand Exploratory Judge Audit",
+    "# ProofShift — Stagehand Exploratory Product Audit",
     "",
     `**Target:** ${TARGET_URL}  `,
     `**Engine:** \`@browserbasehq/stagehand\` (Local Chromium, \`google/gemini-3.5-flash-lite\`)  `,
@@ -241,7 +241,7 @@ function writeReport(status: string, reports: PillarReport[], summary: string) {
     ),
     "",
   ];
-  fs.writeFileSync(path.resolve("docs/stagehand-judge-audit.md"), lines.join("\n"), "utf8");
+  fs.writeFileSync(path.resolve("docs/stagehand-exploratory-audit.md"), lines.join("\n"), "utf8");
   console.log("STAGEHAND_AUDIT_COMPLETE:", JSON.stringify({ status, pillars: reports.length }));
 }
 

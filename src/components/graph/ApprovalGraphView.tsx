@@ -101,7 +101,7 @@ export function ApprovalGraphView({
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"graph" | "list">("graph");
-  const [dagDetail, setDagDetail] = useState<"judge" | "engineering">("judge");
+  const [dagDetail, setDagDetail] = useState<"executive" | "engineering">("executive");
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -225,10 +225,10 @@ export function ApprovalGraphView({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => { setDagDetail(dagDetail === "judge" ? "engineering" : "judge"); }}
+            onClick={() => { setDagDetail(dagDetail === "executive" ? "engineering" : "executive"); }}
             className="inline-flex items-center gap-1.5 rounded-[6px] border border-outline-strong bg-surface px-3 py-1.5 text-[13px] font-medium text-on-surface hover:bg-surface-raised"
           >
-            <span>{dagDetail === "judge" ? "3-Second Judge View" : "Detailed Engineering View"}</span>
+            <span>{dagDetail === "executive" ? "Executive Summary View" : "Detailed Engineering View"}</span>
           </button>
           <button
             type="button"

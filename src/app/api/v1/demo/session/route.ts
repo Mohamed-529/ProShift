@@ -89,7 +89,7 @@ export async function POST(req: NextRequest) {
         orgId = existingSession.orgId;
       }
     } catch {
-      // New isolated judge session
+      // New isolated guided demo session
     }
 
     const incidentTimestampIso = new Date().toISOString();

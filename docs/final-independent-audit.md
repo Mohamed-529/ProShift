@@ -1,6 +1,6 @@
 # Phase 4.9 — Final Independent Pre-Deployment Audit
 
-**Scope:** Independent source, math, AI, security, runtime, and UX audit on `main` (without deployment or Devpost submission).
+**Scope:** Independent source, math, AI, security, runtime, and UX pre-deployment audit on `main`.
 
 ## 1. Audit Resources & Gaps
 - **Available & Executed:** Local `.agents/skills/` (`react-best-practices`, `requesting-code-review`, `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `webapp-testing`, `writing-plans`), global `anti-slop-ui-registry` & CodeRabbit skills, Playwright `1.66.1`, Vitest `3.2.7`, `fast-check`, TypeScript `tsc --noEmit`, ESLint, `npm audit`, MongoDB Atlas, and Gemini (`gemini-3.5-flash-lite` bounded).
@@ -30,5 +30,5 @@
   - 150 warm tab switches: `median=120ms`, `p95=163ms`, `max=623ms`.
   - 9 viewports (`1920x1080` down to `360x800`): `0` horizontal overflow (`homeOverflow=false`, `deskOverflow=false`), `0` `pageerror`, `0` `5xx`.
 
-## 4. Judge Rubric & Readiness
-- **Readiness:** Ready for hackathon demo/judging and deployment; no code blockers remain (live Gemini free-tier `15 RPM` quota requires paid tier or pacing under burst traffic).
+## 4. Release Readiness
+- **Readiness:** Ready for production evaluation and deployment; no code blockers remain (live Gemini free-tier `15 RPM` quota requires paid tier or pacing under burst traffic).

@@ -9,6 +9,6 @@
 
 ## 2. Browser Acceptance & Visual Artifacts
 - `e2e/experience-and-acceptance.spec.ts`: `1 passed (1.1m)` — Homepage (`#F5F6F3`, `1366×768` above-fold), 5-scene 25s cinematic (`Pause/Resume/Replay/Skip/Escape`), adaptive sidebar (`68px` -> `244px` overlay with `0px` content shift), **50 repeated route transitions** (`median=315ms` with video / `131ms` without video, `p95=450ms`, `apiCalls=0`), 9-day custom email (`4,250`/`4,251` bridge, `23.6xh` downtime), authoritative `2,400u` approval + pack (`₹34,90,000`, `96 min`), mobile `390×844` (`0px` overflow), `0` console/page errors.
-- `e2e/proofshift-browser.spec.ts`: `1 passed (53.0s)` — Complete 6-screen judge flow, Presets A/B/C, 6 slider milestones (`0`, `2,000`, `2,167`, `2,334`, `2,400`, `5,000`), tampered receipt check, `AUDITOR` RBAC, 7 responsive viewports (`1920×1080` to `360×800`).
+- `e2e/proofshift-browser.spec.ts`: `1 passed (53.0s)` — Complete 6-screen operator flow, Presets A/B/C, 6 slider milestones (`0`, `2,000`, `2,167`, `2,334`, `2,400`, `5,000`), tampered receipt check, `AUDITOR` RBAC, 7 responsive viewports (`1920×1080` to `360×800`).
 - Visual screenshots & contact sheet saved in `artifacts/final-ux-review/` (`01-homepage-desktop.png`, `02-homepage-mobile.png`, `03..07-cinematic-gate-*.png`, `08-sidebar-collapsed.png`, `09-sidebar-expanded.png`, `10-button-hover.png`, `12-recovery-desk.png` .. `18-recovery-pack.png`, `index.html`).
 - Walkthrough video saved at `artifacts/final-ux-review/video/proofshift-walkthrough.webm`.

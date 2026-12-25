@@ -618,13 +618,13 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
     // =========================================================================
     // SCREEN 4: APPROVAL & GRAPH (/approval) — Scenarios S16–S19
     // =========================================================================
-    await runScenario("S16", "Decision Graph Judge View vs Detailed Engineering View", async () => {
+    await runScenario("S16", "Decision Graph Executive Summary View vs Detailed Engineering View", async () => {
       await page.getByRole("link", { name: /Approval & Graph/i }).first().click();
       await expect(page).toHaveURL(/\/approval/);
       screensTested.add("04-approval-graph");
       await expect(page.getByRole("img", { name: /Evidence dependency graph/i })).toBeVisible();
       await recordScreenInventory("04-approval-graph");
-      await page.getByRole("button", { name: /3-Second Judge View/i }).click();
+      await page.getByRole("button", { name: /Executive Summary View/i }).click();
       const graphSvg = page.locator('svg[aria-label="Evidence dependency graph"]');
       await expect(graphSvg).toBeVisible({ timeout: 10_000 });
       const graphBox = await graphSvg.boundingBox();
@@ -649,7 +649,7 @@ test("Black-Box Acceptance: 8 screens, 5 pillars, all roles, 3 presets, custom e
       markControl("04-approval-graph", /^Fit$/i, "PASSED", "Fit");
       markControl("04-approval-graph", /^Reset$/i, "PASSED", "Reset");
       markControl("04-approval-graph", /Accessible List/i, "PASSED", "Accessible List");
-      markControl("04-approval-graph", /3-Second Judge View/i, "PASSED", "Graph view toggled");
+      markControl("04-approval-graph", /Executive Summary View/i, "PASSED", "Graph view toggled");
       await page.screenshot({ path: path.join(ARTIFACT_DIR, "screen-04-approval-graph.png"), fullPage: true });
       return "Graph view toggle verified";
     });

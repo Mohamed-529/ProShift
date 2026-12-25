@@ -80,7 +80,7 @@ export const api = {
     }),
   logout: () => apiFetch<{ loggedOut: boolean }>("/api/v1/auth/logout", { method: "POST" }),
 
-  // Isolated Judge Demo Controls
+  // Isolated Guided Demo Controls
   startDemoSession: (opts?: { persona?: Exclude<PlatformRole, "ADMIN">; resetExisting?: boolean }) =>
     apiFetch<{
       userId: string;

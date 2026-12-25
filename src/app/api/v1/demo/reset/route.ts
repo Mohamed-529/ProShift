@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
       const body = await parseJsonBody(req, DemoSeedSchema);
       demoPassword = body.demoPassword;
     } catch {
-      // Allow empty body for isolated judge demo reset
+      // Allow empty body for isolated guided demo reset
     }
     const res = await seedSyntheticDemoWorkspace(db, {
       orgId: session.orgId,
