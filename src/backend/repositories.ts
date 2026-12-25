@@ -18,6 +18,44 @@ export interface PolicyAssumptions {
   readonly qualityCertConfirmProbability: string;
 }
 
+export interface StoredBomSku {
+  readonly skuId: string;
+  readonly skuName: string;
+  readonly componentsPerSku: number;
+  readonly dailyDemandSkus: number;
+  readonly contributionMarginPerSku: number;
+  readonly revenuePerSku: number;
+  readonly contractPenaltyPerUnservedSku: number;
+  readonly priorityOverride: "CRITICAL" | "STANDARD";
+}
+
+export interface StoredQuoteToken {
+  readonly orgId: string;
+  readonly caseId: string;
+  readonly supplierId: string;
+  readonly supplierName: string;
+  readonly componentId: string;
+  readonly requiredQuantityUnits: number;
+  readonly currency: string;
+  readonly tokenHash: string;
+  readonly tokenPreview: string;
+  readonly status: "OPEN" | "SUBMITTED" | "REVOKED";
+  readonly createdByUserId: string;
+  readonly createdAtIso: string;
+  readonly expiresAtIso: string;
+  readonly submittedAtIso?: string | undefined;
+  readonly submittedQuote?: {
+    readonly unitPrice: number;
+    readonly confirmedCapacityUnits: number;
+    readonly deliveryHours: number;
+    readonly qualityCertConfirmed: boolean;
+    readonly notes: string;
+    readonly extractionMode: string;
+    readonly contradictionsDetected: number;
+    readonly createdEvidenceIds: readonly string[];
+  } | undefined;
+}
+
 export interface CaseDocument {
   readonly orgId: string;
   readonly caseId: string;
@@ -27,6 +65,7 @@ export interface CaseDocument {
   readonly policyVersion: string;
   readonly inventory: InventoryParams;
   readonly policyAssumptions?: PolicyAssumptions | undefined;
+  readonly bomSkus?: readonly StoredBomSku[] | undefined;
   readonly createdAtIso: string;
   readonly updatedAtIso: string;
   readonly createdByUserId: string;
@@ -307,5 +346,25 @@ export class MongoRepository {
       { $setOnInsert: { orgId, scope, key, response, createdAt: new Date() } },
       { upsert: true, ...sessionOpt(session) }
     );
+  }
+
+  async createQuoteToken(doc: StoredQuoteToken, session?: ClientSession): Promise<StoredQuoteToken> {
+    await this.db.collection("supplier_quote_tokens").insertOne(doc, sessionOpt(session));
+    return doc;
+  }
+
+  async listQuoteTokensForCase(orgId: string, caseId: string): Promise<StoredQuoteToken[]> {
+    return this.db
+      .collection<StoredQuoteToken>("supplier_quote_tokens")
+      .find({ orgId, caseId })
+      .sort({ createdAtIso: -1 })
+      .limit(30)
+      .toArray();
+  }
+
+  async getQuoteTokenByHash(tokenHash: string): Promise<StoredQuoteToken | null> {
+    return this.db
+      .collection<StoredQuoteToken>("supplier_quote_tokens")
+      .findOne({ tokenHash });
   }
 }

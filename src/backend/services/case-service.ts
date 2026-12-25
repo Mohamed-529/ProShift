@@ -6,6 +6,7 @@ import {
   MongoRepository,
   type CaseDocument,
   type PolicyAssumptions,
+  type StoredBomSku,
   type StoredEvidence,
   type StoredSupplier,
 } from "../repositories.js";
@@ -17,6 +18,7 @@ export async function createCase(
     title: string;
     inventory: CaseDocument["inventory"];
     policyAssumptions?: PolicyAssumptions | undefined;
+    bomSkus?: readonly StoredBomSku[] | undefined;
   }
 ): Promise<CaseDocument> {
   const repo = new MongoRepository(db);
@@ -31,6 +33,7 @@ export async function createCase(
     policyVersion: "1.0.0",
     inventory: input.inventory,
     ...(input.policyAssumptions ? { policyAssumptions: input.policyAssumptions } : {}),
+    ...(input.bomSkus && input.bomSkus.length > 0 ? { bomSkus: input.bomSkus } : {}),
     createdAtIso: now,
     updatedAtIso: now,
     createdByUserId: session.userId,
@@ -171,7 +174,40 @@ export async function seedSyntheticDemoWorkspace(
         revenueExposurePerUnit: 15000,
         currency: "INR",
         isSyntheticAssumption: true,
+        plantCity: "Chennai",
       },
+      bomSkus: [
+        {
+          skuId: "SKU-EV-ABS",
+          skuName: "EV Regenerative Brake Module",
+          componentsPerSku: 2,
+          dailyDemandSkus: 200,
+          contributionMarginPerSku: 9000,
+          revenuePerSku: 28000,
+          contractPenaltyPerUnservedSku: 3000,
+          priorityOverride: "CRITICAL",
+        },
+        {
+          skuId: "SKU-FLEET-STD",
+          skuName: "Commercial Fleet Brake Assembly",
+          componentsPerSku: 1,
+          dailyDemandSkus: 400,
+          contributionMarginPerSku: 3500,
+          revenuePerSku: 12000,
+          contractPenaltyPerUnservedSku: 500,
+          priorityOverride: "STANDARD",
+        },
+        {
+          skuId: "SKU-SPARE-AFT",
+          skuName: "Aftermarket Service Kit",
+          componentsPerSku: 1,
+          dailyDemandSkus: 200,
+          contributionMarginPerSku: 1000,
+          revenuePerSku: 4500,
+          contractPenaltyPerUnservedSku: 0,
+          priorityOverride: "STANDARD",
+        },
+      ],
       createdAtIso: now,
       updatedAtIso: now,
       createdByUserId: "USR-AN-01",
@@ -192,6 +228,12 @@ export async function seedSyntheticDemoWorkspace(
         evidenceStatus: "UNVERIFIED",
         missingEvidenceFields: ["qualityCert"],
         evidenceIds: ["EV-A-PRICE"],
+        moqUnits: 500,
+        lotSizeUnits: 100,
+        freightPerUnit: 18,
+        dutyTaxPct: 0,
+        originCity: "Coimbatore",
+        corridorMode: "ROAD",
         updatedAtIso: now,
       },
       {
@@ -208,6 +250,12 @@ export async function seedSyntheticDemoWorkspace(
         evidenceStatus: "VERIFIED",
         missingEvidenceFields: [],
         evidenceIds: ["EV-B-DEL", "EV-B-PRICE", "EV-B-CAP", "EV-B-CERT"],
+        moqUnits: 1000,
+        lotSizeUnits: 100,
+        freightPerUnit: 25,
+        dutyTaxPct: 0,
+        originCity: "Pune",
+        corridorMode: "ROAD",
         updatedAtIso: now,
       },
       {
@@ -224,6 +272,12 @@ export async function seedSyntheticDemoWorkspace(
         evidenceStatus: "UNVERIFIED",
         missingEvidenceFields: ["capacityUnits"],
         evidenceIds: ["EV-C-PRICE", "EV-C-CERT"],
+        moqUnits: 250,
+        lotSizeUnits: 50,
+        freightPerUnit: 12,
+        dutyTaxPct: 0,
+        originCity: "Chennai",
+        corridorMode: "ROAD",
         updatedAtIso: now,
       },
     ];

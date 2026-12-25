@@ -18,6 +18,19 @@ export const PolicyAssumptionsSchema = z
   })
   .strict();
 
+export const BomSkuSchema = z
+  .object({
+    skuId: z.string().min(2).max(40),
+    skuName: z.string().min(2).max(140),
+    componentsPerSku: z.number().positive().max(10_000),
+    dailyDemandSkus: z.number().positive().max(1_000_000),
+    contributionMarginPerSku: z.number().nonnegative().max(100_000_000),
+    revenuePerSku: z.number().nonnegative().max(100_000_000),
+    contractPenaltyPerUnservedSku: z.number().nonnegative().max(100_000_000).default(0),
+    priorityOverride: z.enum(["CRITICAL", "STANDARD"]).default("STANDARD"),
+  })
+  .strict();
+
 export const CreateCaseSchema = z
   .object({
     title: z.string().min(3).max(200),
@@ -35,9 +48,11 @@ export const CreateCaseSchema = z
         revenueExposurePerUnit: z.number().nonnegative(),
         currency: z.string().regex(/^[A-Z]{3}$/).default("INR"),
         isSyntheticAssumption: z.boolean().default(true),
+        plantCity: z.string().min(2).max(80).optional(),
       })
       .strict(),
     policyAssumptions: PolicyAssumptionsSchema.optional(),
+    bomSkus: z.array(BomSkuSchema).max(50).optional(),
   })
   .strict();
 
@@ -62,6 +77,39 @@ export const UpsertSupplierSchema = z
     evidenceStatus: z.enum(["VERIFIED", "UNVERIFIED", "CONFLICT", "MISSING", "EXPIRED", "SUPERSEDED"]),
     missingEvidenceFields: z.array(z.string()).default([]),
     evidenceIds: z.array(z.string()).default([]),
+    moqUnits: z.number().int().nonnegative().optional(),
+    lotSizeUnits: z.number().int().positive().optional(),
+    toolingSetupCost: z.number().nonnegative().optional(),
+    freightPerUnit: z.number().nonnegative().optional(),
+    dutyTaxPct: z.number().nonnegative().max(100).optional(),
+    originCity: z.string().min(2).max(80).optional(),
+    corridorMode: z.enum(["SEA", "AIR", "ROAD"]).optional(),
+  })
+  .strict();
+
+export const UpdateCaseBomSchema = z
+  .object({
+    skus: z.array(BomSkuSchema).min(1).max(50).optional(),
+    csvContent: z.string().min(10).max(200_000).optional(),
+    planningHorizonHours: z.number().positive().max(2160).optional(),
+  })
+  .strict();
+
+export const CreateQuoteLinkSchema = z
+  .object({
+    supplierId: z.string().min(2).max(40),
+    expiresInHours: z.number().positive().max(336).default(24),
+  })
+  .strict();
+
+export const PublicSubmitSupplierQuoteSchema = z
+  .object({
+    unitPrice: z.number().positive().max(100_000_000),
+    confirmedCapacityUnits: z.number().int().positive().max(100_000_000),
+    deliveryHours: z.number().positive().max(8760),
+    qualityCertConfirmed: z.boolean().default(false),
+    notes: z.string().max(10_000).default(""),
+    useLiveGemini: z.boolean().optional(),
   })
   .strict();
 

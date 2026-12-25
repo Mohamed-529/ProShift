@@ -129,6 +129,8 @@ export async function ensureIndexes(db: Db): Promise<void> {
     db.collection("erp_dispatches").createIndex({ orgId: 1, caseId: 1, idempotencyKey: 1 }, { unique: true }, {}),
     db.collection("ai_extraction_cache").createIndex({ orgId: 1, cacheKey: 1 }, { unique: true }, {}),
     db.collection("ai_extraction_cache").createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 }, {}),
+    db.collection("supplier_quote_tokens").createIndex({ tokenHash: 1 }, { unique: true }, {}),
+    db.collection("supplier_quote_tokens").createIndex({ orgId: 1, caseId: 1, createdAtIso: -1 }, {}, {}),
   ]);
 }
 
