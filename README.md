@@ -4,7 +4,6 @@
 
 **Live Deployment:** [https://pro-shift-sigma.vercel.app](https://pro-shift-sigma.vercel.app)  
 **Guided Mode:** Click **Start guided demo** on the homepage for a 7-step interactive walkthrough (`01`–`07`), or **Enter Recovery Desk** for free exploration.  
-**Full Browser Walkthrough Video:** [Watch `proofshift-walkthrough.webm`](docs/showcase/video/proofshift-walkthrough.webm)  
 **License:** [MIT License](LICENSE)
 
 ProofShift is an evidence-governed AI procurement recovery engine for manufacturing supply chains. When a critical component supplier slips or sends contradictory updates, ProofShift computes which missing fact changes the cheapest viable decision, how many hours remain before assembly-line stockout, when an existing approval must automatically reopen, how to size a split-delivery bridge shipment with `Decimal.js` precision, and seals a tamper-evident SHA-256 + Unicode PDF recovery pack — while keeping authorized humans in control.
@@ -85,8 +84,6 @@ All figures below are computed dynamically by `src/domain/rescue-planner.ts` (`D
 | **06 · Automatic Approval Reopening** | ![Automatic Approval Reopening](docs/showcase/screenshots/screen-06-reopening.png) |
 | **07 · Financial Impact, Rescue Planner & Audit (Pillar 4)** | ![Impact, Rescue Planner, and Audit](docs/showcase/screenshots/screen-07-impact-audit.png) |
 | **08 · Verified Recovery Pack & SHA-256 Receipt (Pillar 5)** | ![Verified Recovery Pack](docs/showcase/screenshots/screen-08-recovery-pack.png) |
-
-> **Full Recorded Walkthrough:** [docs/showcase/video/proofshift-walkthrough.webm](docs/showcase/video/proofshift-walkthrough.webm)
 
 ---
 

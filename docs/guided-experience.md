@@ -1,4 +1,4 @@
-# ProofShift — 3-Minute Guided Incident Mode & Counterfactual Benchmark
+# ProofShift — Guided Incident Walkthrough & Counterfactual Benchmark
 
 ## Core Narrative
 **"One supplier delay. How many units must you rescue?"**

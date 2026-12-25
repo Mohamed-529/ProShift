@@ -9,8 +9,7 @@ import { getConfig } from "../src/backend/config.js";
 const PORT = 3197;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 const PW_DB_NAME = `proofshift_pw_${randomUUID().replace(/-/g, "").slice(0, 10)}`;
-const SCREENSHOT_DIR =
-  "C:/Users/ADMIN/.gemini/antigravity/brain/a8f4afaa-39b8-47f7-bca5-cb5120ed77a2/scratch/screenshots";
+const SCREENSHOT_DIR = path.resolve(process.cwd(), "test-results", "screenshots");
 
 let serverProc: ChildProcess | null = null;
 let mongoClient: MongoClient | null = null;

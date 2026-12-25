@@ -21,7 +21,7 @@ For every core business module:
   - End-to-end service pipeline: raw intake -> structured parse -> VoI + deadline -> approval -> revised contradictory email -> auto-reopen -> recalculation -> audit replay.
   - AI adapter tests with mocked provider responses: valid output, malformed JSON, hallucinated extra fields, timeout/500 failure, prompt-injection text.
 - **E2E / Browser Tests (Phase 3–4):**
-  - Playwright or `browser` subagent verifying the full user flow in the live UI: upload/load scenario -> inspect "Ask This First" -> check deadline clock -> approve -> simulate revised email -> verify invalidated state & fresh re-approval.
+  - Playwright verifying the full user flow in the live UI: upload/load scenario -> inspect "Ask This First" -> check deadline clock -> approve -> simulate revised email -> verify invalidated state & fresh re-approval.
 - **Regression Suite:**
   - Every discovered bug must receive a permanent failing-then-passing regression test before closing.
 
@@ -31,4 +31,4 @@ For every core business module:
 - Static typing & lint: `typescript`, `eslint`, `@typescript-eslint/*`
 - Runtime schema validation: `zod`
 - Decimal-safe currency (if fractional units exceed safe integer minor units): `decimal.js`
-- E2E browser testing (Phase 3+): `@playwright/test` + `@axe-core/playwright` (or Antigravity `browser` subagent)
+- E2E browser testing (Phase 3+): `@playwright/test` + `@axe-core/playwright`

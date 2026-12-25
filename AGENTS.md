@@ -58,8 +58,6 @@ Next:
 - `webapp-testing` (`anthropics/skills`, Apache-2.0 root)
 - `react-best-practices` (`vercel-labs/agent-skills`, MIT)
 
-Global skills preserved: `anti-slop-ui-registry` (Phase 4 UI only), `coderabbit` plugin skills (review/security).
-
 ## Documentation Map
 - Specs & math: [docs/spec.md](docs/spec.md)
 - Architecture, DB & APIs: [docs/architecture.md](docs/architecture.md)

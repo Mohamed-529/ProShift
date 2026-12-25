@@ -3,7 +3,7 @@
 **Scope:** Independent source, math, AI, security, runtime, and UX pre-deployment audit on `main`.
 
 ## 1. Audit Resources & Gaps
-- **Available & Executed:** Local `.agents/skills/` (`react-best-practices`, `requesting-code-review`, `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `webapp-testing`, `writing-plans`), global `anti-slop-ui-registry` & CodeRabbit skills, Playwright `1.66.1`, Vitest `3.2.7`, `fast-check`, TypeScript `tsc --noEmit`, ESLint, `npm audit`, MongoDB Atlas, and Gemini (`gemini-3.5-flash-lite` bounded).
+- **Available & Executed:** Local `.agents/skills/` (`react-best-practices`, `requesting-code-review`, `systematic-debugging`, `test-driven-development`, `verification-before-completion`, `webapp-testing`, `writing-plans`), Playwright `1.66.1`, Vitest `3.2.7`, `fast-check`, TypeScript `tsc --noEmit`, ESLint, `npm audit`, MongoDB Atlas, and Gemini (`gemini-3.5-flash-lite` bounded).
 - **Unavailable:** `bu-founder` repository is not installed locally (documented; not fabricated).
 
 ## 2. Defects Found & Fixed in Phase 4.9
